@@ -1,7 +1,8 @@
 import { playSfx, playVoice } from "../assets/audio.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
-import { INTRO_END, JUMP_END, W, WATERLINE } from "./constants.ts";
+import { BOTTOM, INTRO_END, JUMP_END, W, WATERLINE } from "./constants.ts";
+import { MILESTONES } from "./content.ts";
 import { updatePlay } from "./dive.ts";
 import { burst, pop } from "./effects.ts";
 import {
@@ -15,7 +16,7 @@ import {
   shopRect,
 } from "./layout.ts";
 import { inRect, retain } from "./math.ts";
-import { updateChallenge, updateQuiz } from "./minigames.ts";
+import { startQuiz, updateChallenge, updateQuiz } from "./minigames.ts";
 import { META_DEFS, lvl, metaCost, progression, saveMeta } from "./progression.ts";
 import { createRun, game, getRun } from "./state.ts";
 
@@ -60,6 +61,14 @@ export function update(dt: number) {
     ) {
       game.confirmReset = false;
     }
+  } else if (game.mode === "title" && input.skipToQuiz) {
+    newRun();
+    const run = getRun();
+    run.depth = BOTTOM;
+    run.atBottom = true;
+    run.msIndex = MILESTONES.length;
+    canvas.style.cursor = "default";
+    startQuiz();
   } else if (game.mode === "title") {
     let anyHover = false;
     for (let i = 0; i < META_DEFS.length; i++) {
@@ -177,4 +186,5 @@ export function update(dt: number) {
     delete input.pressed[k];
   }
   input.clickPos = null;
+  input.skipToQuiz = false;
 }

@@ -8,6 +8,7 @@ export const input = {
   pressed: {} as Record<string, boolean>,
   mouse: { x: -9999, y: -9999 },
   clickPos: null as Point | null,
+  skipToQuiz: false,
 };
 
 window.addEventListener("keydown", (e) => {
@@ -51,6 +52,9 @@ window.addEventListener("keydown", (e) => {
     cheatBuf = "";
     progression.meta.xp += 5000;
     saveMeta();
+  } else if (cheatBuf === "octopus") {
+    cheatBuf = "";
+    input.skipToQuiz = true;
   }
 });
 

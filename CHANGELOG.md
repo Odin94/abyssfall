@@ -5,3 +5,4 @@
 - Reduced rendering work in the comb jelly maze and shortened startup pauses while preparing animated wildlife sprites.
 - The creature awakened by disturbance now rises from the seafloor and catches the diver when their depths meet.
 - Removed the speaker label from the darkness challenge subtitles to preserve the later reveal.
+- Added a main-menu shortcut to jump straight to the final quiz.
