@@ -89,14 +89,11 @@ export function drawDarkGame() {
   ctx.save();
   ctx.globalAlpha = a;
   ctx.textAlign = "center";
-  ctx.font = `800 26px ${BODY}`;
-  ctx.fillStyle = "#d9a6ff";
-  ctx.fillText("🐙 THE OCTOPUS WHISPERS", W / 2, 160);
   ctx.font = `64px ${DISPLAY}`;
   ctx.shadowColor = "rgba(180,120,255,0.8)";
   ctx.shadowBlur = 20;
   ctx.fillStyle = "#f2e6ff";
-  ctx.fillText(d.text, W / 2, 235);
+  ctx.fillText(d.text, W / 2, 315);
   ctx.restore();
 }
 
