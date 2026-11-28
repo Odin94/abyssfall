@@ -92,8 +92,6 @@ const ANIMALS = {
     src: "new_assets/Meshy_AI_orca_swimming_sprite_sheet.png",
     cols: 2,
     rows: 6,
-    // Bring the tail back up through intermediate poses after its deepest stroke.
-    sequence: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9, 8, 7, 6, 11],
     min: 0,
     max: 300,
     size: 430,
