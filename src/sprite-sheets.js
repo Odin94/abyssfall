@@ -246,6 +246,12 @@ export function sliceAnimalSheet(img, def) {
     const w = r.x1 - r.x0 + 1,
       h = r.y1 - r.y0 + 1;
     fx.drawImage(sc, r.x0, r.y0, w, h, dx, dy, w, h);
+    if (def.silhouetteAnchor) {
+      const [x, y] = def.silhouetteAnchor;
+      const pixels = fx.getImageData(0, 0, fw, fh);
+      keepSpriteSilhouette(pixels, Math.floor(x * fw), Math.floor(y * fh));
+      fx.putImageData(pixels, 0, 0);
+    }
     return f;
   });
 }
@@ -311,7 +317,7 @@ const ANGLER_ROWS = [
   },
 ];
 
-function keepAnglerSilhouette(pixels, x, y) {
+function keepSpriteSilhouette(pixels, x, y) {
   const { data, width, height } = pixels;
   const silhouette = floodMask(
     width,
@@ -364,7 +370,7 @@ export function sliceAnglerSheet(sheet) {
       const left = cuts[column];
       const pixels = ctx.getImageData(left, top, cuts[column + 1] - left, bottom - top);
       const { background } = keySpriteBackground(pixels, 19);
-      keepAnglerSilhouette(pixels, bodyX - left, bodyY - top);
+      keepSpriteSilhouette(pixels, bodyX - left, bodyY - top);
       softenLure(pixels, lureX - left, lureY - top, background);
 
       const image = document.createElement("canvas");

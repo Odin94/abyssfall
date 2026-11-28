@@ -90,6 +90,9 @@ anglerSheet.addEventListener("load", () => {
 const ANIMALS = {
   orca: {
     src: "new_assets/Meshy_AI_orca_swimming_sprite_sheet.png",
+    // The shaded jaw is close to the grey matte. Keep it and discard detached specks.
+    matteThreshold: 8,
+    silhouetteAnchor: [0.34, 0.53],
     cols: 2,
     rows: 6,
     // After the downstroke, lift through its intermediate poses to the neutral frame.
