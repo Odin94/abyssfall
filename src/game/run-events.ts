@@ -1,5 +1,6 @@
 import { playSfx, playVoice } from "../assets/audio.ts";
-import { BOTTOM, PLAYER_Y, W } from "./constants.ts";
+import { wakeBeast } from "./beast.ts";
+import { PLAYER_Y, W } from "./constants.ts";
 import { POWERS, TITANIC_POWERS } from "./content.ts";
 import { burst, pop } from "./effects.ts";
 import { progression, saveMeta } from "./progression.ts";
@@ -47,8 +48,7 @@ export function disturb(amount: number) {
   }
   if (run.dist >= 100) {
     playVoice("100_disturbance");
-    const gap0 = Math.max(400, BOTTOM - run.depth);
-    run.beast = { gap: gap0, gap0, speed: gap0 / (28 / 1.5), eat: -1, camScroll: 0 };
+    run.beast = wakeBeast(run.depth);
     pop(W / 2, 300, "SOMETHING BELOW HAS WOKEN", "#ff5050");
     game.shake = 1;
   }

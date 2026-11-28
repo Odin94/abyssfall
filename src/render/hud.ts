@@ -1,3 +1,4 @@
+import { beastGap } from "../game/beast.ts";
 import { ANIMAL_DEFS } from "../game/animals.ts";
 import type { Run } from "../game/types.ts";
 import { animalFrames, IMG, anglerFrames } from "../assets/sprites.ts";
@@ -206,7 +207,9 @@ function drawBeastCam() {
   const y = 40;
   const w = 420;
   const h = 260;
-  const prog = 1 - b.gap / b.gap0;
+  const gap = beastGap(b, run.depth);
+  const prog = b.initialGap > 0 ? Math.max(0, 1 - gap / b.initialGap) : 1;
+  const camScroll = BOTTOM - b.depth;
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 16);
@@ -216,7 +219,7 @@ function drawBeastCam() {
   // zoomed-out view: trench walls scroll down past the climbing beast
   const wallW = 90;
   const tile = 120;
-  const sc = (b.camScroll * 1.5) % tile;
+  const sc = (camScroll * 1.5) % tile;
   const wallOk = IMG.wall.complete && IMG.wall.naturalWidth;
   for (let ty = -tile; ty < h + tile; ty += tile) {
     const yy = y + ty + sc;
@@ -235,7 +238,7 @@ function drawBeastCam() {
   }
   // speed lines in the water
   ctx.fillStyle = "rgba(255,200,210,0.25)";
-  const ls = b.camScroll * 4;
+  const ls = camScroll * 4;
   for (let i = 0; i < 18; i++) {
     const lx = x + wallW + 10 + ((i * 53) % (w - wallW * 2 - 20));
     const ly = y + ((i * 71 + ls) % (h + 80)) - 40;
@@ -246,16 +249,13 @@ function drawBeastCam() {
   const by = y + h * 0.58 + Math.sin(game.time * 6) * 3;
   ctx.globalAlpha = 0.75 + prog * 0.25;
   drawSprite(IMG.beast, x + w / 2, by, 140 + prog * 30);
+  ctx.globalAlpha = 0.15 + prog * 0.25;
+  glow(x + w / 2, by, 200, "rgb(255,30,40)");
   ctx.globalAlpha = 1;
-  glow(x + w / 2, by, 200, `rgba(255,30,40,${0.15 + prog * 0.25})`);
   ctx.fillStyle = "#ff9aa4";
   ctx.font = `800 18px ${BODY}`;
   ctx.textAlign = "right";
-  ctx.fillText(
-    `${Math.round(run.depth + b.gap)} m · ${Math.round(b.gap)} m below you`,
-    x + w - 14,
-    y + h - 14,
-  );
+  ctx.fillText(`${Math.round(b.depth)} m · ${Math.round(gap)} m below you`, x + w - 14, y + h - 14);
   // scanlines
   ctx.fillStyle = "rgba(255,255,255,0.04)";
   for (let i = 0; i < h; i += 4) {

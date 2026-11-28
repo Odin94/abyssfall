@@ -1,5 +1,6 @@
 import { playSfx, playVoice } from "../assets/audio.ts";
 import { hit, input } from "../platform/input.ts";
+import { advanceBeast } from "./beast.ts";
 import { BOTTOM, DARK_GAME_DEPTH, H, MAZE_DEPTH, PLAYER_Y, PX, W } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
 import { burst, pop } from "./effects.ts";
@@ -104,6 +105,15 @@ export function updatePlay(dt: number) {
       r.atBottom = true;
     }
   }
+  // Resolve contact before the final narration can lead into the quiz.
+  if (r.beast && advanceBeast(r.beast, r.depth, dt)) {
+    r.beast.eat = 0;
+    r.inv = 0;
+    game.shake = 2.5;
+    game.flash = 1;
+    playSfx("chomp");
+    return;
+  }
   if (narr) {
     narr.t -= dt;
     if (narr.t <= 0) {
@@ -207,24 +217,6 @@ export function updatePlay(dt: number) {
   // boss
   if (bossOn) {
     updateBoss(dt);
-  }
-
-  // beast
-  if (r.beast) {
-    const b = r.beast;
-    // rises fast all the way, and strikes even faster in the final stretch
-    const v = b.gap * PX < 1400 ? Math.max(b.speed, 750) : b.speed;
-    b.gap -= v * dt;
-    b.camScroll += v * dt;
-    if (b.gap <= 0) {
-      b.gap = 0;
-      b.eat = 0;
-      r.inv = 0;
-      game.shake = 2.5;
-      game.flash = 1;
-      playSfx("chomp");
-      return;
-    }
   }
 
   updateEntities(r, dt, scroll);

@@ -1,4 +1,5 @@
 import type { AnimalId } from "./animals.ts";
+import type { Beast } from "./beast.ts";
 
 export interface Point {
   x: number;
@@ -149,7 +150,7 @@ export interface Run {
   narration: { m: Milestone; t: number } | null;
   msIndex: number;
   titanic: boolean;
-  beast: { gap: number; gap0: number; speed: number; eat: number; camScroll: number } | null;
+  beast: Beast | null;
   boss: { title: string; t: number; max: number; x: number; shotT: number } | null;
   choices: Power[];
   choiceFx: { t: number; picked: number; pt: number; hover: number[] } | null;

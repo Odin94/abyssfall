@@ -1,3 +1,4 @@
+import { beastGap } from "../game/beast.ts";
 import { H, PX, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { ctx } from "../platform/canvas.ts";
@@ -106,7 +107,7 @@ export function drawBeastWorld() {
     ctx.fillStyle = `rgba(120,0,0,${Math.min(0.6, e * 1.5)})`;
     ctx.fillRect(0, 0, W, H);
   } else {
-    by = 380 + b.gap * PX + 260;
+    by = 380 + beastGap(b, r.depth) * PX + 260;
     if (by > H + 500) {
       return;
     }
