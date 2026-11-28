@@ -1,0 +1,294 @@
+import { ANIMAL_DEFS } from "../game/animals.ts";
+import type { Run } from "../game/types.ts";
+import { animalFrames, IMG, anglerFrames } from "../assets/sprites.ts";
+import { BODY, BOTTOM, DARK_GAME_DEPTH, DISPLAY, H, MAZE_DEPTH, W } from "../game/constants.ts";
+import { CHALLENGES, MILESTONES, zoneAt } from "../game/content.ts";
+import { ctx } from "../platform/canvas.ts";
+import { drawSprite } from "./sprites.ts";
+import { game, getRun } from "../game/state.ts";
+import { glow } from "./lighting.ts";
+import { panel, wrapLines } from "./ui.ts";
+
+function bar(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  frac: number,
+  color: string,
+  label: string,
+) {
+  const amount = Math.max(0, Math.min(1, frac));
+  ctx.fillStyle = "rgba(1,8,17,0.48)";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, h / 2);
+  ctx.fill();
+  if (amount > 0) {
+    const parentAlpha = ctx.globalAlpha;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = parentAlpha * 0.78;
+    ctx.beginPath();
+    ctx.roundRect(x, y, Math.max(2, w * amount), h, h / 2);
+    ctx.fill();
+    ctx.globalAlpha = parentAlpha;
+  }
+  ctx.fillStyle = "rgba(236,248,255,0.82)";
+  ctx.font = `800 13px ${BODY}`;
+  ctx.textAlign = "left";
+  ctx.fillText(label, x + 8, y + h - 3);
+}
+
+export function drawHud() {
+  const run = getRun();
+  const r = run;
+  // Quiet, floating readout: no enclosing panel or bright border.
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.shadowBlur = 5;
+  ctx.fillStyle = "rgba(220,244,252,0.88)";
+  ctx.textAlign = "left";
+  ctx.font = `48px ${DISPLAY}`;
+  ctx.fillText(Math.floor(r.depth) + " m", 46, 76);
+  ctx.restore();
+  bar(48, 91, 310, 18, r.air / r.maxAir, r.air < 25 ? "#ff7070" : "#63c7df", "AIR");
+  bar(
+    48,
+    117,
+    310,
+    18,
+    r.dist / 100,
+    r.dist > 70 ? "#d95969" : "#9b76bd",
+    r.beast ? "DISTURBANCE · AWAKE" : "DISTURBANCE",
+  );
+
+  // Fine, low-contrast depth guide on the far edge.
+  const gaugeX = W - 42;
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(gaugeX, 140, 6, 800);
+  ctx.fillStyle = "rgba(120,220,235,0.74)";
+  ctx.fillRect(gaugeX - 2, 140 + 800 * (r.depth / BOTTOM) - 3, 10, 6);
+  ctx.font = `800 14px ${BODY}`;
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(170,205,216,0.58)";
+  ctx.fillText("0", gaugeX - 8, 146);
+  ctx.fillText("10,935 m", gaugeX - 8, 944);
+  for (const c of CHALLENGES) {
+    ctx.fillStyle = "rgba(255,208,112,0.65)";
+    ctx.fillRect(gaugeX - 3, 140 + 800 * (c.d / BOTTOM), 12, 2);
+  }
+
+  // Small text and hairline cooldown instead of a glowing dash badge.
+  const cd = Math.max(0, r.dashT / r.dashCd);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(213,236,242,0.72)";
+  ctx.font = `800 15px ${BODY}`;
+  ctx.fillText(cd > 0 ? `DASH ${r.dashT.toFixed(1)}s` : "DASH · SPACE READY", 48, 164);
+  ctx.fillStyle = "rgba(2,8,16,0.4)";
+  ctx.fillRect(48, 173, 150, 3);
+  ctx.fillStyle = cd > 0 ? "rgba(115,160,172,0.68)" : "rgba(105,205,205,0.72)";
+  ctx.fillRect(48, 173, 150 * (1 - cd), 3);
+
+  // Where we are: zone + next landmark, always on the left.
+  const zone = zoneAt(r.depth);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.shadowBlur = 5;
+  ctx.fillStyle = "rgba(200,236,248,0.9)";
+  ctx.font = `30px ${DISPLAY}`;
+  ctx.fillText(zone.name, 46, 222);
+  const next = MILESTONES[r.msIndex];
+  const nextEvent =
+    !r.darkDone && r.depth < DARK_GAME_DEPTH
+      ? { d: DARK_GAME_DEPTH, t: "Darkness trial" }
+      : !r.mazeDone && r.depth < MAZE_DEPTH
+        ? { d: MAZE_DEPTH, t: "Comb jelly swarm" }
+        : null;
+  ctx.font = `600 18px ${BODY}`;
+  ctx.fillStyle = "rgba(170,210,225,0.78)";
+  let ly = 250;
+  if (next) {
+    ctx.fillText(
+      `Next: ${next.title} \u00b7 ${next.label || next.d.toLocaleString() + " m"}`,
+      48,
+      ly,
+    );
+    ly += 24;
+  }
+  if (nextEvent && (!next || nextEvent.d < next.d)) {
+    ctx.fillText(`Ahead: ${nextEvent.t} \u00b7 ${nextEvent.d.toLocaleString()} m`, 48, ly);
+  }
+  ctx.restore();
+
+  if (r.boss) {
+    panel(W / 2 - 300, 30, 600, 90);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffd070";
+    ctx.font = `40px ${DISPLAY}`;
+    ctx.fillText(`${r.boss.title} — survive ${Math.ceil(r.boss.t)}s`, W / 2, 90);
+  }
+  if (r.depth < 150 && !r.narration) {
+    ctx.textAlign = "center";
+    ctx.font = `800 28px ${BODY}`;
+    ctx.fillStyle = "rgba(230,250,255,0.85)";
+    ctx.fillText(
+      "A/D or ←/→ to steer · Space/Shift to dash · grab bubbles for air, pearls for power",
+      W / 2,
+      H - 60,
+    );
+  }
+  drawAnimalFact(r);
+  if (r.beast) {
+    drawBeastCam();
+  }
+}
+
+function drawAnimalFact(r: Run) {
+  if (!r.fact) {
+    const id = r.factQueue.shift();
+    if (id) r.fact = { id, t0: game.time };
+  }
+  if (!r.fact) return;
+  const age = game.time - r.fact.t0;
+  const dur = 7;
+  if (age > dur) {
+    r.fact = null;
+    return;
+  }
+  const { id } = r.fact;
+  const fact =
+    id === "anglerfish"
+      ? "This is an Anglerfish. It wants to be your friend."
+      : ANIMAL_DEFS[id].fact;
+  const f = id === "anglerfish" ? (anglerFrames[0]?.image ?? IMG.angler) : animalFrames[id]?.[0];
+  const a = Math.min(1, age / 0.4, (dur - age) / 0.5);
+  const S = 1.5;
+  const pw = 560,
+    ph = 180;
+  const px = (W - 70) / S - pw,
+    py = 24 / S;
+  ctx.save();
+  ctx.scale(S, S);
+  ctx.globalAlpha = Math.max(0, a);
+  ctx.fillStyle = "rgba(4,14,26,0.78)";
+  ctx.strokeStyle = "rgba(140,220,240,0.45)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 16);
+  ctx.fill();
+  ctx.stroke();
+  if (f?.width) {
+    const box = 150;
+    const s = Math.min(box / f.width, box / f.height);
+    ctx.drawImage(
+      f,
+      px + 16 + (box - f.width * s) / 2,
+      py + 15 + (box - f.height * s) / 2,
+      f.width * s,
+      f.height * s,
+    );
+  }
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffd98a";
+  ctx.font = `800 16px ${BODY}`;
+  ctx.fillText("NEW SIGHTING", px + 184, py + 34);
+  ctx.fillStyle = "rgba(230,248,255,0.95)";
+  ctx.font = `600 20px ${BODY}`;
+  const lines = wrapLines(fact, pw - 204);
+  lines.forEach((l, i) => ctx.fillText(l, px + 184, py + 64 + i * 26));
+  ctx.restore();
+}
+
+function drawBeastCam() {
+  const run = getRun();
+  const b = run.beast;
+  if (!b) return;
+  const x = W - 520;
+  const y = 40;
+  const w = 420;
+  const h = 260;
+  const prog = 1 - b.gap / b.gap0;
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
+  ctx.clip();
+  ctx.fillStyle = "#020005";
+  ctx.fillRect(x, y, w, h);
+  // zoomed-out view: trench walls scroll down past the climbing beast
+  const wallW = 90;
+  const tile = 120;
+  const sc = (b.camScroll * 1.5) % tile;
+  const wallOk = IMG.wall.complete && IMG.wall.naturalWidth;
+  for (let ty = -tile; ty < h + tile; ty += tile) {
+    const yy = y + ty + sc;
+    if (wallOk) {
+      ctx.drawImage(IMG.wall, x, yy, wallW, tile);
+      ctx.save();
+      ctx.translate(x + w, yy);
+      ctx.scale(-1, 1);
+      ctx.drawImage(IMG.wall, 0, 0, wallW, tile);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#2a1820";
+      ctx.fillRect(x, yy, wallW, tile - 6);
+      ctx.fillRect(x + w - wallW, yy, wallW, tile - 6);
+    }
+  }
+  // speed lines in the water
+  ctx.fillStyle = "rgba(255,200,210,0.25)";
+  const ls = b.camScroll * 4;
+  for (let i = 0; i < 18; i++) {
+    const lx = x + wallW + 10 + ((i * 53) % (w - wallW * 2 - 20));
+    const ly = y + ((i * 71 + ls) % (h + 80)) - 40;
+    ctx.fillRect(lx, ly, 2, 26);
+  }
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.fillRect(x, y, w, h);
+  const by = y + h * 0.58 + Math.sin(game.time * 6) * 3;
+  ctx.globalAlpha = 0.75 + prog * 0.25;
+  drawSprite(IMG.beast, x + w / 2, by, 140 + prog * 30);
+  ctx.globalAlpha = 1;
+  glow(x + w / 2, by, 200, `rgba(255,30,40,${0.15 + prog * 0.25})`);
+  ctx.fillStyle = "#ff9aa4";
+  ctx.font = `800 18px ${BODY}`;
+  ctx.textAlign = "right";
+  ctx.fillText(
+    `${Math.round(run.depth + b.gap)} m · ${Math.round(b.gap)} m below you`,
+    x + w - 14,
+    y + h - 14,
+  );
+  // scanlines
+  ctx.fillStyle = "rgba(255,255,255,0.04)";
+  for (let i = 0; i < h; i += 4) {
+    ctx.fillRect(x, y + i, w, 1);
+  }
+  ctx.restore();
+  ctx.strokeStyle = Math.floor(game.time * 3) % 2 ? "#ff3040" : "#801020";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
+  ctx.stroke();
+  ctx.fillStyle = "#ff6070";
+  ctx.font = `800 20px ${BODY}`;
+  ctx.textAlign = "left";
+  ctx.fillText("● CAM 2 — TRENCH FLOOR", x + 14, y + 30);
+  ctx.textAlign = "right";
+  ctx.font = `36px ${DISPLAY}`;
+}
+
+export function drawNarration(n: NonNullable<Run["narration"]>) {
+  const age = 7 - n.t;
+  const ease = Math.min(1, age / 0.8, n.t / 0.8);
+  const bh = 170 * (1 - (1 - Math.max(0, ease)) ** 3);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, bh);
+  ctx.fillRect(0, H - bh, W, bh);
+  ctx.globalAlpha = Math.max(0, ease);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#d8f4ff";
+  ctx.font = `64px ${DISPLAY}`;
+  ctx.fillText(n.m.title + " · " + (n.m.label || n.m.d.toLocaleString() + " m"), W / 2, bh - 60);
+  ctx.font = `800 34px ${BODY}`;
+  ctx.fillStyle = "#9cc8dc";
+  n.m.facts.forEach((f, i) => ctx.fillText(f, W / 2, H - bh + 80 + i * 45));
+  ctx.globalAlpha = 1;
+}
