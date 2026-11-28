@@ -78,7 +78,7 @@ export function openChoice() {
   const picks: Power[] = [];
   while (picks.length < 3 && pool.length) {
     const p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
-    if (!picks.find((q) => q.id === p.id)) {
+    if (!picks.some((q) => q.id === p.id || (p.offerGroup && q.offerGroup === p.offerGroup))) {
       picks.push(p);
     }
   }

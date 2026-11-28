@@ -192,6 +192,7 @@ export const POWERS: Power[] = [
   },
   {
     id: "tank",
+    offerGroup: "air",
     name: "Spare Tank",
     desc: "+30 max air, refill",
     apply: (r) => {
@@ -201,6 +202,7 @@ export const POWERS: Power[] = [
   },
   {
     id: "quiet",
+    offerGroup: "disturbance",
     name: "Quiet Kick",
     desc: "Disturbance gain x0.6",
     apply: (r) => {
@@ -217,6 +219,7 @@ export const POWERS: Power[] = [
   },
   {
     id: "patch",
+    offerGroup: "air",
     name: "Emergency Canister",
     desc: "Instantly refill 40 air",
     apply: (r) => {
@@ -245,6 +248,7 @@ export const TITANIC_POWERS: Power[] = [
   },
   {
     id: "whistle",
+    offerGroup: "disturbance",
     name: "Lifeboat Whistle",
     desc: "Halve disturbance now, gain x0.75",
     apply: (r) => {

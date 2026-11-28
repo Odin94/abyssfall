@@ -84,6 +84,7 @@ export interface Power {
   id: string;
   name: string;
   desc: string;
+  offerGroup?: "air" | "disturbance";
   apply: (run: Run) => void;
 }
 
