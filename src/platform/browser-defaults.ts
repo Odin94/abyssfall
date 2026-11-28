@@ -40,17 +40,20 @@
   // the editor, a tab or app switch) never gets its release event, so games
   // tracking held input keep acting on it. Send the missing releases where each
   // press started.
-  const heldKeys = new Map();
+  const heldKeys = new Map<string, KeyboardEvent>();
   // Pointers are tracked separately from mouse buttons: games that call
   // preventDefault on pointerdown suppress the mousedown fallback.
-  const heldPointers = new Map();
-  const heldMouseButtons = new Map();
+  const heldPointers = new Map<number, PointerEvent>();
+  const heldMouseButtons = new Map<number, MouseEvent>();
   // Releases land where the pointer last was, so a drag is not dropped back at
   // its start.
   const lastPosition = { clientX: 0, clientY: 0 };
-  const releaseEvents = new WeakSet();
+  const releaseEvents = new WeakSet<Event>();
 
-  const track = (type, handler) =>
+  const track = <K extends keyof WindowEventMap>(
+    type: K,
+    handler: (event: WindowEventMap[K]) => void,
+  ) =>
     window.addEventListener(
       type,
       (event) => {
@@ -59,8 +62,8 @@
       { capture: true },
     );
   // Only the mouse: touch contacts are cancelled, not released at a position.
-  const remember = (event) => {
-    if (event.pointerType !== undefined && event.pointerType !== "mouse") return;
+  const remember = (event: MouseEvent | PointerEvent) => {
+    if ("pointerType" in event && event.pointerType !== "mouse") return;
     lastPosition.clientX = event.clientX;
     lastPosition.clientY = event.clientY;
   };
@@ -80,10 +83,10 @@
   track("mousemove", remember);
   track("mouseup", (event) => heldMouseButtons.delete(event.button));
 
-  const dispatchRelease = (pressed, release) => {
+  const dispatchRelease = (pressed: Event, release: Event) => {
     releaseEvents.add(release);
     const target = pressed.target;
-    (target && target.isConnected !== false ? target : document).dispatchEvent(release);
+    (target instanceof Node && target.isConnected ? target : document).dispatchEvent(release);
   };
 
   const releaseHeldInput = () => {
@@ -104,7 +107,7 @@
         composed: true,
       });
       // Many games still read these; the KeyboardEvent constructor cannot set them.
-      for (const legacy of ["keyCode", "which"]) {
+      for (const legacy of ["keyCode", "which"] as const) {
         Object.defineProperty(release, legacy, { value: pressed[legacy] });
       }
       dispatchRelease(pressed, release);

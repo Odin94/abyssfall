@@ -11,8 +11,11 @@ pnpm install
 pnpm dev
 ```
 
-Open the local URL printed by Vite. Run `pnpm lint` to lint,
-`pnpm typecheck` to check types, and `pnpm fmt` to format.
+Open the local URL printed by Vite. Run `pnpm test` for the gameplay and rendering regression tests,
+`pnpm lint` to lint, `pnpm typecheck` to check types, and `pnpm fmt` to format.
+
+The TypeScript source lives in `src/game` for simulation and content, `src/render` for Canvas drawing,
+`src/assets` for sprites and audio, and `src/platform` for browser input and canvas setup.
 
 ## Build and host
 

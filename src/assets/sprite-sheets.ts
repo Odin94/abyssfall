@@ -1,9 +1,30 @@
-function floodMask(width, height, seed, include) {
+import type { Point } from "../game/types.ts";
+import { get2d } from "../platform/canvas.ts";
+
+interface AnimalSheet {
+  rows: number;
+  cols: number;
+  matteThreshold?: number;
+  soft?: number;
+  silhouetteAnchor?: number[];
+}
+
+export interface AnglerFrame {
+  image: HTMLCanvasElement;
+  lamp: Point;
+}
+
+function floodMask(
+  width: number,
+  height: number,
+  seed: (add: (pixel: number) => void) => void,
+  include: (pixel: number) => boolean,
+) {
   const size = width * height;
   const mask = new Uint8Array(size);
   const stack = new Int32Array(size);
   let n = 0;
-  const add = (p) => {
+  const add = (p: number) => {
     if (!mask[p] && include(p)) {
       mask[p] = 1;
       stack[n++] = p;
@@ -21,7 +42,7 @@ function floodMask(width, height, seed, include) {
   return mask;
 }
 
-function keySpriteBackground(px, hardT) {
+function keySpriteBackground(px: ImageData, hardT: number) {
   const IW = px.width,
     IH = px.height;
   const d = px.data;
@@ -38,7 +59,7 @@ function keySpriteBackground(px, hardT) {
   br /= 4;
   bg /= 4;
   bb /= 4;
-  const dist = (p) =>
+  const dist = (p: number) =>
     Math.max(Math.abs(d[p * 4] - br), Math.abs(d[p * 4 + 1] - bg), Math.abs(d[p * 4 + 2] - bb));
   // Flood ONLY through true background (tight threshold) from the sheet border, so
   // nothing inside an outlined body (white bellies, translucent jelly) is ever cleared.
@@ -75,7 +96,7 @@ function keySpriteBackground(px, hardT) {
 
 // Splits a 1D occupancy profile into `count` content bands (gaps = empty runs).
 // Returns null if the sheet doesn't split cleanly.
-function findBands(profile, count, minGap) {
+function findBands(profile: Uint8Array, count: number, minGap: number) {
   const bands = [];
   let start = -1,
     gap = 0;
@@ -98,13 +119,13 @@ function findBands(profile, count, minGap) {
   return real.length === count ? real : null;
 }
 
-export function sliceAnimalSheet(img, def) {
+export function sliceAnimalSheet(img: HTMLImageElement, def: AnimalSheet) {
   const IW = img.naturalWidth,
     IH = img.naturalHeight;
   const sc = document.createElement("canvas");
   sc.width = IW;
   sc.height = IH;
-  const sx = sc.getContext("2d", { willReadFrequently: true });
+  const sx = get2d(sc, { willReadFrequently: true });
   sx.drawImage(img, 0, 0);
   const px = sx.getImageData(0, 0, IW, IH);
   const { alpha } = keySpriteBackground(px, def.matteThreshold ?? (def.soft ? 22 : 26));
@@ -127,7 +148,7 @@ export function sliceAnimalSheet(img, def) {
       Math.round(r * chh),
       Math.round((r + 1) * chh) - 1,
     ]);
-  const rects = [];
+  const rects: { x0: number; y0: number; x1: number; y1: number }[] = [];
   for (const [y0, y1] of rowBands) {
     const colProf = new Uint8Array(IW);
     for (let x = 0; x < IW; x++) {
@@ -177,7 +198,7 @@ export function sliceAnimalSheet(img, def) {
   for (let y = 0; y < IH; y += S) {
     for (let x = 0; x < IW; x += S) if (alpha[y * IW + x] > 128) dm[(y / S) * DW + x / S] = 1;
   }
-  const ctr = (r) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
+  const ctr = (r: (typeof rects)[number]) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
   const r0 = rects[0];
   const [c0x, c0y] = ctr(r0);
   const offs = rects.map((r, i) => {
@@ -199,14 +220,17 @@ export function sliceAnimalSheet(img, def) {
       ly1 = Math.floor(r.y1 / S);
     for (let oy = gy - R; oy <= gy + R; oy++) {
       for (let ox = gx - R; ox <= gx + R; ox++) {
+        // Only scan the intersection of the reference and shifted frame.
+        const x0 = Math.max(ax0, lx0 - ox);
+        const x1 = Math.min(ax1, lx1 - ox);
+        const y0 = Math.max(ay0, ly0 - oy);
+        const y1 = Math.min(ay1, ly1 - oy);
         let s = 0;
-        for (let y = ay0; y <= ay1; y++) {
-          const ty = y + oy;
-          if (ty < ly0 || ty > ly1) continue;
-          for (let x = ax0; x <= ax1; x++) {
-            const tx = x + ox;
-            if (tx < lx0 || tx > lx1) continue;
-            if (dm[y * DW + x] && dm[ty * DW + tx]) s++;
+        for (let y = y0; y <= y1; y++) {
+          const referenceRow = y * DW;
+          const shiftedRow = (y + oy) * DW + ox;
+          for (let x = x0; x <= x1; x++) {
+            s += dm[referenceRow + x] & dm[shiftedRow + x];
           }
         }
         // prefer the smallest shift from the centre guess on ties
@@ -240,7 +264,7 @@ export function sliceAnimalSheet(img, def) {
     const f = document.createElement("canvas");
     f.width = fw;
     f.height = fh;
-    const fx = f.getContext("2d");
+    const fx = get2d(f);
     const dx = r.x0 - offs[i][0] - ux0 + 1,
       dy = r.y0 - offs[i][1] - uy0 + 1;
     const w = r.x1 - r.x0 + 1,
@@ -317,7 +341,7 @@ const ANGLER_ROWS = [
   },
 ];
 
-function keepSpriteSilhouette(pixels, x, y) {
+function keepSpriteSilhouette(pixels: ImageData, x: number, y: number) {
   const { data, width, height } = pixels;
   const silhouette = floodMask(
     width,
@@ -330,7 +354,7 @@ function keepSpriteSilhouette(pixels, x, y) {
   }
 }
 
-function softenLure(pixels, x, y, background) {
+function softenLure(pixels: ImageData, x: number, y: number, background: number[]) {
   const { data, width, height } = pixels;
   const [backRed, backGreen] = background;
   const radius = 35;
@@ -356,11 +380,11 @@ function softenLure(pixels, x, y, background) {
   }
 }
 
-export function sliceAnglerSheet(sheet) {
+export function sliceAnglerSheet(sheet: HTMLImageElement): AnglerFrame[] {
   const source = document.createElement("canvas");
   source.width = sheet.naturalWidth;
   source.height = sheet.naturalHeight;
-  const ctx = source.getContext("2d", { willReadFrequently: true });
+  const ctx = get2d(source, { willReadFrequently: true });
   ctx.drawImage(sheet, 0, 0);
 
   const size = 272;
@@ -376,7 +400,7 @@ export function sliceAnglerSheet(sheet) {
       const image = document.createElement("canvas");
       image.width = size;
       image.height = size;
-      image.getContext("2d").putImageData(pixels, center + left - bodyX, center + top - bodyY);
+      get2d(image).putImageData(pixels, center + left - bodyX, center + top - bodyY);
       return {
         image,
         lamp: { x: (lureX - bodyX) / size, y: (lureY - bodyY) / size },

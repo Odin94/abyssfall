@@ -1,0 +1,89 @@
+import { playSfx, playVoice } from "../assets/audio.ts";
+import { BOTTOM, PLAYER_Y, W } from "./constants.ts";
+import { POWERS, TITANIC_POWERS } from "./content.ts";
+import { burst, pop } from "./effects.ts";
+import { progression, saveMeta } from "./progression.ts";
+import { game, getRun } from "./state.ts";
+import type { Power } from "./types.ts";
+
+export function damage(amount: number, cause: string, seen = true) {
+  const run = getRun();
+  if (run.inv > 0) {
+    return;
+  }
+  if (run.dark) {
+    playVoice("failed_instruction");
+  } else {
+    playVoice(seen ? "hit_light" : "hit_dark");
+  }
+  const loss = Math.round(amount * run.hitMul);
+  run.air -= loss;
+  run.inv = 1.5;
+  game.flash = 0.4;
+  game.shake = 0.4;
+  playSfx("hit");
+  burst(run.x, PLAYER_Y, "255,90,90", 20);
+  burst(run.x, 360, "210,240,255", 16, 260);
+  pop(run.x, 320, "-" + loss + " air", "#ff8080");
+  if (run.air <= 0) {
+    run.air = 0;
+    die(cause);
+  }
+}
+export function disturb(amount: number) {
+  const run = getRun();
+  if (run.beast) {
+    return 0;
+  }
+  const before = run.dist;
+  run.dist = Math.min(100, run.dist + amount * run.distMul);
+  if (!run.saidFirstDist && run.dist > before) {
+    run.saidFirstDist = true;
+    playVoice("disturbance");
+  }
+  if (!run.said50 && before < 50 && run.dist >= 50) {
+    run.said50 = true;
+    playVoice("50_disturbance");
+  }
+  if (run.dist >= 100) {
+    playVoice("100_disturbance");
+    const gap0 = Math.max(400, BOTTOM - run.depth);
+    run.beast = { gap: gap0, gap0, speed: gap0 / (28 / 1.5), eat: -1, camScroll: 0 };
+    pop(W / 2, 300, "SOMETHING BELOW HAS WOKEN", "#ff5050");
+    game.shake = 1;
+  }
+  return run.dist - before;
+}
+
+export function die(cause: string) {
+  const run = getRun();
+  game.mode = "dead";
+  run.cause = cause;
+  finishRun();
+}
+export function finishRun() {
+  const run = getRun();
+  game.lastXp = Math.floor(run.timeXp) + run.bonusXp;
+  progression.meta.xp += game.lastXp;
+  progression.meta.best = Math.max(progression.meta.best, Math.floor(run.depth));
+  saveMeta();
+}
+
+export function openChoice() {
+  const run = getRun();
+  const pool = POWERS.slice();
+  if (run.titanic) {
+    pool.push(...TITANIC_POWERS, ...TITANIC_POWERS);
+  }
+  const picks: Power[] = [];
+  while (picks.length < 3 && pool.length) {
+    const p = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    if (!picks.find((q) => q.id === p.id)) {
+      picks.push(p);
+    }
+  }
+  run.choices = picks;
+  run.choiceFx = { t: 0, picked: -1, pt: 0, hover: picks.map(() => 0) };
+  game.mode = "choice";
+  game.shake = 0.25;
+}

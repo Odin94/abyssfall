@@ -1,0 +1,183 @@
+import type { AnimalId } from "./animals.ts";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export type Mode = "title" | "intro" | "play" | "choice" | "challenge" | "quiz" | "dead" | "win";
+
+export interface MetaProgress {
+  xp: number;
+  best: number;
+  lv: Partial<Record<"air" | "fins" | "dash" | "lamp" | "calm" | "weight", number>>;
+  anglerUnlocked?: boolean;
+}
+
+interface EntityBase extends Point {
+  t: number;
+  size: number;
+  rad: number;
+  dead?: boolean;
+  lightFade?: number;
+}
+
+export interface MazeJelly extends EntityBase {
+  type: "mazeJelly";
+}
+
+export type PickupType = "air" | "pearl" | "pet" | "anchor";
+
+export type Entity = EntityBase &
+  (
+    | { type: "rock"; rot: number; darkRock?: false }
+    | { type: "rock"; rot: number; darkRock: true; vy: number }
+    | { type: "jelly"; hue: "120,255,255" | "255,120,240" }
+    | { type: "eel"; dir: number }
+    | { type: "boltLight"; vx: number; vy: number }
+    | { type: PickupType; spotted?: boolean }
+    | MazeJelly
+    | {
+        type: "friendly";
+        species: AnimalId;
+        dir: number;
+        phase: number;
+        swim: number;
+        cautious: boolean;
+        panicked: boolean;
+        panicFlash: number;
+        spotted?: boolean;
+      }
+  );
+
+export interface Particle extends Point {
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  color: string;
+  r: number;
+}
+
+export interface Pop extends Point {
+  text: string;
+  color: string;
+  t: number;
+}
+
+export interface Companion extends Point {
+  angle: number;
+  lampX?: number;
+  lampY?: number;
+}
+
+export interface Milestone {
+  d: number;
+  label?: string;
+  title: string;
+  facts: string[];
+  final?: boolean;
+}
+
+export interface Power {
+  id: string;
+  name: string;
+  desc: string;
+  apply: (run: Run) => void;
+}
+
+export type Arrow = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight";
+export interface Riddle {
+  q: string;
+  a: string[];
+  c: number;
+}
+export interface ChallengeDef {
+  type: "boss" | "riddle" | "qte";
+  title: string;
+}
+export type Challenge = { def: ChallengeDef; t: number } & (
+  | { riddle: Riddle }
+  | { seq: Arrow[]; pos: number }
+);
+
+export interface DarkGame {
+  row: number;
+  t: number;
+  lastSafe: number;
+  text: string;
+  textT: number;
+  endT: number;
+  intro: boolean;
+  introMax: number;
+}
+
+export interface Maze {
+  row: number;
+  acc: number;
+  cx: number;
+  drift: number;
+  textT: number;
+}
+
+type Sighting = AnimalId | "anglerfish";
+
+export interface Run {
+  depth: number;
+  x: number;
+  vx: number;
+  hitMul: number;
+  air: number;
+  maxAir: number;
+  drain: number;
+  sink: number;
+  move: number;
+  dashCd: number;
+  dashT: number;
+  dashing: number;
+  facing: number;
+  light: number;
+  dist: number;
+  distMul: number;
+  inv: number;
+  spawnT: number;
+  airT: number;
+  pearlT: number;
+  pet: Companion | null;
+  darkDone: boolean;
+  dark: DarkGame | null;
+  narration: { m: Milestone; t: number } | null;
+  msIndex: number;
+  titanic: boolean;
+  beast: { gap: number; gap0: number; speed: number; eat: number; camScroll: number } | null;
+  boss: { title: string; t: number; max: number; x: number; shotT: number } | null;
+  choices: Power[];
+  choiceFx: { t: number; picked: number; pt: number; hover: number[] } | null;
+  challenge: Challenge | null;
+  quiz: {
+    stage: "speech" | "question";
+    page: number;
+    qi: number;
+    questions: { q: string; opts: string[]; c: number }[];
+    t: number;
+    picked: number;
+    pt: number;
+  } | null;
+  bonusXp: number;
+  timeXp: number;
+  wallOff: number;
+  age: number;
+  atBottom: boolean;
+  anchorT: number;
+  lifeT: number;
+  maze: Maze | null;
+  mazeDone: boolean;
+  said5000: boolean;
+  said8000: boolean;
+  saidFirstDist: boolean;
+  said50: boolean;
+  seenAnimals: Partial<Record<Sighting, true>>;
+  factQueue: Sighting[];
+  fact: { id: Sighting; t0: number } | null;
+  cause: string;
+}

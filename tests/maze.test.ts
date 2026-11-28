@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { H, MAZE_DEPTH, MAZE_JELLY_SIZE, PLAYER_Y, W } from "../src/game/constants.ts";
+import { startMaze, touchesMazeJelly, updateMaze } from "../src/game/maze.ts";
+import { createRun, game } from "../src/game/state.ts";
+
+test("the maze generates both branches and stays active until the last jellies pass", (t) => {
+  t.mock.method(Math, "random", () => 0.5);
+  const run = createRun({});
+  run.depth = MAZE_DEPTH;
+  startMaze(run);
+  const maze = run.maze;
+  assert.ok(maze);
+  updateMaze(run, maze, 0, 0);
+  assert.equal(maze.row, 1);
+  const firstRow = game.entities.filter((entity) => entity.type === "mazeJelly");
+  assert.ok(firstRow.length > 0);
+  assert.ok(firstRow.every(({ x }) => Math.abs(x - W / 2) >= 150));
+
+  for (let i = 0; i < 13; i++) updateMaze(run, maze, 0.3, 300);
+  const beforeFork = game.entities.length;
+  updateMaze(run, maze, 0.3, 300);
+  const fork = game.entities.slice(beforeFork);
+  const xOffsets = fork.map(({ x }) => x - W / 2);
+  assert.ok(xOffsets.some((x) => Math.abs(x) < 75));
+  assert.ok(xOffsets.some((x) => x < -300));
+  assert.ok(xOffsets.some((x) => x > 300));
+  assert.ok(xOffsets.every((x) => Math.abs(x) < 75 || Math.abs(x) > 300));
+
+  for (let i = 0; i < 9; i++) updateMaze(run, maze, 0.3, 300);
+  assert.equal(maze.row, 24);
+  assert.ok(game.entities.some(({ y }) => y > 330));
+  assert.equal(run.mazeDone, false);
+  for (const entity of game.entities) entity.y -= H;
+  updateMaze(run, maze, 0, 0);
+  assert.equal(run.maze, null);
+  assert.equal(run.mazeDone, true);
+});
+
+test("maze collision keeps the original circular reach and strict edge", () => {
+  const x = W / 2;
+  const jelly = {
+    type: "mazeJelly" as const,
+    x: x + 40,
+    y: PLAYER_Y + 40,
+    rad: 26,
+    size: MAZE_JELLY_SIZE,
+    t: 0,
+  };
+  assert.ok(touchesMazeJelly(jelly, x));
+  assert.equal(touchesMazeJelly({ ...jelly, x: x + 42, y: PLAYER_Y + 42 }, x), false);
+  assert.equal(touchesMazeJelly({ ...jelly, x, y: PLAYER_Y + 58 }, x), false);
+});
