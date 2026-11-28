@@ -3,6 +3,7 @@ import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
 import "./rosebud/game-defaults.css";
 import "./rosebud/game-defaults.js";
+import { sliceAnglerSheet, sliceAnimalSheet } from "./sprite-sheets.js";
 
 // Abyssal Descent - a Mariana Trench roguelite
 const W = 1920;
@@ -43,11 +44,14 @@ window.addEventListener("resize", resize);
 resize();
 
 // ---------- assets ----------
-const assetUrls = import.meta.glob("../assets/*.{jpeg,mp3,png,webp}", {
-  eager: true,
-  import: "default",
-  query: "?url",
-});
+const assetUrls = import.meta.glob(
+  ["../assets/*.{jpeg,mp3,png,webp}", "../assets/new_assets/*.png"],
+  {
+    eager: true,
+    import: "default",
+    query: "?url",
+  },
+);
 
 function assetUrl(path) {
   return assetUrls[`../assets/${path}`];
@@ -66,8 +70,6 @@ const IMG = {
   fish: loadImage("glow-fish.webp"),
   jelly: loadImage("jelly.webp"),
   angler: loadImage("angler.webp"),
-  anglerSwim: loadImage("7f2d0c5c-d805-41af-82ec-a23ef755276a.jpeg"),
-  anglerOrbit: loadImage("whatsapp-image-2026-11-14-at-13-24-54.jpeg"),
   eel: loadImage("eel.webp"),
   rock: loadImage("rock.webp"),
   pearl: loadImage("pearl.webp"),
@@ -78,196 +80,24 @@ const IMG = {
   wall: loadImage("trench-wall.webp"),
 };
 
-let ANGLER_SWIM_FRAMES = [];
-let ANGLER_ORBIT_FRAMES = [];
-let ANGLER_LAMPS = [];
+const anglerSheet = loadImage("new_assets/Meshy_AI_detailed_spaced_anglerfish_turnaround.png");
+let anglerFrames = [];
+anglerSheet.addEventListener("load", () => {
+  anglerFrames = sliceAnglerSheet(anglerSheet);
+});
 
-function makeKeyedFrame(image, sx, sy, sw, sh, outW, outH, isolate = false) {
-  const frame = document.createElement("canvas");
-  frame.width = outW;
-  frame.height = outH;
-  const fctx = frame.getContext("2d", { willReadFrequently: true });
-  fctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
-  const pixels = fctx.getImageData(0, 0, outW, outH);
-  const data = pixels.data;
-  const visited = new Uint8Array(outW * outH);
-  const stack = new Int32Array(outW * outH);
-  let stackSize = 0;
-  const isBackground = (index) => {
-    const red = data[index];
-    const green = data[index + 1];
-    const blue = data[index + 2];
-    return (
-      Math.min(red, green, blue) > 158 &&
-      Math.max(red, green, blue) - Math.min(red, green, blue) < 38
-    );
-  };
-  const addBackground = (pixel) => {
-    if (!visited[pixel] && isBackground(pixel * 4)) {
-      visited[pixel] = 1;
-      stack[stackSize++] = pixel;
-    }
-  };
-  for (let x = 0; x < outW; x++) {
-    addBackground(x);
-    addBackground((outH - 1) * outW + x);
-  }
-  for (let y = 0; y < outH; y++) {
-    addBackground(y * outW);
-    addBackground(y * outW + outW - 1);
-  }
-  while (stackSize) {
-    const pixel = stack[--stackSize];
-    data[pixel * 4 + 3] = 0;
-    const x = pixel % outW;
-    const y = Math.floor(pixel / outW);
-    if (x > 0) addBackground(pixel - 1);
-    if (x + 1 < outW) addBackground(pixel + 1);
-    if (y > 0) addBackground(pixel - outW);
-    if (y + 1 < outH) addBackground(pixel + outW);
-  }
-  if (isolate) {
-    // Keep only the opaque blob connected to the frame centre (drops neighbour fragments).
-    const keep = new Uint8Array(outW * outH);
-    const cx = Math.floor(outW / 2);
-    const cy = Math.floor(outH / 2);
-    let seed = -1;
-    for (let rad = 0; rad < 30 && seed < 0; rad++) {
-      for (let dy = -rad; dy <= rad && seed < 0; dy++) {
-        for (let dx = -rad; dx <= rad; dx++) {
-          const p = (cy + dy) * outW + cx + dx;
-          if (data[p * 4 + 3] > 0) {
-            seed = p;
-            break;
-          }
-        }
-      }
-    }
-    if (seed >= 0) {
-      stackSize = 0;
-      keep[seed] = 1;
-      stack[stackSize++] = seed;
-      const visit = (p) => {
-        if (!keep[p] && data[p * 4 + 3] > 0) {
-          keep[p] = 1;
-          stack[stackSize++] = p;
-        }
-      };
-      while (stackSize) {
-        const p = stack[--stackSize];
-        const x = p % outW;
-        const y = Math.floor(p / outW);
-        if (x > 0) visit(p - 1);
-        if (x + 1 < outW) visit(p + 1);
-        if (y > 0) visit(p - outW);
-        if (y + 1 < outH) visit(p + outW);
-      }
-      for (let p = 0; p < outW * outH; p++) {
-        if (!keep[p]) {
-          data[p * 4 + 3] = 0;
-        }
-      }
-    }
-  }
-  fctx.putImageData(pixels, 0, 0);
-  return frame;
-}
-
-function prepareAnglerFrames() {
-  if (IMG.anglerSwim.complete && IMG.anglerSwim.naturalWidth && !ANGLER_SWIM_FRAMES.length) {
-    const frameWidth = IMG.anglerSwim.naturalWidth / 7;
-    ANGLER_SWIM_FRAMES = Array.from({ length: 7 }, (_, i) =>
-      makeKeyedFrame(IMG.anglerSwim, i * frameWidth, 292, frameWidth, 250, 220, 250),
-    );
-  }
-  if (IMG.anglerOrbit.complete && IMG.anglerOrbit.naturalWidth && !ANGLER_ORBIT_FRAMES.length) {
-    // Measured frame centres (sheet frames are not evenly spaced).
-    const centers = [
-      [70, 186, 302, 422, 561, 700, 829, 968, 1100, 1222, 1336, 1458],
-      [72, 202, 332, 461, 585, 707, 829, 951, 1089, 1222, 1349, 1464],
-      [70, 186, 310, 441, 579, 726, 866, 990, 1121, 1243, 1363, 1463],
-    ];
-    const rowY = [118, 345, 590];
-    // Measured lamp-bulb positions on the 1536x864 sheet, one per frame.
-    const lamps = [
-      [72, 160],
-      [198, 158],
-      [328, 157],
-      [465, 157],
-      [605, 157],
-      [745, 157],
-      [884, 157],
-      [1026, 157],
-      [1160, 157],
-      [1287, 157],
-      [1364, 172],
-      [1514, 157],
-      [42, 385],
-      [170, 382],
-      [288, 380],
-      [425, 380],
-      [558, 380],
-      [697, 378],
-      [828, 378],
-      [955, 378],
-      [1052, 382],
-      [1185, 383],
-      [1318, 383],
-      [1443, 383],
-      [114, 628],
-      [230, 628],
-      [355, 627],
-      [485, 628],
-      [618, 627],
-      [710, 628],
-      [830, 628],
-      [952, 628],
-      [1078, 628],
-      [1210, 628],
-      [1338, 630],
-      [1462, 632],
-    ];
-    ANGLER_LAMPS = lamps.map(([lx, ly], i) => {
-      const row = Math.floor(i / 12);
-      const left = Math.max(0, Math.min(1536 - 160, centers[row][i % 12] - 80));
-      return { x: (lx - (left + 80)) / 160, y: (ly - (rowY[row] + 80)) / 160 };
-    });
-    const sx = IMG.anglerOrbit.naturalWidth / 1536;
-    const sy = IMG.anglerOrbit.naturalHeight / 864;
-    // Wide crop so tails/lamps never clip; neighbour fragments are removed by isolate.
-    const fw = 160;
-    const fh = 160;
-    ANGLER_ORBIT_FRAMES = Array.from({ length: 36 }, (_, i) => {
-      const row = Math.floor(i / 12);
-      const cx = centers[row][i % 12];
-      const left = Math.max(0, Math.min(1536 - fw, cx - fw / 2));
-      return makeKeyedFrame(
-        IMG.anglerOrbit,
-        left * sx,
-        rowY[row] * sy,
-        fw * sx,
-        fh * sy,
-        fw,
-        fh,
-        true,
-      );
-    });
-  }
-}
-IMG.anglerSwim.addEventListener("load", prepareAnglerFrames);
-IMG.anglerOrbit.addEventListener("load", prepareAnglerFrames);
-prepareAnglerFrames();
-
-// ---------- deep-sea animals (original Meshy sprite sheets, background keyed out) ----------
+// ---------- deep-sea animals ----------
 const ANIMALS = {
   orca: {
-    src: "meshy_ai_orca_spritesheet_clean.png",
-    cols: 4,
-    rows: 4,
+    src: "new_assets/Meshy_AI_orca_swimming_sprite_sheet.png",
+    cols: 2,
+    rows: 6,
+    // Bring the tail back up through intermediate poses after its deepest stroke.
+    sequence: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 9, 8, 7, 6, 11],
     min: 0,
     max: 300,
     size: 430,
-    faceRight: true,
+    faceRight: false,
     fps: 10,
     fact: "This is an orca. It is the largest dolphin species.",
   },
@@ -294,13 +124,16 @@ const ANIMALS = {
     fact: "This is a sperm whale. It is the largest toothed predator.",
   },
   gulper: {
-    src: "meshy_ai_realistic-gulper-eel-sprite-sheet.png",
+    src: "new_assets/Meshy_AI_Realistic Gulper Eel Bioluminescent Tail.png",
+    matteThreshold: 16,
     cols: 5,
     rows: 2,
+    // Follow the pink tail tip around a loop. The sheet order jumps across the arc.
+    sequence: [0, 5, 6, 2, 7, 3, 4, 9, 8, 1],
     min: 500,
     max: 3000,
     size: 250,
-    faceRight: false,
+    faceRight: true,
     fps: 8,
     fact: "This is a gulper eel. It\u2019s whip like tail has pink bioluminescence.",
   },
@@ -362,239 +195,6 @@ const ANIMALS = {
   },
 };
 
-// Splits a 1D occupancy profile into `count` content bands (gaps = empty runs).
-// Returns null if the sheet doesn't split cleanly.
-function findBands(profile, count, minGap) {
-  const bands = [];
-  let start = -1,
-    gap = 0;
-  for (let i = 0; i < profile.length; i++) {
-    if (profile[i]) {
-      if (start < 0) start = i;
-      gap = 0;
-    } else if (start >= 0) {
-      gap++;
-      if (gap >= minGap) {
-        bands.push([start, i - gap]);
-        start = -1;
-        gap = 0;
-      }
-    }
-  }
-  if (start >= 0) bands.push([start, profile.length - 1 - gap]);
-  // Drop tiny specks (noise)
-  const real = bands.filter((b) => b[1] - b[0] > 6);
-  return real.length === count ? real : null;
-}
-
-function keySheet(img, def) {
-  const IW = img.naturalWidth,
-    IH = img.naturalHeight;
-  const sc = document.createElement("canvas");
-  sc.width = IW;
-  sc.height = IH;
-  const sx = sc.getContext("2d", { willReadFrequently: true });
-  sx.drawImage(img, 0, 0);
-  const px = sx.getImageData(0, 0, IW, IH);
-  const d = px.data;
-  const N = IW * IH;
-  // Background colour = average of the four corners.
-  let br = 0,
-    bg = 0,
-    bb = 0;
-  for (const p of [0, IW - 1, (IH - 1) * IW, N - 1]) {
-    br += d[p * 4];
-    bg += d[p * 4 + 1];
-    bb += d[p * 4 + 2];
-  }
-  br /= 4;
-  bg /= 4;
-  bb /= 4;
-  const dist = (p) =>
-    Math.max(Math.abs(d[p * 4] - br), Math.abs(d[p * 4 + 1] - bg), Math.abs(d[p * 4 + 2] - bb));
-  // Flood ONLY through true background (tight threshold) from the sheet border, so
-  // nothing inside an outlined body (white bellies, translucent jelly) is ever cleared.
-  const hardT = def.soft ? 22 : 26;
-  const bgMask = new Uint8Array(N);
-  const stack = new Int32Array(N);
-  let n = 0;
-  const add = (p) => {
-    if (!bgMask[p] && dist(p) < hardT) {
-      bgMask[p] = 1;
-      stack[n++] = p;
-    }
-  };
-  for (let x = 0; x < IW; x++) {
-    add(x);
-    add((IH - 1) * IW + x);
-  }
-  for (let y = 0; y < IH; y++) {
-    add(y * IW);
-    add(y * IW + IW - 1);
-  }
-  while (n) {
-    const p = stack[--n];
-    const x = p % IW;
-    if (x > 0) add(p - 1);
-    if (x + 1 < IW) add(p + 1);
-    if (p >= IW) add(p - IW);
-    if (p + IW < N) add(p + IW);
-  }
-  // Alpha: background = 0, sprite = fully opaque, 1px anti-aliased fringe on the edge.
-  const alpha = new Uint8Array(N);
-  for (let p = 0; p < N; p++) {
-    if (bgMask[p]) continue;
-    const x = p % IW;
-    const edge =
-      (x > 0 && bgMask[p - 1]) ||
-      (x + 1 < IW && bgMask[p + 1]) ||
-      (p >= IW && bgMask[p - IW]) ||
-      (p + IW < N && bgMask[p + IW]);
-    alpha[p] = edge ? Math.max(90, Math.min(255, Math.round(dist(p) * 5))) : 255;
-  }
-  for (let p = 0; p < N; p++) d[p * 4 + 3] = alpha[p];
-  sx.putImageData(px, 0, 0);
-
-  // ---- locate every frame by its actual content, not by a naive uniform grid ----
-  const rowProf = new Uint8Array(IH);
-  for (let y = 0; y < IH; y++) {
-    for (let x = 0; x < IW; x++)
-      if (alpha[y * IW + x] > 128) {
-        rowProf[y] = 1;
-        break;
-      }
-  }
-  const cw = IW / def.cols,
-    chh = IH / def.rows;
-  let rowBands = findBands(rowProf, def.rows, 4);
-  if (!rowBands)
-    rowBands = Array.from({ length: def.rows }, (_, r) => [
-      Math.round(r * chh),
-      Math.round((r + 1) * chh) - 1,
-    ]);
-  const rects = [];
-  for (const [y0, y1] of rowBands) {
-    const colProf = new Uint8Array(IW);
-    for (let x = 0; x < IW; x++) {
-      for (let y = y0; y <= y1; y++)
-        if (alpha[y * IW + x] > 128) {
-          colProf[x] = 1;
-          break;
-        }
-    }
-    let colBands = findBands(colProf, def.cols, 4);
-    if (!colBands)
-      colBands = Array.from({ length: def.cols }, (_, c) => [
-        Math.round(c * cw),
-        Math.round((c + 1) * cw) - 1,
-      ]);
-    for (const [x0, x1] of colBands) {
-      // tighten to actual content in this cell
-      let tx0 = x1,
-        tx1 = x0,
-        ty0 = y1,
-        ty1 = y0;
-      for (let y = y0; y <= y1; y++) {
-        for (let x = x0; x <= x1; x++) {
-          if (alpha[y * IW + x] > 128) {
-            if (x < tx0) tx0 = x;
-            if (x > tx1) tx1 = x;
-            if (y < ty0) ty0 = y;
-            if (y > ty1) ty1 = y;
-          }
-        }
-      }
-      if (tx1 < tx0) {
-        tx0 = x0;
-        tx1 = x1;
-        ty0 = y0;
-        ty1 = y1;
-      }
-      rects.push({ x0: tx0, y0: ty0, x1: tx1, y1: ty1 });
-    }
-  }
-
-  // ---- register every frame against frame 0 so the body stays put (no bounce) ----
-  const S = 4;
-  const DW = Math.ceil(IW / S),
-    DH = Math.ceil(IH / S);
-  const dm = new Uint8Array(DW * DH);
-  for (let y = 0; y < IH; y += S) {
-    for (let x = 0; x < IW; x += S) if (alpha[y * IW + x] > 128) dm[(y / S) * DW + x / S] = 1;
-  }
-  const ctr = (r) => [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2];
-  const r0 = rects[0];
-  const [c0x, c0y] = ctr(r0);
-  const offs = rects.map((r, i) => {
-    const [cx, cy] = ctr(r);
-    const gx = Math.round((cx - c0x) / S),
-      gy = Math.round((cy - c0y) / S);
-    if (i === 0) return [0, 0];
-    const R = 14;
-    let best = -1,
-      bx = gx,
-      by = gy;
-    const ax0 = Math.floor(r0.x0 / S),
-      ax1 = Math.floor(r0.x1 / S),
-      ay0 = Math.floor(r0.y0 / S),
-      ay1 = Math.floor(r0.y1 / S);
-    const lx0 = Math.floor(r.x0 / S),
-      lx1 = Math.floor(r.x1 / S),
-      ly0 = Math.floor(r.y0 / S),
-      ly1 = Math.floor(r.y1 / S);
-    for (let oy = gy - R; oy <= gy + R; oy++) {
-      for (let ox = gx - R; ox <= gx + R; ox++) {
-        let s = 0;
-        for (let y = ay0; y <= ay1; y++) {
-          const ty = y + oy;
-          if (ty < ly0 || ty > ly1) continue;
-          for (let x = ax0; x <= ax1; x++) {
-            const tx = x + ox;
-            if (tx < lx0 || tx > lx1) continue;
-            if (dm[y * DW + x] && dm[ty * DW + tx]) s++;
-          }
-        }
-        // prefer the smallest shift from the centre guess on ties
-        if (
-          s > best ||
-          (s === best &&
-            Math.abs(ox - gx) + Math.abs(oy - gy) < Math.abs(bx - gx) + Math.abs(by - gy))
-        ) {
-          best = s;
-          bx = ox;
-          by = oy;
-        }
-      }
-    }
-    return [bx * S, by * S];
-  });
-  // Common frame box in frame-0 space covering every (shifted) frame.
-  let ux0 = Infinity,
-    uy0 = Infinity,
-    ux1 = -Infinity,
-    uy1 = -Infinity;
-  rects.forEach((r, i) => {
-    ux0 = Math.min(ux0, r.x0 - offs[i][0]);
-    uy0 = Math.min(uy0, r.y0 - offs[i][1]);
-    ux1 = Math.max(ux1, r.x1 - offs[i][0]);
-    uy1 = Math.max(uy1, r.y1 - offs[i][1]);
-  });
-  const fw = Math.ceil(ux1 - ux0 + 3),
-    fh = Math.ceil(uy1 - uy0 + 3);
-  return rects.map((r, i) => {
-    const f = document.createElement("canvas");
-    f.width = fw;
-    f.height = fh;
-    const fx = f.getContext("2d");
-    const dx = r.x0 - offs[i][0] - ux0 + 1,
-      dy = r.y0 - offs[i][1] - uy0 + 1;
-    const w = r.x1 - r.x0 + 1,
-      h = r.y1 - r.y0 + 1;
-    fx.drawImage(sc, r.x0, r.y0, w, h, dx, dy, w, h);
-    return f;
-  });
-}
-
 for (const id of Object.keys(ANIMALS)) {
   const def = ANIMALS[id];
   def.frames = [];
@@ -602,7 +202,8 @@ for (const id of Object.keys(ANIMALS)) {
   const prep = () => {
     if (!def.frames.length && def.img.naturalWidth) {
       try {
-        def.frames = keySheet(def.img, def);
+        const frames = sliceAnimalSheet(def.img, def);
+        def.frames = def.sequence ? def.sequence.map((index) => frames[index]) : frames;
       } catch {
         def.frames = [];
       }
@@ -624,13 +225,16 @@ function drawAnimal(def, frameIdx, x, y, w, rot, flip) {
   ctx.restore();
 }
 
-function drawAnglerFrame(frames, index, x, y, w, h) {
-  const frame = frames.length ? frames[index % frames.length] : null;
-  if (frame) {
-    ctx.drawImage(frame, x - w / 2, y - h / 2, w, h);
-  } else {
-    drawSprite(IMG.angler, x, y, w);
+function drawAnglerFrame(frame, x, y, size, flip = false) {
+  if (!frame) {
+    drawSprite(IMG.angler, x, y, size, 0, flip);
+    return;
   }
+  ctx.save();
+  ctx.translate(x, y);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(frame.image, -size / 2, -size / 2, size, size);
+  ctx.restore();
 }
 
 function drawSprite(im, x, y, w, rot = 0, flip = false) {
@@ -2556,15 +2160,15 @@ function drawEntities() {
         drawSprite(IMG.jelly, e.x, e.y, e.size * (1 + Math.sin(e.t * 3) * 0.05));
       }
     } else if (e.type === "angler") {
-      drawSprite(IMG.angler, e.x, e.y, e.size, 0, e.dir > 0);
+      drawAnglerFrame(anglerFrames[6], e.x, e.y, e.size * 1.2, e.dir < 0);
     } else if (e.type === "eel") {
       drawSprite(IMG.eel, e.x, e.y, e.size, Math.sin(e.t * 6) * 0.08, e.dir > 0);
     } else if (e.type === "pearl") {
       drawSprite(IMG.pearl, e.x, e.y, e.size * (1 + Math.sin(e.t * 4) * 0.08));
     } else if (e.type === "pet") {
       glow(e.x, e.y, 170, "rgba(255,190,100,0.32)");
-      const frame = Math.floor(e.t * 9) % Math.max(1, ANGLER_SWIM_FRAMES.length);
-      drawAnglerFrame(ANGLER_SWIM_FRAMES, frame, e.x, e.y, e.size * 1.08, e.size * 1.1);
+      const frame = ANGLER_FRONT[Math.floor(e.t * 6) % ANGLER_FRONT.length];
+      drawAnglerFrame(anglerFrames[frame], e.x, e.y, e.size * 1.2);
     } else if (e.type === "friendly") {
       const wobble = e.panicked ? Math.sin(e.t * 45) * 0.16 : Math.sin(e.t * 2 + e.phase) * 0.025;
       const jitter = e.panicked ? Math.sin(e.t * 62) * 5 : e.cautious ? Math.sin(e.t * 18) * 2 : 0;
@@ -2644,31 +2248,40 @@ function drawPlayer() {
   }
 }
 
-// Pick sheet frames by swim heading: orbit goes clockwise on screen.
-const PET_GROUPS = {
-  front: [0, 1, 35, 34],
-  right: [3, 4, 5, 6, 7, 8],
-  left: [12, 13, 14, 15, 16],
-  back: [17, 18, 19],
-};
+// Clockwise from right, using the closest clean pose for each heading.
+const ANGLER_FRONT = [0, 27];
+const ANGLER_HEADINGS = [
+  { index: 6 },
+  { index: 4 },
+  { index: 3 },
+  { index: 2 },
+  { index: 0 },
+  { index: 2, flip: true },
+  { index: 3, flip: true },
+  { index: 4, flip: true },
+  { index: 6, flip: true },
+  { index: 7 },
+  { index: 8 },
+  { index: 9 },
+  { index: 10 },
+  { index: 14 },
+  { index: 16 },
+  { index: 17 },
+];
+
 function drawPet(p) {
   const vx = -Math.sin(p.angle);
   const vy = Math.cos(p.angle);
-  let group;
-  if (Math.abs(vx) * 1.3 > Math.abs(vy)) {
-    group = vx > 0 ? PET_GROUPS.right : PET_GROUPS.left;
-  } else {
-    group = vy > 0 ? PET_GROUPS.front : PET_GROUPS.back;
-  }
-  const frame = group[Math.floor(time * 8) % group.length];
-  const scale = 1 + Math.sin(p.angle) * 0.12; // nearer = slightly bigger
-  const w = 72 * scale; // frames are now square 160x160 crops
-  const h = 72 * scale;
-  drawAnglerFrame(ANGLER_ORBIT_FRAMES, frame, p.x, p.y, w, h);
-  // Remember where the bulb is this frame so the light comes from it.
-  const lamp = ANGLER_LAMPS[frame];
-  p.lampX = lamp ? p.x + lamp.x * w : p.x;
-  p.lampY = lamp ? p.y + lamp.y * h : p.y - h * 0.3;
+  const turn = Math.atan2(vy, vx) / (2 * Math.PI) + 1;
+  const heading = Math.round(turn * ANGLER_HEADINGS.length) % ANGLER_HEADINGS.length;
+  const { index, flip } = ANGLER_HEADINGS[heading];
+  const frame = anglerFrames[index];
+  const size = 88 * (1 + Math.sin(p.angle) * 0.12);
+  drawAnglerFrame(frame, p.x, p.y, size, flip);
+  // Keep the gameplay light attached to the visible lure, including mirrored poses.
+  const lamp = frame?.lamp;
+  p.lampX = lamp ? p.x + lamp.x * size * (flip ? -1 : 1) : p.x;
+  p.lampY = lamp ? p.y + lamp.y * size : p.y - size * 0.3;
 }
 
 function drawBoss() {
@@ -3033,11 +2646,7 @@ function drawAnimalFact(r) {
   }
   const def = ANIMALS[r.fact.id] || {
     fact: "This is an Anglerfish. It wants to be your friend.",
-    frames: ANGLER_SWIM_FRAMES.length
-      ? ANGLER_SWIM_FRAMES
-      : IMG.angler.naturalWidth
-        ? [IMG.angler]
-        : [],
+    frames: [anglerFrames[0]?.image ?? IMG.angler],
   };
   const a = Math.min(1, age / 0.4, (dur - age) / 0.5);
   const S = 1.5;
@@ -3056,7 +2665,7 @@ function drawAnimalFact(r) {
   ctx.fill();
   ctx.stroke();
   const f = def.frames[0];
-  if (f) {
+  if (f?.width) {
     const box = 150;
     const s = Math.min(box / f.width, box / f.height);
     ctx.drawImage(
