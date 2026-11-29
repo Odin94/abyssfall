@@ -1,3 +1,10 @@
 [build]
 command = "pnpm build"
 publish = "dist"
+
+[[headers]]
+for = "/*"
+
+[headers.values]
+# Allow the bundled game script while blocking Netlify's inline badge script.
+Content-Security-Policy = "script-src 'self'"
