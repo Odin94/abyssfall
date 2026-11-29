@@ -12,3 +12,5 @@
 - Kept the Dash control name in both languages and removed the companion hint from the title screen.
 - Moved landscape touch controls, status, and captions outside the playfield so approaching hazards stay visible.
 - Jellyfish and comb jelly swarm contact now raise disturbance without costing air or ending the dive.
+- Disabled dash invincibility in the comb jelly swarm so consecutive contacts can quickly build disturbance.
+- Paused game audio when the tab becomes hidden or the game loses focus.

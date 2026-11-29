@@ -51,3 +51,11 @@ test("maze collision keeps the original circular reach and strict edge", () => {
   assert.equal(touchesMazeJelly({ ...jelly, x: x + 42, y: PLAYER_Y + 42 }, x), false);
   assert.equal(touchesMazeJelly({ ...jelly, x, y: PLAYER_Y + 58 }, x), false);
 });
+
+test("entering the comb jelly swarm clears existing invincibility", () => {
+  const run = createRun({});
+  run.depth = MAZE_DEPTH;
+  run.inv = 0.3;
+  startMaze(run);
+  assert.equal(run.inv, 0);
+});

@@ -10,14 +10,19 @@ const sfx = {
 };
 sfx.chomp.volume = 1;
 let audioUnlocked = false;
-export function unlockAudio() {
-  if (audioUnlocked) {
-    return;
-  }
-  audioUnlocked = true;
-  music.play().catch(() => {});
+
+function canPlayAudio() {
+  return !document.hidden && document.hasFocus();
 }
+
+export function unlockAudio() {
+  if (!canPlayAudio()) return;
+  audioUnlocked = true;
+  if (music.paused) music.play().catch(() => {});
+}
+
 export function playSfx(name: keyof typeof sfx) {
+  if (!canPlayAudio()) return;
   const a = sfx[name];
   a.currentTime = 0;
   a.play().catch(() => {});
@@ -67,6 +72,10 @@ export function stopVoice() {
 }
 
 export function playVoice(name: Voice, onEnd?: () => void) {
+  if (!canPlayAudio()) {
+    onEnd?.();
+    return;
+  }
   const startLine = voices.darkness_mini_start;
   if (startLine && currentVoice?.audio === startLine && !startLine.paused && !startLine.ended) {
     return; // The minigame waits for the darkness intro to finish.
@@ -87,8 +96,32 @@ export function playVoice(name: Voice, onEnd?: () => void) {
   currentVoice = { audio, finish };
   audio.onended = finish;
   audio.currentTime = 0;
-  audio.play().catch(finish);
+  resumeVoice();
 }
+
+function resumeVoice() {
+  const voice = currentVoice;
+  if (!voice || !voice.audio.paused) return;
+  voice.audio.play().catch(() => {
+    // Pausing an in-flight play request can reject without ending the line.
+    if (canPlayAudio() && voice.audio.paused) voice.finish();
+  });
+}
+
+function syncAudio() {
+  if (canPlayAudio()) {
+    if (audioUnlocked) unlockAudio();
+    resumeVoice();
+  } else {
+    music.pause();
+    currentVoice?.audio.pause();
+    for (const sound of Object.values(sfx)) sound.pause();
+  }
+}
+
+document.addEventListener("visibilitychange", syncAudio);
+window.addEventListener("blur", syncAudio);
+window.addEventListener("focus", syncAudio);
 
 export function playFinalVoice() {
   playVoice(voices.final_voice_encounter ? "final_voice_encounter" : "Final_voice_encounter");

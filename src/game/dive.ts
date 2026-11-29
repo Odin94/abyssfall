@@ -49,7 +49,7 @@ export function updatePlay(dt: number) {
     r.dashT = r.dashCd;
     r.dashing = 0.25;
     r.vx = r.facing * 1500 * r.move;
-    r.inv = Math.max(r.inv, 0.3);
+    if (!r.maze) r.inv = Math.max(r.inv, 0.3);
     playSfx("dash");
     burst(r.x, PLAYER_Y, "200,240,255", 12, 150);
     for (const e of game.entities) {
