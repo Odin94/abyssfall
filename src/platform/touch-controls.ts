@@ -50,6 +50,8 @@ export function createTouchControls() {
   const dash = control(dock, "Space", "");
   dash.classList.add("touch-dash");
   const dashLabel = document.createElement("span");
+  dashLabel.textContent = "DASH";
+  dash.setAttribute("aria-label", "Dash");
   const dashStatus = document.createElement("small");
   dash.append(dashLabel, dashStatus);
 
@@ -72,8 +74,6 @@ export function createTouchControls() {
     right.setAttribute("aria-label", t("Move right"));
     up.setAttribute("aria-label", t("Up"));
     down.setAttribute("aria-label", t("Down"));
-    dash.setAttribute("aria-label", t("Dash"));
-    dashLabel.textContent = t("DASH");
   }
 
   function updateDash(remaining: number, cooldown: number) {

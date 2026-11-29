@@ -19,7 +19,7 @@ import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { input } from "../platform/input.ts";
 import { t } from "../i18n/index.ts";
-import { companionText, diary, mission, recordText, resultDetails, resultTitle } from "./copy.ts";
+import { diary, mission, recordText, resultDetails, resultTitle } from "./copy.ts";
 import { wrapText } from "./ui.ts";
 
 export function drawChoice() {
@@ -171,12 +171,9 @@ export function drawTitleUI() {
   ctx.fillStyle = "#9cc8dc";
   ctx.fillText(t(mission), 115, 250);
   ctx.fillText(recordText(), 115, 295);
-  ctx.font = `800 23px ${BODY}`;
-  ctx.fillStyle = progression.meta.anglerUnlocked ? "#ffd995" : "#a8cfe0";
-  ctx.fillText(companionText(), 115, 340, 1020);
   ctx.font = `italic 600 27px ${BODY}`;
   ctx.fillStyle = "#e6dcff";
-  wrapText(t(diary), 115, 410, 980, 38);
+  wrapText(t(diary), 115, 365, 980, 38);
 
   META_DEFS.forEach((d, i) => {
     const fx = shopFx[i];

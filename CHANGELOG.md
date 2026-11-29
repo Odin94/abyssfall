@@ -9,3 +9,4 @@
 - Upgrade offers now keep Spare Tank and Emergency Canister apart, as well as Lifeboat Whistle and Quiet Kick.
 - Added touch controls and responsive menus so the full game can be played on phones and tablets.
 - Added a title-screen language switch for English and German game text.
+- Kept the Dash control name in both languages and removed the companion hint from the title screen.

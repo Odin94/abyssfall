@@ -7,7 +7,6 @@ import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
 import { game, getRun } from "../game/state.ts";
 import { language, number, t, toggleLanguage } from "../i18n/index.ts";
 import {
-  companionText,
   diary,
   milestoneDepth,
   mission,
@@ -98,7 +97,6 @@ function titleScreen() {
   });
   const footer = element("footer", "touch-title-footer");
   footer.append(
-    element("p", "game-companion", companionText()),
     element("p", "game-diary", t(diary)),
     button(t("RESET PROGRESS"), "game-action reset-action", tap(RESET_BTN)),
   );

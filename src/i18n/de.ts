@@ -3,9 +3,6 @@ export const german: Readonly<Record<string, string>> = {
   "Reach the floor of the Mariana Trench — 10,935 m.":
     "Erreiche den Grund des Marianengrabens in 10.935 m Tiefe.",
   "Best: {depth} m   ·   XP: {xp}": "Rekord: {depth} m   ·   EP: {xp}",
-  "Anglerfish companion · unlocked": "Anglerfisch-Begleiter · freigeschaltet",
-  "First dive: befriend an anglerfish in the Midnight Zone":
-    "Erster Tauchgang: Freunde dich in der Mitternachtszone mit einem Anglerfisch an.",
   "“A mysterious voice has been haunting my dreams. It has been calling me to the bottom of the Mariana Trench to save our world.”":
     "„Eine geheimnisvolle Stimme verfolgt mich in meinen Träumen. Sie ruft mich auf den Grund des Marianengrabens, um unsere Welt zu retten.“",
   DIVE: "TAUCHEN",
@@ -24,7 +21,7 @@ export const german: Readonly<Record<string, string>> = {
   Fins: "Flossen",
   "+15% steering": "+15 % Beweglichkeit",
   "Jet Kick": "Düsenstoß",
-  "-12% dash cooldown": "−12 % Stoß-Abklingzeit",
+  "-12% dash cooldown": "−12 % Dash-Abklingzeit",
   Headlamp: "Stirnlampe",
   "+120 light radius": "+120 Lichtradius",
   "Calm Breath": "Ruhiger Atem",
@@ -44,7 +41,7 @@ export const german: Readonly<Record<string, string>> = {
   "Quiet Kick": "Leiser Flossenschlag",
   "Disturbance gain x0.6": "Unruheanstieg ×0,6",
   "Jet Boots": "Düsenstiefel",
-  "Dash cooldown x0.6": "Stoß-Abklingzeit ×0,6",
+  "Dash cooldown x0.6": "Dash-Abklingzeit ×0,6",
   "Emergency Canister": "Notfallflasche",
   "Instantly refill 40 air": "Füllt sofort 40 Luft auf",
   "White Star Lantern": "White-Star-Laterne",
@@ -56,10 +53,8 @@ export const german: Readonly<Record<string, string>> = {
   AIR: "LUFT",
   "DISTURBANCE · AWAKE": "UNRUHE · ERWACHT",
   DISTURBANCE: "UNRUHE",
-  DASH: "STOSS",
-  Dash: "Stoß",
-  "DASH {seconds}s": "STOSS {seconds} s",
-  "DASH · SPACE READY": "STOSS · LEERTASTE BEREIT",
+  "DASH {seconds}s": "DASH {seconds} s",
+  "DASH · SPACE READY": "DASH BEREIT · LEERTASTE",
   Ready: "Bereit",
   "Game controls": "Spielsteuerung",
   "Move left": "Nach links",
@@ -117,9 +112,9 @@ export const german: Readonly<Record<string, string>> = {
   "{title} — survive {seconds}s": "{title} · Überlebe {seconds} s",
   "{title} - survive!": "{title} · Überlebe!",
   "A/D or ←/→ to steer · Space/Shift to dash · grab bubbles for air, pearls for power":
-    "A/D oder ←/→ zum Steuern · Leertaste/Umschalt für einen Stoß · Sammle Luftblasen und Perlen",
+    "A/D oder ←/→ zum Steuern · Leertaste/Umschalt für einen Dash · Sammle Luftblasen und Perlen",
   "Hold an arrow to steer. Tap Dash for a burst of speed.":
-    "Halte einen Pfeil zum Steuern. Tippe auf Stoß, um kurz zu beschleunigen.",
+    "Halte einen Pfeil zum Steuern. Tippe auf Dash, um kurz zu beschleunigen.",
   "NEW SIGHTING": "NEUE SICHTUNG",
   "This is an Anglerfish. It wants to be your friend.":
     "Das ist ein Anglerfisch. Er möchte dein Freund sein.",

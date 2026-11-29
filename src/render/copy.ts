@@ -15,14 +15,6 @@ export function recordText() {
   });
 }
 
-export function companionText() {
-  return t(
-    progression.meta.anglerUnlocked
-      ? "Anglerfish companion · unlocked"
-      : "First dive: befriend an anglerfish in the Midnight Zone",
-  );
-}
-
 export function milestoneDepth(m: Milestone) {
   return m.label ? t(m.label) : `${number(m.d)} m`;
 }
