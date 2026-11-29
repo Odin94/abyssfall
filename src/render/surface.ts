@@ -11,6 +11,7 @@ import {
 } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { boatBob, deckPos, introDiverX } from "../game/layout.ts";
+import { input } from "../platform/input.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
 import { drawTitleUI } from "./screens.ts";
@@ -94,7 +95,7 @@ export function drawIntro() {
   const e = t * t * (3 - 2 * t);
   drawSurface(e * CAM_END);
   const a = Math.max(0, 1 - game.introT / 0.5);
-  if (a > 0) {
+  if (!input.touch && a > 0) {
     ctx.globalAlpha = a;
     drawTitleUI();
     ctx.globalAlpha = 1;
@@ -103,5 +104,5 @@ export function drawIntro() {
 
 export function drawTitle() {
   drawSurface(0);
-  drawTitleUI();
+  if (!input.touch) drawTitleUI();
 }

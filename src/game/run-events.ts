@@ -1,3 +1,4 @@
+import { t } from "../i18n/index.ts";
 import { playSfx, playVoice } from "../assets/audio.ts";
 import { wakeBeast } from "./beast.ts";
 import { PLAYER_Y, W } from "./constants.ts";
@@ -25,7 +26,7 @@ export function damage(amount: number, cause: string, seen = true) {
   playSfx("hit");
   burst(run.x, PLAYER_Y, "255,90,90", 20);
   burst(run.x, 360, "210,240,255", 16, 260);
-  pop(run.x, 320, "-" + loss + " air", "#ff8080");
+  pop(run.x, 320, t("{amount} air", { amount: -loss }), "#ff8080");
   if (run.air <= 0) {
     run.air = 0;
     die(cause);
@@ -49,7 +50,7 @@ export function disturb(amount: number) {
   if (run.dist >= 100) {
     playVoice("100_disturbance");
     run.beast = wakeBeast(run.depth);
-    pop(W / 2, 300, "SOMETHING BELOW HAS WOKEN", "#ff5050");
+    pop(W / 2, 300, t("SOMETHING BELOW HAS WOKEN"), "#ff5050");
     game.shake = 1;
   }
   return run.dist - before;

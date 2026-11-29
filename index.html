@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Abyssal Descent</title>
     <style>
       html,
@@ -16,11 +16,16 @@
         overflow: hidden;
       }
       body {
-        touch-action: none;
         font-family: system-ui, sans-serif;
+      }
+      #game-container {
+        position: relative;
+        height: 100dvh;
       }
       canvas {
         display: block;
+        width: 100%;
+        height: 100%;
       }
     </style>
   </head>

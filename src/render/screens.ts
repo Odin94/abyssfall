@@ -4,6 +4,7 @@ import {
   RESET_BTN,
   RESET_NO,
   RESET_YES,
+  RETURN_BTN,
   choiceRect,
   shopFx,
   shopRect,
@@ -17,6 +18,8 @@ import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { input } from "../platform/input.ts";
+import { t } from "../i18n/index.ts";
+import { companionText, diary, mission, recordText, resultDetails, resultTitle } from "./copy.ts";
 import { wrapText } from "./ui.ts";
 
 export function drawChoice() {
@@ -59,11 +62,11 @@ export function drawChoice() {
   ctx.shadowBlur = 30;
   ctx.fillStyle = "#ffe9a0";
   ctx.font = `68px ${DISPLAY}`;
-  ctx.fillText("A Pearl of the Deep", 0, 0);
+  ctx.fillText(t("A Pearl of the Deep"), 0, 0);
   ctx.shadowBlur = 0;
   ctx.font = `800 26px ${BODY}`;
   ctx.fillStyle = "#cde";
-  ctx.fillText("Choose a gift", 0, 48);
+  ctx.fillText(t("Choose a gift"), 0, 48);
   ctx.restore();
 
   run.choices.forEach((p, i) => {
@@ -144,17 +147,17 @@ export function drawChoice() {
     if (titanic) {
       ctx.font = `800 18px ${BODY}`;
       ctx.fillStyle = "#ffd070";
-      ctx.fillText("✦ TITANIC RELIC ✦", 0, y + 190);
+      ctx.fillText(t("✦ TITANIC RELIC ✦"), 0, y + 190);
     }
     ctx.fillStyle = titanic ? "#ffe2a0" : "#eafcff";
     ctx.font = `36px ${DISPLAY}`;
-    wrapText(p.name, 0, y + 235, r.w - 40, 40);
+    wrapText(t(p.name), 0, y + 235, r.w - 40, 40);
     ctx.font = `800 24px ${BODY}`;
     ctx.fillStyle = "#a8cfe0";
-    wrapText(p.desc, 0, y + 300, r.w - 60, 32);
+    wrapText(t(p.desc), 0, y + 300, r.w - 60, 32);
     ctx.font = `800 20px ${BODY}`;
     ctx.fillStyle = `rgba(${accent},${0.5 + h * 0.5})`;
-    ctx.fillText(h > 0.5 ? "CLICK TO TAKE" : `[${i + 1}]`, 0, y + r.h - 22);
+    ctx.fillText(h > 0.5 ? t("CLICK TO TAKE") : `[${i + 1}]`, 0, y + r.h - 22);
     ctx.restore();
   });
 }
@@ -166,25 +169,14 @@ export function drawTitleUI() {
   ctx.fillText("Abyssal Descent", 110, 190);
   ctx.font = `800 28px ${BODY}`;
   ctx.fillStyle = "#9cc8dc";
-  ctx.fillText("Reach the floor of the Mariana Trench — 10,935 m.", 115, 250);
-  ctx.fillText(`Best: ${progression.meta.best} m   ·   XP: ${progression.meta.xp}`, 115, 295);
+  ctx.fillText(t(mission), 115, 250);
+  ctx.fillText(recordText(), 115, 295);
   ctx.font = `800 23px ${BODY}`;
   ctx.fillStyle = progression.meta.anglerUnlocked ? "#ffd995" : "#a8cfe0";
-  ctx.fillText(
-    progression.meta.anglerUnlocked
-      ? "Anglerfish companion · unlocked"
-      : "First dive: befriend an anglerfish in the Midnight Zone",
-    115,
-    340,
-  );
+  ctx.fillText(companionText(), 115, 340, 1020);
   ctx.font = `italic 600 27px ${BODY}`;
   ctx.fillStyle = "#e6dcff";
-  ctx.fillText(
-    "\u201cA mysterious voice has been haunting my dreams. It has been calling me",
-    115,
-    410,
-  );
-  ctx.fillText("to the bottom of the Mariana Trench to save our world.\u201d", 115, 448);
+  wrapText(t(diary), 115, 410, 980, 38);
 
   META_DEFS.forEach((d, i) => {
     const fx = shopFx[i];
@@ -231,7 +223,7 @@ export function drawTitleUI() {
     ctx.textAlign = "left";
     ctx.fillStyle = "#6ef";
     ctx.font = `36px ${DISPLAY}`;
-    ctx.fillText(d.name, x + 22, y + 50);
+    ctx.fillText(t(d.name), x + 22, y + 50, r.w - 92);
     ctx.textAlign = "right";
     ctx.font = `800 20px ${BODY}`;
     ctx.fillStyle = "rgba(160,220,240,0.6)";
@@ -239,7 +231,7 @@ export function drawTitleUI() {
     ctx.textAlign = "left";
     ctx.font = `800 22px ${BODY}`;
     ctx.fillStyle = "#a8cfe0";
-    ctx.fillText(d.desc, x + 22, y + 86);
+    ctx.fillText(t(d.desc), x + 22, y + 86, r.w - 44);
     // level pips
     for (let k = 0; k < d.max; k++) {
       const filled = k < lv;
@@ -252,7 +244,11 @@ export function drawTitleUI() {
     ctx.textAlign = "right";
     ctx.font = `800 22px ${BODY}`;
     ctx.fillStyle = maxed ? "#4f8" : afford ? "#ffd070" : "#678";
-    ctx.fillText(maxed ? "MAXED" : `${metaCost(d.id)} XP`, x + r.w - 20, y + 136);
+    ctx.fillText(
+      maxed ? t("MAXED") : t("{cost} XP", { cost: metaCost(d.id) }),
+      x + r.w - 20,
+      y + 136,
+    );
     ctx.restore();
   });
 
@@ -278,7 +274,7 @@ export function drawTitleUI() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#eaffff";
   ctx.font = `50px ${DISPLAY}`;
-  ctx.fillText("DIVE", 0, 18);
+  ctx.fillText(t("DIVE"), 0, 18);
   ctx.restore();
 
   // reset progress button
@@ -294,7 +290,7 @@ export function drawTitleUI() {
   ctx.fillStyle = "#ffd0d6";
   ctx.font = `800 22px ${BODY}`;
   ctx.textAlign = "center";
-  ctx.fillText("RESET PROGRESS", rb.x + rb.w / 2, rb.y + 36);
+  ctx.fillText(t("RESET PROGRESS"), rb.x + rb.w / 2, rb.y + 36, rb.w - 26);
 
   if (game.confirmReset) {
     ctx.fillStyle = "rgba(0,0,0,0.75)";
@@ -308,13 +304,13 @@ export function drawTitleUI() {
     ctx.stroke();
     ctx.fillStyle = "#fff";
     ctx.font = `800 40px ${BODY}`;
-    ctx.fillText("Reset all progress?", W / 2, 450);
+    ctx.fillText(t("Reset all progress?"), W / 2, 450);
     ctx.font = `600 24px ${BODY}`;
     ctx.fillStyle = "#ffc0c8";
-    ctx.fillText("All XP, upgrades and records will be permanently deleted.", W / 2, 510);
+    ctx.fillText(t("All XP, upgrades and records will be permanently deleted."), W / 2, 510, 730);
     for (const { btn, label, col } of [
-      { btn: RESET_YES, label: "YES, RESET", col: "#a01828" },
-      { btn: RESET_NO, label: "CANCEL", col: "#1a5a78" },
+      { btn: RESET_YES, label: t("YES, RESET"), col: "#a01828" },
+      { btn: RESET_NO, label: t("CANCEL"), col: "#1a5a78" },
     ]) {
       const ov = inRect(input.mouse, btn.x, btn.y, btn.w, btn.h);
       ctx.fillStyle = col;
@@ -345,26 +341,24 @@ export function drawEnd() {
   ctx.textAlign = "center";
   ctx.fillStyle = game.mode === "win" ? "#9fffd0" : "#ff8090";
   ctx.font = `110px ${DISPLAY}`;
-  ctx.fillText(
-    game.mode === "win" ? "The octopus is impressed!" : "The deep claims you",
-    W / 2,
-    300,
-  );
+  ctx.fillText(resultTitle(), W / 2, 300, W - 120);
   ctx.fillStyle = "#e8f8ff";
   ctx.font = `800 36px ${BODY}`;
-  if (game.mode === "dead") {
-    ctx.fillText(`You ${run.cause} at ${Math.floor(run.depth).toLocaleString()} m.`, W / 2, 400);
-  } else {
-    ctx.fillText(
-      "You showed appreciation for the deep. The octopus will help save your world. +500 XP",
-      W / 2,
-      400,
-    );
-  }
+  wrapText(resultDetails(run), W / 2, 400, W - 180, 46);
   ctx.fillStyle = "#ffd070";
   ctx.font = `64px ${DISPLAY}`;
-  ctx.fillText(`+${game.lastXp} XP`, W / 2, 520);
+  ctx.fillText(t("{cost} XP", { cost: "+" + game.lastXp }), W / 2, 520);
+
+  const b = RETURN_BTN;
+  const over = inRect(input.mouse, b.x, b.y, b.w, b.h);
+  ctx.fillStyle = over ? "#1a5268" : "#0c293b";
+  ctx.strokeStyle = "#79b1c5";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(b.x, b.y, b.w, b.h, 24);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e8f8ff";
   ctx.font = `800 30px ${BODY}`;
-  ctx.fillStyle = "#9cd";
-  ctx.fillText("Press ENTER to upgrade and dive again", W / 2, 640);
+  ctx.fillText(`${t("Return to title")} [Enter]`, W / 2, b.y + 57);
 }

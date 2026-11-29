@@ -5,14 +5,15 @@ import { drawBoss, drawEntities, drawPlayer } from "./creatures.ts";
 import { drawChallenge, drawDarkGame, drawMazeText, drawQuiz } from "./minigames.ts";
 import { drawChoice, drawEnd } from "./screens.ts";
 import { drawDarkness } from "./lighting.ts";
-import { drawHud, drawNarration } from "./hud.ts";
+import { drawBeastCam, drawHud, drawNarration } from "./hud.ts";
 import { drawIntro, drawTitle } from "./surface.ts";
 import { drawParticles } from "./effects.ts";
+import { input } from "../platform/input.ts";
 import { game, getRun } from "../game/state.ts";
 
 export function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = input.touch ? "#061120" : "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(viewport.viewScale, 0, 0, viewport.viewScale, viewport.offX, viewport.offY);
   ctx.save();
@@ -42,6 +43,7 @@ export function render() {
     ctx.restore();
     return;
   }
+  ctx.save();
   if (game.shake > 0) {
     ctx.translate((Math.random() - 0.5) * 24 * game.shake, (Math.random() - 0.5) * 24 * game.shake);
   }
@@ -60,6 +62,12 @@ export function render() {
   if (game.flash > 0) {
     ctx.fillStyle = `rgba(255,40,40,${game.flash * 0.5})`;
     ctx.fillRect(0, 0, W, H);
+  }
+  if (input.touch) {
+    ctx.restore();
+    if (run.beast && game.mode === "play") drawBeastCam();
+    ctx.restore();
+    return;
   }
   if (run.narration) {
     drawNarration(run.narration);
@@ -81,5 +89,6 @@ export function render() {
   } else if (game.mode === "dead" || game.mode === "win") {
     drawEnd();
   }
+  ctx.restore();
   ctx.restore();
 }

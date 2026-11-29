@@ -1,4 +1,5 @@
 import { playSfx, playVoice } from "../assets/audio.ts";
+import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
 import { BOTTOM, INTRO_END, JUMP_END, W, WATERLINE } from "./constants.ts";
@@ -10,6 +11,7 @@ import {
   RESET_BTN,
   RESET_NO,
   RESET_YES,
+  RETURN_BTN,
   choiceRect,
   introDiverX,
   shopFx,
@@ -53,7 +55,7 @@ export function update(dt: number) {
       progression.meta = { xp: 0, best: 0, lv: {} };
       saveMeta();
       game.confirmReset = false;
-      pop(W / 2, 300, "Progress reset", "#ff8090");
+      pop(W / 2, 300, t("Progress reset"), "#ff8090");
       playSfx("hit");
     } else if (
       hit("Escape") ||
@@ -90,7 +92,7 @@ export function update(dt: number) {
           const cy = r.y + r.h / 2;
           burst(cx, cy, "255,220,120", 30, 600);
           burst(cx, cy, "120,240,255", 20, 400);
-          pop(cx, r.y, `${d.name} Lv ${lvl(d.id)}!`, "#ffe08a");
+          pop(cx, r.y, t("{name} Lv {level}!", { name: t(d.name), level: lvl(d.id) }), "#ffe08a");
           playSfx("dash");
         } else {
           fx.shake = 1;
@@ -146,7 +148,7 @@ export function update(dt: number) {
       c.hover[i] += ((over ? 1 : 0) - c.hover[i]) * Math.min(1, dt * 14);
       if (
         c.picked < 0 &&
-        c.t > 0.35 &&
+        (input.touch || c.t > 0.35) &&
         (hit("Digit" + (i + 1)) || inRect(input.clickPos, r.x, r.y, r.w, r.h))
       ) {
         c.picked = i;
@@ -167,7 +169,7 @@ export function update(dt: number) {
     if (c.picked >= 0) {
       c.pt += dt;
       if (c.pt > 0.85) {
-        pop(W / 2, 330, run.choices[c.picked].name + "!", "#ffe9a0");
+        pop(W / 2, 330, t(run.choices[c.picked].name) + "!", "#ffe9a0");
         canvas.style.cursor = "default";
         game.mode = "play";
       }
@@ -178,8 +180,19 @@ export function update(dt: number) {
     updateQuiz(dt);
     canvas.style.cursor = "default";
   } else if (game.mode === "dead" || game.mode === "win") {
-    if (hit("Enter")) {
+    const b = RETURN_BTN;
+    const over = inRect(input.mouse, b.x, b.y, b.w, b.h);
+    canvas.style.cursor = over ? "pointer" : "default";
+    if (hit("Enter") || inRect(input.clickPos, b.x, b.y, b.w, b.h)) {
       game.mode = "title";
+    }
+  }
+  if (game.run && game.mode !== "title" && game.mode !== "intro") {
+    const run = game.run;
+    if (run.fact && game.time - run.fact.t0 >= 7) run.fact = null;
+    if (!run.fact) {
+      const id = run.factQueue.shift();
+      if (id) run.fact = { id, t0: game.time };
     }
   }
   for (const k in input.pressed) {

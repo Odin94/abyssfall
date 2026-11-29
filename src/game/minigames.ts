@@ -1,6 +1,7 @@
+import { t } from "../i18n/index.ts";
 import { playFinalVoice, playSfx, playVoice, stopVoice } from "../assets/audio.ts";
 import { hit, input } from "../platform/input.ts";
-import { DARK_REACT_TIME, DARK_ROWS, H, PLAYER_Y, W } from "./constants.ts";
+import { CHALLENGE_AIR_LOSS, DARK_REACT_TIME, DARK_ROWS, H, PLAYER_Y, W } from "./constants.ts";
 import {
   DARK_LANE_CALLS,
   DARK_LANE_VOICES,
@@ -49,7 +50,7 @@ export function updateQuiz(dt: number) {
   if (!q) return;
   q.t += dt;
   if (q.stage === "speech") {
-    if (q.t > 0.4 && (hit("Enter") || hit("Space") || input.clickPos)) {
+    if ((input.touch || q.t > 0.4) && (hit("Enter") || hit("Space") || input.clickPos)) {
       q.page++;
       q.t = 0;
       if (q.page > OCTO_VOICE_LAST_PAGE) stopVoice();
@@ -79,7 +80,10 @@ export function updateQuiz(dt: number) {
   }
   for (let i = 0; i < 3; i++) {
     const r = quizRect(i);
-    if (q.t > 0.4 && (hit("Digit" + (i + 1)) || inRect(input.clickPos, r.x, r.y, r.w, r.h))) {
+    if (
+      (input.touch || q.t > 0.4) &&
+      (hit("Digit" + (i + 1)) || inRect(input.clickPos, r.x, r.y, r.w, r.h))
+    ) {
       q.picked = i;
       q.pt = 0;
       if (i === cur.c) {
@@ -128,7 +132,7 @@ export function updateDarkGame(dt: number) {
       run.dark = null;
       run.darkDone = true;
       spawnPickup("pet");
-      pop(W / 2, 330, "A tiny light flickers below…", "#ffe2a0");
+      pop(W / 2, 330, t("A tiny light flickers below…"), "#ffe2a0");
     }
     return;
   }
@@ -185,7 +189,7 @@ function startChallenge(def: ChallengeDef) {
   burst(W / 2, H / 2, "150,220,255", 30, 400);
   if (def.type === "boss") {
     run.boss = { title: def.title, t: 20, max: 20, x: W / 2, shotT: 1 };
-    pop(W / 2, 250, def.title + " - survive!", "#ffd070");
+    pop(W / 2, 250, t("{title} - survive!", { title: t(def.title) }), "#ffd070");
     return;
   }
   if (def.type === "riddle") {
@@ -203,11 +207,11 @@ function endChallenge(success: boolean) {
   if (success) {
     run.air = run.maxAir;
     run.bonusXp += 60;
-    pop(W / 2, 300, "Challenge cleared! +60 XP, air refilled", "#9fffd0");
+    pop(W / 2, 300, t("Challenge cleared! +60 XP, air refilled"), "#9fffd0");
     burst(run.x, PLAYER_Y, "160,255,210", 30);
   } else {
     run.inv = 0;
-    damage(55, "failed a trial of the deep");
+    damage(CHALLENGE_AIR_LOSS, "failed a trial of the deep");
   }
 }
 

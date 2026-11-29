@@ -1,9 +1,10 @@
 import { beastGap } from "../game/beast.ts";
-import { ANIMAL_DEFS } from "../game/animals.ts";
 import type { Run } from "../game/types.ts";
 import { animalFrames, IMG, anglerFrames } from "../assets/sprites.ts";
 import { BODY, BOTTOM, DARK_GAME_DEPTH, DISPLAY, H, MAZE_DEPTH, W } from "../game/constants.ts";
 import { CHALLENGES, MILESTONES, zoneAt } from "../game/content.ts";
+import { t, number } from "../i18n/index.ts";
+import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
@@ -49,9 +50,9 @@ export function drawHud() {
   ctx.fillStyle = "rgba(220,244,252,0.88)";
   ctx.textAlign = "left";
   ctx.font = `48px ${DISPLAY}`;
-  ctx.fillText(Math.floor(r.depth) + " m", 46, 76);
+  ctx.fillText(number(Math.floor(r.depth)) + " m", 46, 76);
   ctx.restore();
-  bar(48, 91, 310, 18, r.air / r.maxAir, r.air < 25 ? "#ff7070" : "#63c7df", "AIR");
+  bar(48, 91, 310, 18, r.air / r.maxAir, r.air < 25 ? "#ff7070" : "#63c7df", t("AIR"));
   bar(
     48,
     117,
@@ -59,7 +60,7 @@ export function drawHud() {
     18,
     r.dist / 100,
     r.dist > 70 ? "#d95969" : "#9b76bd",
-    r.beast ? "DISTURBANCE · AWAKE" : "DISTURBANCE",
+    r.beast ? t("DISTURBANCE · AWAKE") : t("DISTURBANCE"),
   );
 
   // Fine, low-contrast depth guide on the far edge.
@@ -72,7 +73,7 @@ export function drawHud() {
   ctx.textAlign = "right";
   ctx.fillStyle = "rgba(170,205,216,0.58)";
   ctx.fillText("0", gaugeX - 8, 146);
-  ctx.fillText("10,935 m", gaugeX - 8, 944);
+  ctx.fillText(number(BOTTOM) + " m", gaugeX - 8, 944);
   for (const c of CHALLENGES) {
     ctx.fillStyle = "rgba(255,208,112,0.65)";
     ctx.fillRect(gaugeX - 3, 140 + 800 * (c.d / BOTTOM), 12, 2);
@@ -83,7 +84,13 @@ export function drawHud() {
   ctx.textAlign = "left";
   ctx.fillStyle = "rgba(213,236,242,0.72)";
   ctx.font = `800 15px ${BODY}`;
-  ctx.fillText(cd > 0 ? `DASH ${r.dashT.toFixed(1)}s` : "DASH · SPACE READY", 48, 164);
+  ctx.fillText(
+    cd > 0
+      ? t("DASH {seconds}s", { seconds: number(Math.ceil(r.dashT * 10) / 10) })
+      : t("DASH · SPACE READY"),
+    48,
+    164,
+  );
   ctx.fillStyle = "rgba(2,8,16,0.4)";
   ctx.fillRect(48, 173, 150, 3);
   ctx.fillStyle = cd > 0 ? "rgba(115,160,172,0.68)" : "rgba(105,205,205,0.72)";
@@ -96,27 +103,31 @@ export function drawHud() {
   ctx.shadowBlur = 5;
   ctx.fillStyle = "rgba(200,236,248,0.9)";
   ctx.font = `30px ${DISPLAY}`;
-  ctx.fillText(zone.name, 46, 222);
+  ctx.fillText(t(zone.name), 46, 222);
   const next = MILESTONES[r.msIndex];
   const nextEvent =
     !r.darkDone && r.depth < DARK_GAME_DEPTH
-      ? { d: DARK_GAME_DEPTH, t: "Darkness trial" }
+      ? { d: DARK_GAME_DEPTH, t: t("Darkness trial") }
       : !r.mazeDone && r.depth < MAZE_DEPTH
-        ? { d: MAZE_DEPTH, t: "Comb jelly swarm" }
+        ? { d: MAZE_DEPTH, t: t("Comb Jelly Swarm") }
         : null;
   ctx.font = `600 18px ${BODY}`;
   ctx.fillStyle = "rgba(170,210,225,0.78)";
   let ly = 250;
   if (next) {
     ctx.fillText(
-      `Next: ${next.title} \u00b7 ${next.label || next.d.toLocaleString() + " m"}`,
+      t("Next: {title} · {depth}", { title: t(next.title), depth: milestoneDepth(next) }),
       48,
       ly,
     );
     ly += 24;
   }
   if (nextEvent && (!next || nextEvent.d < next.d)) {
-    ctx.fillText(`Ahead: ${nextEvent.t} \u00b7 ${nextEvent.d.toLocaleString()} m`, 48, ly);
+    ctx.fillText(
+      t("Ahead: {title} · {depth}", { title: nextEvent.t, depth: number(nextEvent.d) + " m" }),
+      48,
+      ly,
+    );
   }
   ctx.restore();
 
@@ -125,14 +136,19 @@ export function drawHud() {
     ctx.textAlign = "center";
     ctx.fillStyle = "#ffd070";
     ctx.font = `40px ${DISPLAY}`;
-    ctx.fillText(`${r.boss.title} — survive ${Math.ceil(r.boss.t)}s`, W / 2, 90);
+    ctx.fillText(
+      t("{title} — survive {seconds}s", { title: t(r.boss.title), seconds: Math.ceil(r.boss.t) }),
+      W / 2,
+      90,
+      550,
+    );
   }
   if (r.depth < 150 && !r.narration) {
     ctx.textAlign = "center";
     ctx.font = `800 28px ${BODY}`;
     ctx.fillStyle = "rgba(230,250,255,0.85)";
     ctx.fillText(
-      "A/D or ←/→ to steer · Space/Shift to dash · grab bubbles for air, pearls for power",
+      t("A/D or ←/→ to steer · Space/Shift to dash · grab bubbles for air, pearls for power"),
       W / 2,
       H - 60,
     );
@@ -144,22 +160,11 @@ export function drawHud() {
 }
 
 function drawAnimalFact(r: Run) {
-  if (!r.fact) {
-    const id = r.factQueue.shift();
-    if (id) r.fact = { id, t0: game.time };
-  }
   if (!r.fact) return;
   const age = game.time - r.fact.t0;
   const dur = 7;
-  if (age > dur) {
-    r.fact = null;
-    return;
-  }
   const { id } = r.fact;
-  const fact =
-    id === "anglerfish"
-      ? "This is an Anglerfish. It wants to be your friend."
-      : ANIMAL_DEFS[id].fact;
+  const fact = sightingText(id);
   const f = id === "anglerfish" ? (anglerFrames[0]?.image ?? IMG.angler) : animalFrames[id]?.[0];
   const a = Math.min(1, age / 0.4, (dur - age) / 0.5);
   const S = 1.5;
@@ -191,7 +196,7 @@ function drawAnimalFact(r: Run) {
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffd98a";
   ctx.font = `800 16px ${BODY}`;
-  ctx.fillText("NEW SIGHTING", px + 184, py + 34);
+  ctx.fillText(t("NEW SIGHTING"), px + 184, py + 34);
   ctx.fillStyle = "rgba(230,248,255,0.95)";
   ctx.font = `600 20px ${BODY}`;
   const lines = wrapLines(fact, pw - 204);
@@ -199,7 +204,7 @@ function drawAnimalFact(r: Run) {
   ctx.restore();
 }
 
-function drawBeastCam() {
+export function drawBeastCam() {
   const run = getRun();
   const b = run.beast;
   if (!b) return;
@@ -255,7 +260,14 @@ function drawBeastCam() {
   ctx.fillStyle = "#ff9aa4";
   ctx.font = `800 18px ${BODY}`;
   ctx.textAlign = "right";
-  ctx.fillText(`${Math.round(b.depth)} m · ${Math.round(gap)} m below you`, x + w - 14, y + h - 14);
+  ctx.fillText(
+    t("{depth} m · {gap} m below you", {
+      depth: number(Math.round(b.depth)),
+      gap: number(Math.round(gap)),
+    }),
+    x + w - 14,
+    y + h - 14,
+  );
   // scanlines
   ctx.fillStyle = "rgba(255,255,255,0.04)";
   for (let i = 0; i < h; i += 4) {
@@ -270,7 +282,7 @@ function drawBeastCam() {
   ctx.fillStyle = "#ff6070";
   ctx.font = `800 20px ${BODY}`;
   ctx.textAlign = "left";
-  ctx.fillText("● CAM 2 — TRENCH FLOOR", x + 14, y + 30);
+  ctx.fillText(t("● CAM 2 — TRENCH FLOOR"), x + 14, y + 30);
   ctx.textAlign = "right";
   ctx.font = `36px ${DISPLAY}`;
 }
@@ -286,9 +298,9 @@ export function drawNarration(n: NonNullable<Run["narration"]>) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#d8f4ff";
   ctx.font = `64px ${DISPLAY}`;
-  ctx.fillText(n.m.title + " · " + (n.m.label || n.m.d.toLocaleString() + " m"), W / 2, bh - 60);
+  ctx.fillText(t(n.m.title) + " · " + milestoneDepth(n.m), W / 2, bh - 60, W - 120);
   ctx.font = `800 34px ${BODY}`;
   ctx.fillStyle = "#9cc8dc";
-  n.m.facts.forEach((f, i) => ctx.fillText(f, W / 2, H - bh + 80 + i * 45));
+  n.m.facts.forEach((f, i) => ctx.fillText(t(f), W / 2, H - bh + 80 + i * 45, W - 120));
   ctx.globalAlpha = 1;
 }

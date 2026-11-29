@@ -11,6 +11,8 @@ export function choiceRect(i: number) {
 }
 export const DIVE_BTN = { x: W / 2 - 260, y: 935, w: 520, h: 100 };
 
+export const RETURN_BTN = { x: W / 2 - 300, y: 590, w: 600, h: 92 };
+
 export const RESET_BTN = { x: 40, y: 1000, w: 260, h: 56 };
 export const RESET_YES = { x: W / 2 - 280, y: 600, w: 240, h: 80 };
 export const RESET_NO = { x: W / 2 + 40, y: 600, w: 240, h: 80 };

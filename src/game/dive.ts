@@ -1,5 +1,6 @@
+import { t } from "../i18n/index.ts";
 import { playSfx, playVoice } from "../assets/audio.ts";
-import { hit, input } from "../platform/input.ts";
+import { held, hit } from "../platform/input.ts";
 import { advanceBeast } from "./beast.ts";
 import { BOTTOM, DARK_GAME_DEPTH, H, MAZE_DEPTH, PLAYER_Y, PX, W } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
@@ -32,10 +33,10 @@ export function updatePlay(dt: number) {
 
   // movement
   let ax = 0;
-  if (input.keys.KeyA || input.keys.ArrowLeft) {
+  if (held("KeyA") || held("ArrowLeft")) {
     ax -= 1;
   }
-  if (input.keys.KeyD || input.keys.ArrowRight) {
+  if (held("KeyD") || held("ArrowRight")) {
     ax += 1;
   }
   if (ax !== 0) {
@@ -287,7 +288,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
         e.panicFlash = 0.55;
         const gained = Math.round(disturb(20));
         burst(e.x, e.y, "150,240,255", 22, 300);
-        pop(e.x, e.y - 36, `+${gained} disturbance`, "#b9ecff");
+        pop(e.x, e.y - 36, t("+{amount} disturbance", { amount: gained }), "#b9ecff");
       }
     } else if (distSquared < (e.rad + 32) ** 2) {
       collide(e);
@@ -308,7 +309,7 @@ function collide(e: Entity) {
     e.dead = true;
     r.air = Math.min(r.maxAir, r.air + 22);
     burst(e.x, e.y, "200,240,255", 12);
-    pop(e.x, e.y - 30, "+22 air");
+    pop(e.x, e.y - 30, t("{amount} air", { amount: "+22" }));
   } else if (e.type === "pet") {
     e.dead = true;
     r.pet = { x: e.x, y: e.y, angle: Math.atan2(e.y - PLAYER_Y, e.x - r.x) };
@@ -317,7 +318,7 @@ function collide(e: Entity) {
     burst(e.x, e.y, "255,190,100", 32, 330);
     burst(e.x, e.y, "120,235,255", 24, 270);
     game.shake = 0.25;
-    pop(e.x, e.y - 40, "The anglerfish bonds with you! Your lights awaken", "#ffe2a0");
+    pop(e.x, e.y - 40, t("The anglerfish bonds with you! Your lights awaken"), "#ffe2a0");
     playVoice("picked_anglerfish");
     playSfx("dash");
   } else if (e.type === "anchor") {
@@ -325,7 +326,7 @@ function collide(e: Entity) {
     r.sink *= 1.6;
     burst(e.x, e.y, "200,210,225", 26, 300);
     game.shake = 0.3;
-    pop(e.x, e.y - 40, "You grab an old anchor \u2014 sinking much faster!", "#dfe8f0");
+    pop(e.x, e.y - 40, t("You grab an old anchor — sinking much faster!"), "#dfe8f0");
     playVoice("weight_upgrade");
   } else if (e.type === "pearl") {
     e.dead = true;
@@ -343,7 +344,7 @@ function collide(e: Entity) {
     const lost = Math.round(r.air / 2);
     r.air -= lost;
     r.inv = 1.2;
-    pop(e.x, e.y - 40, `-${lost} air`, "#ff9a9a");
+    pop(e.x, e.y - 40, t("{amount} air", { amount: -lost }), "#ff9a9a");
   } else if (e.type === "mazeJelly") {
     // Mini game failure ends the dive.
     e.dead = true;
@@ -400,7 +401,7 @@ function updateBoss(dt: number) {
     game.entities = game.entities.filter((e) => e.type !== "boltLight");
     run.bonusXp += 100;
     run.air = run.maxAir;
-    pop(W / 2, 300, "Boss survived! +100 XP", "#ffe080");
+    pop(W / 2, 300, t("Boss survived! +100 XP"), "#ffe080");
     burst(b.x, 900, "255,210,120", 40, 500);
     openChoice();
   }

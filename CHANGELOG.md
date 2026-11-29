@@ -7,3 +7,5 @@
 - Removed the speaker label from the darkness challenge subtitles to preserve the later reveal.
 - Added a main-menu shortcut to jump straight to the final quiz.
 - Upgrade offers now keep Spare Tank and Emergency Canister apart, as well as Lifeboat Whistle and Quiet Kick.
+- Added touch controls and responsive menus so the full game can be played on phones and tablets.
+- Added a title-screen language switch for English and German game text.

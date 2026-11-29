@@ -7,6 +7,8 @@ export const WALL = 170;
 export const DISPLAY = "'Cinzel', serif";
 export const BODY = "'Lora', serif";
 
+export const CHALLENGE_AIR_LOSS = 55;
+
 export const DARK_GAME_DEPTH = 1050;
 export const DARK_ROWS = 5;
 

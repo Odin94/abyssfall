@@ -1,10 +1,11 @@
-import { BODY, DISPLAY, H, W } from "../game/constants.ts";
+import { BODY, CHALLENGE_AIR_LOSS, DISPLAY, H, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { OCTO_SPEECH } from "../game/content.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { inRect } from "../game/math.ts";
+import { t } from "../i18n/index.ts";
 import { input } from "../platform/input.ts";
 import { panel, wrapLines, wrapText } from "./ui.ts";
 import { quizRect } from "../game/layout.ts";
@@ -20,9 +21,9 @@ export function drawMazeText() {
   ctx.fillStyle = "#efe0ff";
   ctx.shadowColor = "rgba(180,120,255,0.8)";
   ctx.shadowBlur = 20;
-  ctx.fillText("Comb Jelly Swarm", W / 2, 200);
+  ctx.fillText(t("Comb Jelly Swarm"), W / 2, 200);
   ctx.font = `800 26px ${BODY}`;
-  ctx.fillText("Steer through the channel. Touching a jelly ends your dive.", W / 2, 250);
+  ctx.fillText(t("Steer through the channel. Touching a jelly ends your dive."), W / 2, 250);
   ctx.restore();
 }
 
@@ -46,22 +47,26 @@ export function drawQuiz() {
   if (q.stage === "speech") {
     ctx.fillStyle = "#d9a6ff";
     ctx.font = `800 24px ${BODY}`;
-    ctx.fillText("\uD83D\uDC19 THE GIANT OCTOPUS", W / 2, 610);
+    ctx.fillText(t("\uD83D\uDC19 THE GIANT OCTOPUS"), W / 2, 610);
     ctx.fillStyle = "#f2e6ff";
     ctx.font = `600 38px ${BODY}`;
-    const lines = wrapLines(OCTO_SPEECH[q.page], 1000);
+    const lines = wrapLines(t(OCTO_SPEECH[q.page]), 1000);
     lines.forEach((l, i) => ctx.fillText(l, W / 2, 700 + i * 52));
     ctx.fillStyle = "rgba(220,200,255,0.6)";
     ctx.font = `800 22px ${BODY}`;
-    ctx.fillText("ENTER / click to continue", W / 2, 1010);
+    ctx.fillText(t("ENTER / click to continue"), W / 2, 1010);
   } else {
     const cur = q.questions[q.qi];
     ctx.fillStyle = "#d9a6ff";
     ctx.font = `800 22px ${BODY}`;
-    ctx.fillText(`QUESTION ${q.qi + 1} / ${q.questions.length}`, W / 2, 605);
+    ctx.fillText(
+      t("QUESTION {number} / {total}", { number: q.qi + 1, total: q.questions.length }),
+      W / 2,
+      605,
+    );
     ctx.fillStyle = "#f2e6ff";
     ctx.font = `600 36px ${BODY}`;
-    const lines = wrapLines(cur.q, 1040);
+    const lines = wrapLines(t(cur.q), 1040);
     lines.forEach((l, i) => ctx.fillText(l, W / 2, 650 + i * 40 - (lines.length - 1) * 20));
     cur.opts.forEach((o, i) => {
       const r = quizRect(i);
@@ -75,7 +80,7 @@ export function drawQuiz() {
       ctx.fill();
       ctx.fillStyle = "#fff";
       ctx.font = `600 32px ${BODY}`;
-      ctx.fillText(`[${i + 1}]  ${o}`, W / 2, r.y + 58);
+      ctx.fillText(`[${i + 1}]  ${t(o)}`, W / 2, r.y + 58, r.w - 40);
     });
   }
   ctx.restore();
@@ -93,7 +98,7 @@ export function drawDarkGame() {
   ctx.shadowColor = "rgba(180,120,255,0.8)";
   ctx.shadowBlur = 20;
   ctx.fillStyle = "#f2e6ff";
-  ctx.fillText(d.text, W / 2, 315);
+  ctx.fillText(t(d.text), W / 2, 315, W - 100);
   ctx.restore();
 }
 
@@ -108,22 +113,29 @@ export function drawChallenge() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffd070";
   ctx.font = `68px ${DISPLAY}`;
-  ctx.fillText(ch.def.title, W / 2, 330);
+  ctx.fillText(t(ch.def.title), W / 2, 330, 1040);
   ctx.font = `800 26px ${BODY}`;
   ctx.fillStyle = ch.t < 3 ? "#ff7080" : "#9cd";
-  ctx.fillText(`Time: ${Math.ceil(ch.t)}s   ·   failure costs 40 air`, W / 2, 380);
+  ctx.fillText(
+    t("Time: {seconds}s   ·   failure costs {air} air", {
+      seconds: Math.ceil(ch.t),
+      air: CHALLENGE_AIR_LOSS,
+    }),
+    W / 2,
+    380,
+  );
   if ("riddle" in ch) {
     ctx.fillStyle = "#e8f8ff";
     ctx.font = `800 34px ${BODY}`;
-    wrapText(ch.riddle.q, W / 2, 460, 980, 44);
+    wrapText(t(ch.riddle.q), W / 2, 460, 980, 44);
     ch.riddle.a.forEach((a, i) => {
       ctx.fillStyle = "#6ef";
-      ctx.fillText(`[${i + 1}]  ${a}`, W / 2, 590 + i * 60);
+      ctx.fillText(`[${i + 1}]  ${t(a)}`, W / 2, 590 + i * 60);
     });
   } else {
     ctx.fillStyle = "#e8f8ff";
     ctx.font = `800 30px ${BODY}`;
-    ctx.fillText("Tentacles grip you! Press the arrows in order:", W / 2, 460);
+    ctx.fillText(t("Tentacles grip you! Press the arrows in order:"), W / 2, 460);
     ch.seq.forEach((k, i) => {
       const x = W / 2 - 250 + i * 100;
       ctx.fillStyle = i < ch.pos ? "#4f8" : i === ch.pos ? "#ffd070" : "#567";

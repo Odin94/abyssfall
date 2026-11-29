@@ -1,0 +1,49 @@
+import { ANIMAL_DEFS } from "../game/animals.ts";
+import { progression } from "../game/progression.ts";
+import { game } from "../game/state.ts";
+import type { Milestone, Run } from "../game/types.ts";
+import { number, t } from "../i18n/index.ts";
+
+export const mission = "Reach the floor of the Mariana Trench — 10,935 m.";
+export const diary =
+  "“A mysterious voice has been haunting my dreams. It has been calling me to the bottom of the Mariana Trench to save our world.”";
+
+export function recordText() {
+  return t("Best: {depth} m   ·   XP: {xp}", {
+    depth: number(progression.meta.best),
+    xp: number(progression.meta.xp),
+  });
+}
+
+export function companionText() {
+  return t(
+    progression.meta.anglerUnlocked
+      ? "Anglerfish companion · unlocked"
+      : "First dive: befriend an anglerfish in the Midnight Zone",
+  );
+}
+
+export function milestoneDepth(m: Milestone) {
+  return m.label ? t(m.label) : `${number(m.d)} m`;
+}
+
+export function sightingText(id: NonNullable<Run["fact"]>["id"]) {
+  return t(
+    id === "anglerfish"
+      ? "This is an Anglerfish. It wants to be your friend."
+      : ANIMAL_DEFS[id].fact,
+  );
+}
+
+export function resultTitle() {
+  return t(game.mode === "win" ? "The octopus is impressed!" : "The deep claims you");
+}
+
+export function resultDetails(run: Run) {
+  return game.mode === "win"
+    ? t("You showed appreciation for the deep. The octopus will help save your world. +500 XP")
+    : t("You {cause} at {depth} m.", {
+        cause: t(run.cause),
+        depth: number(Math.floor(run.depth)),
+      });
+}

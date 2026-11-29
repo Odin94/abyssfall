@@ -9,9 +9,57 @@ export const input = {
   mouse: { x: -9999, y: -9999 },
   clickPos: null as Point | null,
   skipToQuiz: false,
+  touch: false,
 };
 
+const coarsePointer = window.matchMedia("(any-pointer: coarse)");
+let usedTouch = false;
+const updateTouch = () => {
+  input.touch = usedTouch || coarsePointer.matches;
+};
+coarsePointer.addEventListener("change", updateTouch);
+window.addEventListener(
+  "pointerdown",
+  (event) => {
+    if (event.pointerType === "touch") {
+      usedTouch = true;
+      updateTouch();
+    }
+  },
+  { capture: true },
+);
+updateTouch();
+
+const touchKeys = new Map<number, string>();
+
+export function holdTouch(pointerId: number, code: string) {
+  input.pressed[code] = true;
+  touchKeys.set(pointerId, code);
+}
+
+export function releaseTouch(pointerId: number) {
+  touchKeys.delete(pointerId);
+}
+
+export function clearTouch() {
+  touchKeys.clear();
+}
+
+window.addEventListener("blur", clearTouch);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearTouch();
+});
+
+export function held(code: string) {
+  if (input.keys[code]) return true;
+  for (const touchCode of touchKeys.values()) {
+    if (touchCode === code) return true;
+  }
+  return false;
+}
+
 window.addEventListener("keydown", (e) => {
+  if (e.target instanceof HTMLButtonElement && (e.code === "Enter" || e.code === "Space")) return;
   unlockAudio();
   if (!input.keys[e.code]) {
     input.pressed[e.code] = true;
@@ -26,13 +74,15 @@ window.addEventListener("keyup", (e) => {
 });
 function toDesign(e: PointerEvent) {
   const rect = canvas.getBoundingClientRect();
-  const dpr = canvas.width / rect.width;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
   return {
-    x: ((e.clientX - rect.left) * dpr - viewport.offX) / viewport.viewScale,
-    y: ((e.clientY - rect.top) * dpr - viewport.offY) / viewport.viewScale,
+    x: ((e.clientX - rect.left) * scaleX - viewport.offX) / viewport.viewScale,
+    y: ((e.clientY - rect.top) * scaleY - viewport.offY) / viewport.viewScale,
   };
 }
 canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
   const p = toDesign(e);
   input.mouse.x = p.x;
   input.mouse.y = p.y;
@@ -40,8 +90,10 @@ canvas.addEventListener("pointermove", (e) => {
 canvas.addEventListener("pointerdown", (e) => {
   unlockAudio();
   const p = toDesign(e);
-  input.mouse.x = p.x;
-  input.mouse.y = p.y;
+  if (e.pointerType !== "touch") {
+    input.mouse.x = p.x;
+    input.mouse.y = p.y;
+  }
   input.clickPos = p;
 });
 let cheatBuf = "";

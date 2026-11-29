@@ -1,3 +1,4 @@
+import { t } from "../i18n/index.ts";
 import type { Maze, MazeJelly, Run } from "./types.ts";
 import { H, MAZE_JELLY_SIZE, PLAYER_Y, W } from "./constants.ts";
 import { burst, pop } from "./effects.ts";
@@ -17,12 +18,7 @@ export function startMaze(run: Run) {
     drift: 0,
     textT: 3.5,
   };
-  pop(
-    W / 2,
-    300,
-    "A swarm of comb jellies! Find the channel \u2014 don\u2019t touch them!",
-    "#e6c8ff",
-  );
+  pop(W / 2, 300, t("A swarm of comb jellies! Find the channel — don’t touch them!"), "#e6c8ff");
 }
 export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
   m.textT -= dt;
@@ -73,7 +69,7 @@ export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
   if (m.row >= MAZE_ROWS && !game.entities.some((e) => e.type === "mazeJelly" && e.y > 330)) {
     run.maze = null;
     run.mazeDone = true;
-    pop(W / 2, 300, "You slipped through the swarm!", "#9fffd0");
+    pop(W / 2, 300, t("You slipped through the swarm!"), "#9fffd0");
     burst(run.x, 380, "200,170,255", 30);
   }
 }
