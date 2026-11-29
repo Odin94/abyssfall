@@ -5,7 +5,7 @@ import { BODY, BOTTOM, DARK_GAME_DEPTH, DISPLAY, H, MAZE_DEPTH, W } from "../gam
 import { CHALLENGES, MILESTONES, zoneAt } from "../game/content.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
-import { ctx } from "../platform/canvas.ts";
+import { ctx, viewport } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -204,14 +204,37 @@ function drawAnimalFact(r: Run) {
   ctx.restore();
 }
 
-export function drawBeastCam() {
+const BEAST_CAM_WIDTH = 420;
+const BEAST_CAM_HEIGHT = 260;
+
+export function drawLetterboxBeastCam() {
+  const { offX, offY, viewScale } = viewport;
+  if (viewScale <= 0) return;
+  const gutterX = offX / viewScale;
+  const gutterY = offY / viewScale;
+  const padding = 24;
+  // Fit the camera in the letterbox created by the stage's fixed aspect ratio.
+  const sideScale = (gutterX - 2 * padding) / BEAST_CAM_WIDTH;
+  const topScale = (gutterY - 2 * padding) / BEAST_CAM_HEIGHT;
+  const scale = Math.min(1, Math.max(sideScale, topScale));
+  if (scale < 0.4) return;
+
+  const onSide = sideScale > topScale;
+  const x = onSide ? W + (gutterX - BEAST_CAM_WIDTH * scale) / 2 : W - BEAST_CAM_WIDTH * scale;
+  const y = onSide ? padding : -(gutterY + BEAST_CAM_HEIGHT * scale) / 2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  drawBeastCam(0, 0, false);
+  ctx.restore();
+}
+
+export function drawBeastCam(x = W - 520, y = 40, labels = true) {
   const run = getRun();
   const b = run.beast;
   if (!b) return;
-  const x = W - 520;
-  const y = 40;
-  const w = 420;
-  const h = 260;
+  const w = BEAST_CAM_WIDTH;
+  const h = BEAST_CAM_HEIGHT;
   const gap = beastGap(b, run.depth);
   const prog = b.initialGap > 0 ? Math.max(0, 1 - gap / b.initialGap) : 1;
   const camScroll = BOTTOM - b.depth;
@@ -257,17 +280,19 @@ export function drawBeastCam() {
   ctx.globalAlpha = 0.15 + prog * 0.25;
   glow(x + w / 2, by, 200, "rgb(255,30,40)");
   ctx.globalAlpha = 1;
-  ctx.fillStyle = "#ff9aa4";
-  ctx.font = `800 18px ${BODY}`;
-  ctx.textAlign = "right";
-  ctx.fillText(
-    t("{depth} m · {gap} m below you", {
-      depth: number(Math.round(b.depth)),
-      gap: number(Math.round(gap)),
-    }),
-    x + w - 14,
-    y + h - 14,
-  );
+  if (labels) {
+    ctx.fillStyle = "#ff9aa4";
+    ctx.font = `800 18px ${BODY}`;
+    ctx.textAlign = "right";
+    ctx.fillText(
+      t("{depth} m · {gap} m below you", {
+        depth: number(Math.round(b.depth)),
+        gap: number(Math.round(gap)),
+      }),
+      x + w - 14,
+      y + h - 14,
+    );
+  }
   // scanlines
   ctx.fillStyle = "rgba(255,255,255,0.04)";
   for (let i = 0; i < h; i += 4) {
@@ -279,12 +304,14 @@ export function drawBeastCam() {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 16);
   ctx.stroke();
-  ctx.fillStyle = "#ff6070";
-  ctx.font = `800 20px ${BODY}`;
-  ctx.textAlign = "left";
-  ctx.fillText(t("● CAM 2 — TRENCH FLOOR"), x + 14, y + 30);
-  ctx.textAlign = "right";
-  ctx.font = `36px ${DISPLAY}`;
+  if (labels) {
+    ctx.fillStyle = "#ff6070";
+    ctx.font = `800 20px ${BODY}`;
+    ctx.textAlign = "left";
+    ctx.fillText(t("● CAM 2 — TRENCH FLOOR"), x + 14, y + 30);
+    ctx.textAlign = "right";
+    ctx.font = `36px ${DISPLAY}`;
+  }
 }
 
 export function drawNarration(n: NonNullable<Run["narration"]>) {

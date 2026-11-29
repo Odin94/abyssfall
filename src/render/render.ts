@@ -1,11 +1,11 @@
 import { CAM_END, H, INTRO_END, JUMP_END, W } from "../game/constants.ts";
-import { canvas, ctx, viewport } from "../platform/canvas.ts";
+import { canvas, ctx, landscape, viewport } from "../platform/canvas.ts";
 import { drawBeastWorld, drawFrost, drawWalls, drawWorld } from "./world.ts";
 import { drawBoss, drawEntities, drawPlayer } from "./creatures.ts";
 import { drawChallenge, drawDarkGame, drawMazeText, drawQuiz } from "./minigames.ts";
 import { drawChoice, drawEnd } from "./screens.ts";
 import { drawDarkness } from "./lighting.ts";
-import { drawBeastCam, drawHud, drawNarration } from "./hud.ts";
+import { drawBeastCam, drawHud, drawLetterboxBeastCam, drawNarration } from "./hud.ts";
 import { drawIntro, drawTitle } from "./surface.ts";
 import { drawParticles } from "./effects.ts";
 import { input } from "../platform/input.ts";
@@ -65,8 +65,10 @@ export function render() {
   }
   if (input.touch) {
     ctx.restore();
-    if (run.beast && game.mode === "play") drawBeastCam();
+    const showBeast = run.beast && game.mode === "play";
+    if (showBeast && !landscape.matches) drawBeastCam();
     ctx.restore();
+    if (showBeast && landscape.matches) drawLetterboxBeastCam();
     return;
   }
   if (run.narration) {

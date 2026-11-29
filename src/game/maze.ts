@@ -8,6 +8,8 @@ import { laneGeom } from "./rules.ts";
 const MAZE_ROW = 90;
 const MAZE_ROWS = 24; // ~two screens tall
 const MAZE_GAP = 300;
+export const MAZE_INSTRUCTIONS = "Steer through the channel. Touching a jelly raises disturbance.";
+
 export function startMaze(run: Run) {
   game.entities = game.entities.filter((e) => e.type === "pet");
   const { inset } = laneGeom(run.depth);

@@ -345,18 +345,17 @@ function collide(e: Entity) {
     r.air -= lost;
     r.inv = 1.2;
     pop(e.x, e.y - 40, t("{amount} air", { amount: -lost }), "#ff9a9a");
-  } else if (e.type === "mazeJelly") {
-    // Mini game failure ends the dive.
+  } else if (e.type === "jelly" || e.type === "mazeJelly") {
     e.dead = true;
-    burst(e.x, e.y, "220,180,255", 24);
-    game.flash = 0.6;
-    game.shake = 0.6;
-    playSfx("hit");
-    die("got stung by the comb jelly swarm");
+    burst(e.x, e.y, "220,180,255", 18);
+    const gained = Math.round(disturb(18));
+    if (gained > 0) {
+      pop(e.x, e.y - 36, t("+{amount} disturbance", { amount: gained }), "#b9ecff");
+    }
   } else if (r.inv <= 0) {
     e.dead = true;
     burst(e.x, e.y, e.type === "rock" ? "120,130,150" : "255,140,220", 18);
-    if (e.type !== "rock" && e.type !== "boltLight") {
+    if (e.type === "eel") {
       disturb(18);
     }
     const seen = (e.lightFade ?? 1) > 0.5;

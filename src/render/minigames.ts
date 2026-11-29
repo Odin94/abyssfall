@@ -1,5 +1,6 @@
 import { BODY, CHALLENGE_AIR_LOSS, DISPLAY, H, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
+import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { OCTO_SPEECH } from "../game/content.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
@@ -23,7 +24,7 @@ export function drawMazeText() {
   ctx.shadowBlur = 20;
   ctx.fillText(t("Comb Jelly Swarm"), W / 2, 200);
   ctx.font = `800 26px ${BODY}`;
-  ctx.fillText(t("Steer through the channel. Touching a jelly ends your dive."), W / 2, 250);
+  ctx.fillText(t(MAZE_INSTRUCTIONS), W / 2, 250);
   ctx.restore();
 }
 

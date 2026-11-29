@@ -94,8 +94,8 @@ export const german: Readonly<Record<string, string>> = {
   "10,935 ± 6 m": "10.935 ± 6 m",
   "Darkness trial": "Prüfung der Dunkelheit",
   "Comb Jelly Swarm": "Rippenquallenschwarm",
-  "Steer through the channel. Touching a jelly ends your dive.":
-    "Steuere durch die Lücke. Berührst du eine Qualle, endet dein Tauchgang.",
+  "Steer through the channel. Touching a jelly raises disturbance.":
+    "Steuere durch die Lücke. Eine Berührung erhöht die Unruhe.",
   "A swarm of comb jellies! Find the channel — don’t touch them!":
     "Ein Rippenquallenschwarm! Finde die Lücke und weiche den Quallen aus!",
   "You slipped through the swarm!": "Du hast den Schwarm durchquert!",
@@ -135,6 +135,7 @@ export const german: Readonly<Record<string, string>> = {
     "Das ist ein Mariana-Scheibenbauch. Ein Stoff in seinen Zellen hilft ihm, dem extremen Druck der Tiefsee standzuhalten.",
   "This is a hadal amphipod. In the hadal zone amphipods are bigger than in the shallow sea due to deep-sea gigantism":
     "Das ist ein Flohkrebs aus der Hadalzone. Durch den Tiefseegigantismus sind diese Flohkrebse größer als ihre Verwandten im Flachwasser.",
+  "{gap} m below you": "{gap} m unter dir",
   "{depth} m · {gap} m below you": "{depth} m · {gap} m unter dir",
   "● CAM 2 — TRENCH FLOOR": "● KAM 2 · GRABENGRUND",
   "+{amount} disturbance": "+{amount} Unruhe",
@@ -257,10 +258,8 @@ export const german: Readonly<Record<string, string>> = {
   "were devoured by the thing at the bottom": "hat dich das Wesen vom Grund verschlungen",
   "were eaten by the giant octopus": "hat dich der Riesenoktopus gefressen",
   "failed a trial of the deep": "bist du an einer Prüfung der Tiefe gescheitert",
-  "got stung by the comb jelly swarm": "hat dich der Rippenquallenschwarm erwischt",
   "was struck by a falling rock": "hat dich ein herabfallender Fels getroffen",
   "was struck by an angry lantern queen": "hat dich die Laternenkönigin getroffen",
-  "was struck by an angry jelly": "hat dich eine wütende Qualle erwischt",
   "was struck by an angry eel": "hat dich ein wütender Aal erwischt",
   "Return to title": "Zum Hauptmenü",
 };

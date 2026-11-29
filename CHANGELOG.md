@@ -10,3 +10,5 @@
 - Added touch controls and responsive menus so the full game can be played on phones and tablets.
 - Added a title-screen language switch for English and German game text.
 - Kept the Dash control name in both languages and removed the companion hint from the title screen.
+- Moved landscape touch controls, status, and captions outside the playfield so approaching hazards stay visible.
+- Jellyfish and comb jelly swarm contact now raise disturbance without costing air or ending the dive.

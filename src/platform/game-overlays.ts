@@ -1,8 +1,10 @@
 import { unlockAudio } from "../assets/audio.ts";
 import { loadImage } from "../assets/urls.ts";
+import { beastGap } from "../game/beast.ts";
 import { BOTTOM, CHALLENGE_AIR_LOSS, DARK_GAME_DEPTH, MAZE_DEPTH } from "../game/constants.ts";
 import { MILESTONES, OCTO_SPEECH, TITANIC_POWERS, zoneAt } from "../game/content.ts";
 import { RESET_BTN, RESET_NO, RESET_YES } from "../game/layout.ts";
+import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
 import { game, getRun } from "../game/state.ts";
 import { language, number, t, toggleLanguage } from "../i18n/index.ts";
@@ -65,7 +67,9 @@ const noticeTitle = element("strong", "notice-title");
 const noticeText = element("span", "");
 notice.append(noticeTitle, noticeText);
 const controls = createTouchControls();
-gameContainer.append(languageButton, screen, readout, notice, controls.dock);
+const touchFooter = element("div", "touch-footer");
+touchFooter.append(controls.dock, notice);
+gameContainer.append(languageButton, screen, readout, touchFooter);
 
 function titleScreen() {
   const content = element("div", "touch-title");
@@ -220,6 +224,7 @@ const upcoming = element("span", "readout-upcoming");
 const status = element("div", "readout-status");
 const airLabel = element("span", "");
 const distLabel = element("span", "");
+const beastDistance = element("span", "readout-beast-distance");
 const air = element("progress", "readout-air");
 const dist = element("progress", "readout-disturbance");
 const depthProgress = element("progress", "readout-progress");
@@ -234,7 +239,7 @@ distMetric.append(distLabel, dist);
 status.append(airMetric, distMetric);
 const depthLine = element("div", "readout-depth-line");
 depthLine.append(depth, zone);
-readout.append(depthLine, depthProgress, status, upcoming);
+readout.append(depthLine, depthProgress, status, upcoming, beastDistance);
 
 function updateReadout() {
   const run = getRun();
@@ -247,6 +252,13 @@ function updateReadout() {
   dist.classList.toggle("high", run.dist > 70);
   setText(airLabel, t("AIR"));
   setText(distLabel, t(run.beast ? "DISTURBANCE · AWAKE" : "DISTURBANCE"));
+  beastDistance.hidden = !run.beast;
+  if (run.beast) {
+    setText(
+      beastDistance,
+      t("{gap} m below you", { gap: number(Math.round(beastGap(run.beast, run.depth))) }),
+    );
+  }
 
   const next = MILESTONES[run.msIndex];
   const trial =
@@ -273,7 +285,7 @@ function updateReadout() {
     heading = t(run.dark.text);
   } else if (run.maze && run.maze.textT > 0) {
     heading = t("Comb Jelly Swarm");
-    detail = t("Steer through the channel. Touching a jelly ends your dive.");
+    detail = t(MAZE_INSTRUCTIONS);
   } else if (run.narration) {
     const m = run.narration.m;
     heading = `${t(m.title)} · ${milestoneDepth(m)}`;

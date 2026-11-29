@@ -1,4 +1,5 @@
 import { H, W } from "../game/constants.ts";
+export const landscape = window.matchMedia("(orientation: landscape)");
 export const viewport = { viewScale: 1, offX: 0, offY: 0 };
 
 const container = document.getElementById("game-container");
