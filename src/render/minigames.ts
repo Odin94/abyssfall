@@ -55,7 +55,7 @@ export function drawQuiz() {
     lines.forEach((l, i) => ctx.fillText(l, W / 2, 700 + i * 52));
     ctx.fillStyle = "rgba(220,200,255,0.6)";
     ctx.font = `800 22px ${BODY}`;
-    ctx.fillText(t("ENTER / click to continue"), W / 2, 1010);
+    ctx.fillText(t("Press Enter or click to continue"), W / 2, 1010);
   } else {
     const cur = q.questions[q.qi];
     ctx.fillStyle = "#d9a6ff";
@@ -118,7 +118,7 @@ export function drawChallenge() {
   ctx.font = `800 26px ${BODY}`;
   ctx.fillStyle = ch.t < 3 ? "#ff7080" : "#9cd";
   ctx.fillText(
-    t("Time: {seconds}s   ·   failure costs {air} air", {
+    t("Time: {seconds} s   ·   failure costs {air} air", {
       seconds: Math.ceil(ch.t),
       air: CHALLENGE_AIR_LOSS,
     }),

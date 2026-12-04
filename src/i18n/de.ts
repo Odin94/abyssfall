@@ -13,17 +13,17 @@ export const german: Readonly<Record<string, string>> = {
   "YES, RESET": "JA, LÖSCHEN",
   CANCEL: "ABBRECHEN",
   "Progress reset": "Fortschritt gelöscht",
-  MAXED: "MAXIMAL",
+  MAXED: "MAX. STUFE",
   "{cost} XP": "{cost} EP",
-  "{name} Lv {level}!": "{name} Stufe {level}!",
+  "{name} reached level {level}!": "{name} hat Stufe {level} erreicht!",
   "Bigger Tank": "Größere Flasche",
-  "+45 max air": "+45 maximale Luft",
+  "+45 max air": "+45 Luftvorrat",
   Fins: "Flossen",
   "+15% steering": "+15 % Beweglichkeit",
   "Jet Kick": "Düsenstoß",
   "-12% dash cooldown": "−12 % Dash-Abklingzeit",
   Headlamp: "Stirnlampe",
-  "+120 light radius": "+120 Lichtradius",
+  "+120 light radius": "+120 Leuchtradius",
   "Calm Breath": "Ruhiger Atem",
   "-12% disturbance": "−12 % Unruhe",
   "Lead Weights": "Bleigewichte",
@@ -35,26 +35,27 @@ export const german: Readonly<Record<string, string>> = {
   "Webbed Fins": "Breitflossen",
   "Steer 25% faster": "25 % schneller seitwärts",
   "Flare Torch": "Leuchtfackel",
-  "Light radius +90": "Lichtradius +90",
+  "Light radius +90": "Leuchtradius +90",
   "Spare Tank": "Reserveflasche",
-  "+30 max air, refill": "+30 maximale Luft, füllt auf",
+  "Full refill and +30 max air": "Füllt die Flasche und erhöht den Luftvorrat um 30",
   "Quiet Kick": "Leiser Flossenschlag",
-  "Disturbance gain x0.6": "Unruheanstieg ×0,6",
+  "Disturbance gain × 0.6": "Unruheanstieg × 0,6",
   "Jet Boots": "Düsenstiefel",
-  "Dash cooldown x0.6": "Dash-Abklingzeit ×0,6",
+  "Dash cooldown × 0.6": "Dash-Abklingzeit × 0,6",
   "Emergency Canister": "Notfallflasche",
-  "Instantly refill 40 air": "Füllt sofort 40 Luft auf",
+  "Instantly restores 40 air": "Gibt dir sofort 40 Luft zurück",
   "White Star Lantern": "White-Star-Laterne",
-  "Light +150 and +20 air": "+150 Licht und +20 Luft",
+  "+150 light radius and +20 max air": "+150 Leuchtradius und +20 Luftvorrat",
   "Brass Hull Plate": "Messingplatte",
   "Hits cost 40% less air": "Treffer kosten 40 % weniger Luft",
   "Lifeboat Whistle": "Rettungsbootpfeife",
-  "Halve disturbance now, gain x0.75": "Halbiert die Unruhe, danach Anstieg ×0,75",
+  "Halves disturbance now, then reduces future gains by 25%":
+    "Halbiert die Unruhe, danach 25 % weniger Zuwachs",
   AIR: "LUFT",
   "DISTURBANCE · AWAKE": "UNRUHE · ERWACHT",
   DISTURBANCE: "UNRUHE",
-  "DASH {seconds}s": "DASH {seconds} s",
-  "DASH · SPACE READY": "DASH BEREIT · LEERTASTE",
+  "DASH {seconds} s": "DASH {seconds} s",
+  "DASH READY · SPACE": "DASH BEREIT · LEERTASTE",
   Ready: "Bereit",
   "Game controls": "Spielsteuerung",
   "Move left": "Nach links",
@@ -73,20 +74,21 @@ export const german: Readonly<Record<string, string>> = {
   "Twilight Zone begins": "Beginn der Dämmerungszone",
   "Sunlight fades fast from here on. It gets harder to see.":
     "Das Sonnenlicht nimmt hier rasch ab. Die Sicht wird schlechter.",
-  "Deepest scuba dive ever": "Rekord im Gerätetauchen",
-  "Record set by Egyptian Ahmed Gabr in 2014.":
-    "Der Ägypter Ahmed Gabr stellte den Rekord 2014 auf.",
+  "Deepest scuba dive on record": "Rekord im Gerätetauchen",
+  "Egyptian diver Ahmed Gabr set the record in 2014.":
+    "Der ägyptische Taucher Ahmed Gabr stellte den Rekord 2014 auf.",
   "Midnight Zone begins": "Beginn der Mitternachtszone",
-  "No sunlight can reach this deep.": "Kein Sonnenlicht dringt bis hierher.",
+  "Sunlight does not reach this depth.": "Kein Sonnenlicht dringt bis hierher.",
   "The Titanic": "Die Titanic",
   "This is the depth where the Titanic lies.": "In dieser Tiefe liegt das Wrack der Titanic.",
   "Abyssal Zone begins": "Beginn der Abyssalzone",
-  "It’s near freezing.": "Hier ist es fast so kalt wie am Gefrierpunkt.",
+  "The water is nearly freezing.": "Die Wassertemperatur liegt knapp über dem Gefrierpunkt.",
   "Hadal Zone begins": "Beginn der Hadalzone",
-  "More people have been to the moon than to the Hadal Zone.":
+  "More people have been to the Moon than to the Hadal Zone.":
     "Mehr Menschen waren auf dem Mond als in der Hadalzone.",
-  "Deepest point a human ever reached": "Tiefster von Menschen erreichter Punkt",
-  "Submarine expedition in 1960.": "Expedition mit einem Tiefsee-Tauchboot im Jahr 1960.",
+  "Historic crewed dive": "Historischer bemannter Tauchgang",
+  "A deep-sea submersible reached this depth in 1960.":
+    "Ein Tiefseetauchboot erreichte diese Tiefe 1960.",
   "Challenger Deep": "Challengertief",
   "You have reached the deepest spot of the Mariana Trench.":
     "Du hast die tiefste Stelle des Marianengrabens erreicht.",
@@ -94,12 +96,12 @@ export const german: Readonly<Record<string, string>> = {
   "10,935 ± 6 m": "10.935 ± 6 m",
   "Darkness trial": "Prüfung der Dunkelheit",
   "Comb Jelly Swarm": "Rippenquallenschwarm",
-  "Steer through the channel. Touching a jelly raises disturbance.":
-    "Steuere durch die Lücke. Eine Berührung erhöht die Unruhe.",
+  "Steer through the channel. Touching a comb jelly increases disturbance.":
+    "Steuere durch die Lücke. Jede Berührung mit einer Rippenqualle erhöht die Unruhe.",
   "A swarm of comb jellies! Find the channel — don’t touch them!":
     "Ein Rippenquallenschwarm! Finde die Lücke und weiche den Quallen aus!",
   "You slipped through the swarm!": "Du hast den Schwarm durchquert!",
-  "In this darkness, the voice will guide you": "In dieser Dunkelheit führt dich die Stimme",
+  "In this darkness, the voice will guide you.": "In dieser Dunkelheit führt dich die Stimme.",
   "All the way left!": "Ganz nach links!",
   "Center left!": "Halb links!",
   "Center!": "In die Mitte!",
@@ -109,77 +111,77 @@ export const german: Readonly<Record<string, string>> = {
   "You made it! Now… look for the little light.":
     "Du hast es geschafft! Such jetzt nach dem kleinen Licht.",
   "A tiny light flickers below…": "Unter dir flackert ein kleines Licht …",
-  "{title} — survive {seconds}s": "{title} · Überlebe {seconds} s",
-  "{title} - survive!": "{title} · Überlebe!",
+  "{title} — survive {seconds} s": "{title} · Überlebe {seconds} s",
+  "{title} — survive!": "{title} · Überlebe!",
   "A/D or ←/→ to steer · Space/Shift to dash · grab bubbles for air, pearls for power":
     "A/D oder ←/→ zum Steuern · Leertaste/Umschalt für einen Dash · Sammle Luftblasen und Perlen",
   "Hold an arrow to steer. Tap Dash for a burst of speed.":
-    "Halte einen Pfeil zum Steuern. Tippe auf Dash, um kurz zu beschleunigen.",
+    "Halte zum Steuern eine Pfeiltaste gedrückt. Tippe auf Dash, um kurz zu beschleunigen.",
   "NEW SIGHTING": "NEUE SICHTUNG",
-  "This is an Anglerfish. It wants to be your friend.":
+  "This is an anglerfish. It wants to be your friend.":
     "Das ist ein Anglerfisch. Er möchte dein Freund sein.",
   "This is an orca. It is the largest dolphin species.":
     "Das ist ein Orca. Orcas sind die größte Delfinart.",
-  "This is a leatherback sea turtle. It breathes air, but often dives more than 1km deep.":
+  "This is a leatherback sea turtle. It breathes air but often dives more than 1 km deep.":
     "Das ist eine Lederschildkröte. Sie atmet Luft und taucht oft tiefer als einen Kilometer.",
   "This is a sperm whale. It is the largest toothed predator.":
     "Das ist ein Pottwal, das größte Raubtier mit Zähnen.",
-  "This is a gulper eel. It’s whip like tail has pink bioluminescence.":
+  "This is a gulper eel. Its whip-like tail glows pink.":
     "Das ist ein Pelikanaal. Sein peitschenartiger Schwanz leuchtet rosa.",
   "This is a tripod fish. It actually uses its stilts to walk on the ocean floor.":
     "Das ist ein Dreifußfisch. Er nutzt seine langen Flossenstrahlen, um über den Meeresboden zu laufen.",
   "This is a dumbo octopus. It is very cute.": "Das ist ein Dumbo-Oktopus. Er ist sehr niedlich.",
-  "This is a comb jelly. Comb jellies are not related to jellyfish, can be between 1.5 mm to 1.5 m big and are predators.":
-    "Das ist eine Rippenqualle. Diese Räuber sind mit anderen Quallen nicht verwandt und werden zwischen 1,5 mm und 1,5 m groß.",
-  "This is a mariana snailfish. It’s cells contain a chemical that make it more durable under the extreme pressure of the deep sea.":
+  "This is a comb jelly. Comb jellies are predators that range in size from 1.5 mm to 1.5 m. They are not related to jellyfish.":
+    "Das ist eine Rippenqualle. Rippenquallen sind Räuber und werden zwischen 1,5 mm und 1,5 m groß. Sie sind mit Nesseltieren nicht verwandt.",
+  "This is a Mariana snailfish. A chemical in its cells helps it withstand the extreme pressure of the deep sea.":
     "Das ist ein Mariana-Scheibenbauch. Ein Stoff in seinen Zellen hilft ihm, dem extremen Druck der Tiefsee standzuhalten.",
-  "This is a hadal amphipod. In the hadal zone amphipods are bigger than in the shallow sea due to deep-sea gigantism":
+  "This is a hadal amphipod. Because of deep-sea gigantism, hadal amphipods grow larger than those in shallow water.":
     "Das ist ein Flohkrebs aus der Hadalzone. Durch den Tiefseegigantismus sind diese Flohkrebse größer als ihre Verwandten im Flachwasser.",
   "{gap} m below you": "{gap} m unter dir",
   "{depth} m · {gap} m below you": "{depth} m · {gap} m unter dir",
   "● CAM 2 — TRENCH FLOOR": "● KAM 2 · GRABENGRUND",
   "+{amount} disturbance": "+{amount} Unruhe",
   "{amount} air": "{amount} Luft",
-  "The anglerfish bonds with you! Your lights awaken":
+  "The anglerfish bonds with you! Your lights awaken.":
     "Der Anglerfisch schließt sich dir an! Deine Lampen leuchten auf.",
-  "You grab an old anchor — sinking much faster!":
+  "You grab an old anchor and sink much faster!":
     "Du greifst einen alten Anker und sinkst viel schneller!",
-  "Boss survived! +100 XP": "Boss überlebt! +100 EP",
+  "You survived the boss! +100 XP": "Du hast den Bosskampf überlebt! +100 EP",
   "SOMETHING BELOW HAS WOKEN": "ETWAS UNTER DIR IST ERWACHT",
   "🐙 THE GIANT OCTOPUS": "🐙 DER RIESENOKTOPUS",
-  "Oh human! Perfect timing, I just got all the spices ready.":
+  "Oh, human! Perfect timing. I just got all the spices ready.":
     "Oh, ein Mensch! Du kommst genau richtig. Ich habe gerade alle Gewürze bereitgelegt.",
-  "But you came here as a brave effort to save your species from a threat you call “climate change”. I want to reward that bravery.":
+  "But you came here in a brave effort to save your species from a threat you call “climate change.” I want to reward that bravery.":
     "Aber du bist hergekommen, um deine Art vor einer Gefahr zu retten, die ihr „Klimawandel“ nennt. Diesen Mut möchte ich belohnen.",
-  "I am very powerful and I could help you save your world. But only if you prove that you also have appreciation for my world. ….":
+  "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…":
     "Ich bin sehr mächtig und könnte dir helfen, deine Welt zu retten. Doch zuerst musst du zeigen, dass dir auch meine Welt etwas bedeutet.",
-  "Otherwise I will eat you.": "Sonst fresse ich dich.",
-  "So, little diver… answer my questions about the deep. Get them all right and I will help you. Get one wrong, and you are dinner.":
+  "Otherwise, I will eat you.": "Sonst fresse ich dich.",
+  "So, little diver… answer my questions about the deep. Get them all right, and I will help you. Get one wrong, and you are dinner.":
     "Also, kleiner Taucher … beantworte meine Fragen über die Tiefsee. Wenn du alle richtig beantwortest, helfe ich dir. Bei einer falschen Antwort bist du mein Abendessen.",
-  "ENTER / click to continue": "ENTER / klicken zum Fortfahren",
+  "Press Enter or click to continue": "Drücke die Eingabetaste oder klicke, um fortzufahren",
   Continue: "Weiter",
   "QUESTION {number} / {total}": "FRAGE {number} / {total}",
   "At what depth does the Twilight Zone begin?": "In welcher Tiefe beginnt die Dämmerungszone?",
   "1,000 m": "1.000 m",
-  "Who set the record for the deepest scuba dive ever?":
-    "Wer stellte den Rekord im Gerätetauchen auf?",
+  "Who set the record for the deepest scuba dive?": "Wer stellte den Rekord im Gerätetauchen auf?",
   "Why is the Midnight Zone pitch black?": "Warum ist es in der Mitternachtszone stockdunkel?",
-  "No sunlight can reach that deep": "Kein Sonnenlicht dringt so tief",
+  "Sunlight does not reach that depth": "Kein Sonnenlicht dringt bis in diese Tiefe",
   "The water is full of ink": "Das Wasser ist voller Tinte",
   "Fish block the light": "Fische versperren das Licht",
-  "What lies at about 3,800 m deep?": "Was liegt in etwa 3.800 m Tiefe?",
+  "What lies at a depth of about 3,800 m?": "Was liegt in etwa 3.800 m Tiefe?",
   "An underwater volcano": "Ein Unterwasservulkan",
   "The deepest point on Earth": "Der tiefste Punkt der Erde",
   "What is the water like in the Abyssal Zone?": "Wie ist das Wasser in der Abyssalzone?",
-  "Near freezing": "Fast am Gefrierpunkt",
+  "Near freezing": "Knapp über dem Gefrierpunkt",
   "Boiling hot": "Kochend heiß",
   "Warm like a bath": "Warm wie Badewasser",
-  "Which is true about the Hadal Zone?": "Welche Aussage über die Hadalzone stimmt?",
-  "More people have been to the moon than there": "Mehr Menschen waren auf dem Mond als dort",
+  "Which statement about the Hadal Zone is true?": "Welche Aussage über die Hadalzone stimmt?",
+  "More people have been to the Moon than to the Hadal Zone":
+    "Mehr Menschen waren auf dem Mond als in der Hadalzone",
   "It is full of sunlight": "Sie ist voller Sonnenlicht",
   "It starts at 600 m": "Sie beginnt bei 600 m",
   "When did humans first reach 10,916 m?": "Wann erreichten Menschen erstmals 10.916 m Tiefe?",
-  "What is the orca?": "Was für ein Tier ist der Orca?",
+  "What kind of animal is an orca?": "Was für ein Tier ist der Orca?",
   "The largest dolphin species": "Die größte Delfinart",
   "A small shark": "Ein kleiner Hai",
   "A type of seal": "Eine Robbenart",
@@ -188,10 +190,10 @@ export const german: Readonly<Record<string, string>> = {
   "More than 1 km": "Tiefer als 1 km",
   "Only 10 m": "Nur 10 m",
   "It cannot dive": "Sie kann nicht tauchen",
-  "The sperm whale is the largest…": "Der Pottwal ist das größte …",
-  "Toothed predator": "Raubtier mit Zähnen",
-  "Fish in the sea": "Fisch im Meer",
-  Jellyfish: "Nesseltier im Meer",
+  "What record does the sperm whale hold?": "Welchen Rekord hält der Pottwal?",
+  "Largest toothed predator": "Größtes Raubtier mit Zähnen",
+  "Largest fish in the sea": "Größter Fisch im Meer",
+  "Largest jellyfish": "Größte Qualle",
   "What color is the glow on a gulper eel’s tail?":
     "In welcher Farbe leuchtet der Schwanz des Pelikanaals?",
   Pink: "Rosa",
@@ -202,16 +204,16 @@ export const german: Readonly<Record<string, string>> = {
   "Walking on the ocean floor": "Zum Laufen auf dem Meeresboden",
   "Catching birds": "Zum Fangen von Vögeln",
   "Fighting sharks": "Zur Abwehr von Haien",
-  "Which is true about comb jellies?": "Welche Aussage über Rippenquallen stimmt?",
-  "They are not related to jellyfish": "Sie sind mit anderen Quallen nicht verwandt",
-  "They are a kind of jellyfish": "Sie sind eine Art Nesselquallen",
+  "Which statement about comb jellies is true?": "Welche Aussage über Rippenquallen stimmt?",
+  "They are not related to jellyfish": "Sie sind mit Nesseltieren nicht verwandt",
+  "They are a kind of jellyfish": "Sie gehören zu den Nesseltieren",
   "They are plants": "Sie sind Pflanzen",
   "What helps the Mariana snailfish survive the pressure?":
     "Was hilft dem Mariana-Scheibenbauch, dem Druck standzuhalten?",
   "A chemical in its cells": "Ein Stoff in seinen Zellen",
   "A hard shell": "Ein harter Panzer",
   "Air bubbles in its body": "Luftblasen im Körper",
-  "Why are hadal amphipods bigger than shallow ones?":
+  "Why are hadal amphipods larger than those in shallow water?":
     "Warum sind Flohkrebse der Hadalzone größer als die im Flachwasser?",
   "Deep-sea gigantism": "Tiefseegigantismus",
   "They eat whales": "Sie fressen Wale",
@@ -220,16 +222,16 @@ export const german: Readonly<Record<string, string>> = {
   "Dumbo octopus": "Dumbo-Oktopus",
   "Gulper eel": "Pelikanaal",
   "Hadal amphipod": "Flohkrebs aus der Hadalzone",
-  "I have a mouth but never speak, a bed but never sleep. What am I?":
-    "Ich habe eine Mündung und ein Bett, doch ich schlafe nie. Was bin ich?",
+  "I have a mouth but never speak and a bed but never sleep. What am I?":
+    "Ich habe eine Mündung und ein Bett, schlafe aber nie. Was bin ich?",
   "A river": "Ein Fluss",
   "A clam": "Eine Muschel",
   "A wreck": "Ein Wrack",
-  "I make my own light, yet I have no fire. Which word names me?":
-    "Ich erzeuge Licht, aber kein Feuer. Wie nennt man das?",
+  "I make my own light, yet I have no fire. What word describes me?":
+    "Ich leuchte, ohne zu brennen. Welches Wort beschreibt mich?",
   Phosphate: "Phosphat",
-  Bioluminescent: "Biolumineszenz",
-  Magnetic: "Magnetismus",
+  Bioluminescent: "Biolumineszent",
+  Magnetic: "Magnetisch",
   "The deeper you go, the more of me presses on you. What am I?":
     "Je tiefer du tauchst, desto stärker wirke ich auf dich. Was bin ich?",
   Darkness: "Dunkelheit",
@@ -240,15 +242,16 @@ export const german: Readonly<Record<string, string>> = {
   Octopus: "Oktopus",
   Crab: "Krabbe",
   Starfish: "Seestern",
-  "Deepest point of the trench, named for a ship. What is it?":
+  "The deepest point in the trench is named after a ship. What is it called?":
     "Wie heißt der tiefste Punkt des Grabens, der nach einem Schiff benannt wurde?",
   "Titan Rift": "Titanspalte",
   "Nautilus Hole": "Nautilusloch",
-  "Time: {seconds}s   ·   failure costs {air} air":
+  "Time: {seconds} s   ·   failure costs {air} air":
     "Zeit: {seconds} s   ·   Scheitern kostet {air} Luft",
   "Tentacles grip you! Press the arrows in order:":
     "Tentakel halten dich fest! Drücke die Pfeile in der richtigen Reihenfolge:",
-  "Challenge cleared! +60 XP, air refilled": "Prüfung bestanden! +60 EP und Luft aufgefüllt",
+  "Challenge cleared! +60 XP and a full air refill":
+    "Prüfung bestanden! +60 EP und voller Luftvorrat",
   "The octopus is impressed!": "Der Oktopus ist beeindruckt!",
   "The deep claims you": "Die Tiefe verschlingt dich",
   "You showed appreciation for the deep. The octopus will help save your world. +500 XP":
@@ -258,8 +261,8 @@ export const german: Readonly<Record<string, string>> = {
   "were devoured by the thing at the bottom": "hat dich das Wesen vom Grund verschlungen",
   "were eaten by the giant octopus": "hat dich der Riesenoktopus gefressen",
   "failed a trial of the deep": "bist du an einer Prüfung der Tiefe gescheitert",
-  "was struck by a falling rock": "hat dich ein herabfallender Fels getroffen",
-  "was struck by an angry lantern queen": "hat dich die Laternenkönigin getroffen",
-  "was struck by an angry eel": "hat dich ein wütender Aal erwischt",
+  "were struck by a falling rock": "hat dich ein herabfallender Fels getroffen",
+  "were struck by an angry lantern queen": "hat dich die Laternenkönigin getroffen",
+  "were struck by an angry eel": "hat dich ein wütender Aal erwischt",
   "Return to title": "Zum Hauptmenü",
 };

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Corrected English and German wording in wildlife sightings, quiz questions, dialogue, upgrade descriptions, and game-over messages.
 - Reduced rendering work in the comb jelly maze and shortened startup pauses while preparing animated wildlife sprites.
 - The creature awakened by disturbance now rises from the seafloor and catches the diver when their depths meet.
 - Removed the speaker label from the darkness challenge subtitles to preserve the later reveal.

@@ -291,7 +291,7 @@ function updateReadout() {
     heading = `${t(m.title)} · ${milestoneDepth(m)}`;
     detail = m.facts.map((fact) => t(fact)).join(" ");
   } else if (run.boss) {
-    heading = t("{title} — survive {seconds}s", {
+    heading = t("{title} — survive {seconds} s", {
       title: t(run.boss.title),
       seconds: Math.ceil(run.boss.t),
     });
@@ -382,7 +382,7 @@ export function updateOverlays() {
   if (input.touch && challenge && challengeTime) {
     setText(
       challengeTime,
-      t("Time: {seconds}s   ·   failure costs {air} air", {
+      t("Time: {seconds} s   ·   failure costs {air} air", {
         seconds: Math.max(0, Math.ceil(challenge.t)),
         air: CHALLENGE_AIR_LOSS,
       }),

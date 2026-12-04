@@ -318,7 +318,7 @@ function collide(e: Entity) {
     burst(e.x, e.y, "255,190,100", 32, 330);
     burst(e.x, e.y, "120,235,255", 24, 270);
     game.shake = 0.25;
-    pop(e.x, e.y - 40, t("The anglerfish bonds with you! Your lights awaken"), "#ffe2a0");
+    pop(e.x, e.y - 40, t("The anglerfish bonds with you! Your lights awaken."), "#ffe2a0");
     playVoice("picked_anglerfish");
     playSfx("dash");
   } else if (e.type === "anchor") {
@@ -326,7 +326,7 @@ function collide(e: Entity) {
     r.sink *= 1.6;
     burst(e.x, e.y, "200,210,225", 26, 300);
     game.shake = 0.3;
-    pop(e.x, e.y - 40, t("You grab an old anchor — sinking much faster!"), "#dfe8f0");
+    pop(e.x, e.y - 40, t("You grab an old anchor and sink much faster!"), "#dfe8f0");
     playVoice("weight_upgrade");
   } else if (e.type === "pearl") {
     e.dead = true;
@@ -361,7 +361,7 @@ function collide(e: Entity) {
     const seen = (e.lightFade ?? 1) > 0.5;
     damage(
       60,
-      "was struck by " +
+      "were struck by " +
         (e.type === "rock"
           ? "a falling rock"
           : "an angry " + (e.type === "boltLight" ? "lantern queen" : e.type)),
@@ -400,7 +400,7 @@ function updateBoss(dt: number) {
     game.entities = game.entities.filter((e) => e.type !== "boltLight");
     run.bonusXp += 100;
     run.air = run.maxAir;
-    pop(W / 2, 300, t("Boss survived! +100 XP"), "#ffe080");
+    pop(W / 2, 300, t("You survived the boss! +100 XP"), "#ffe080");
     burst(b.x, 900, "255,210,120", 40, 500);
     openChoice();
   }

@@ -24,7 +24,7 @@ export const ANIMAL_DEFS = {
     size: 200,
     faceRight: true,
     fps: 7,
-    fact: "This is a leatherback sea turtle. It breathes air, but often dives more than 1km deep.",
+    fact: "This is a leatherback sea turtle. It breathes air but often dives more than 1 km deep.",
   },
   sperm: {
     src: "meshy_ai_realistic-sperm-whale-sprite-sheet.png",
@@ -49,7 +49,7 @@ export const ANIMAL_DEFS = {
     size: 250,
     faceRight: true,
     fps: 8,
-    fact: "This is a gulper eel. It\u2019s whip like tail has pink bioluminescence.",
+    fact: "This is a gulper eel. Its whip-like tail glows pink.",
   },
   tripod: {
     src: "meshy_ai_realistic-tripod-fish-sprite-sheet.png",
@@ -83,7 +83,7 @@ export const ANIMAL_DEFS = {
     faceRight: true,
     fps: 7,
     soft: 70,
-    fact: "This is a comb jelly. Comb jellies are not related to jellyfish, can be between 1.5 mm to 1.5 m big and are predators.",
+    fact: "This is a comb jelly. Comb jellies are predators that range in size from 1.5 mm to 1.5 m. They are not related to jellyfish.",
   },
   snailfish: {
     src: "meshy_ai_realistic-mariana-snailfish-sprite-sheet.png",
@@ -94,7 +94,7 @@ export const ANIMAL_DEFS = {
     size: 170,
     faceRight: true,
     fps: 8,
-    fact: "This is a mariana snailfish. It\u2019s cells contain a chemical that make it more durable under the extreme pressure of the deep sea.",
+    fact: "This is a Mariana snailfish. A chemical in its cells helps it withstand the extreme pressure of the deep sea.",
   },
   amphipod: {
     src: "meshy_ai_realistic-hadal-amphipod-sprite-sheet.png",
@@ -105,7 +105,7 @@ export const ANIMAL_DEFS = {
     size: 150,
     faceRight: false,
     fps: 8,
-    fact: "This is a hadal amphipod. In the hadal zone amphipods are bigger than in the shallow sea due to deep-sea gigantism",
+    fact: "This is a hadal amphipod. Because of deep-sea gigantism, hadal amphipods grow larger than those in shallow water.",
   },
 };
 

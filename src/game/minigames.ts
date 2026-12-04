@@ -103,7 +103,7 @@ export function startDarkGame() {
     row: 0,
     t: 0.6,
     lastSafe: 2,
-    text: "In this darkness, the voice will guide you",
+    text: "In this darkness, the voice will guide you.",
     textT: 3,
     endT: -1,
     intro: true,
@@ -189,7 +189,7 @@ function startChallenge(def: ChallengeDef) {
   burst(W / 2, H / 2, "150,220,255", 30, 400);
   if (def.type === "boss") {
     run.boss = { title: def.title, t: 20, max: 20, x: W / 2, shotT: 1 };
-    pop(W / 2, 250, t("{title} - survive!", { title: t(def.title) }), "#ffd070");
+    pop(W / 2, 250, t("{title} — survive!", { title: t(def.title) }), "#ffd070");
     return;
   }
   if (def.type === "riddle") {
@@ -207,7 +207,7 @@ function endChallenge(success: boolean) {
   if (success) {
     run.air = run.maxAir;
     run.bonusXp += 60;
-    pop(W / 2, 300, t("Challenge cleared! +60 XP, air refilled"), "#9fffd0");
+    pop(W / 2, 300, t("Challenge cleared! +60 XP and a full air refill"), "#9fffd0");
     burst(run.x, PLAYER_Y, "160,255,210", 30);
   } else {
     run.inv = 0;

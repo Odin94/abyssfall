@@ -86,8 +86,8 @@ export function drawHud() {
   ctx.font = `800 15px ${BODY}`;
   ctx.fillText(
     cd > 0
-      ? t("DASH {seconds}s", { seconds: number(Math.ceil(r.dashT * 10) / 10) })
-      : t("DASH · SPACE READY"),
+      ? t("DASH {seconds} s", { seconds: number(Math.ceil(r.dashT * 10) / 10) })
+      : t("DASH READY · SPACE"),
     48,
     164,
   );
@@ -137,7 +137,7 @@ export function drawHud() {
     ctx.fillStyle = "#ffd070";
     ctx.font = `40px ${DISPLAY}`;
     ctx.fillText(
-      t("{title} — survive {seconds}s", { title: t(r.boss.title), seconds: Math.ceil(r.boss.t) }),
+      t("{title} — survive {seconds} s", { title: t(r.boss.title), seconds: Math.ceil(r.boss.t) }),
       W / 2,
       90,
       550,

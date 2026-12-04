@@ -10,21 +10,21 @@ export const MILESTONES: Milestone[] = [
   {
     d: 332.35,
     label: "332.35 m",
-    title: "Deepest scuba dive ever",
-    facts: ["Record set by Egyptian Ahmed Gabr in 2014."],
+    title: "Deepest scuba dive on record",
+    facts: ["Egyptian diver Ahmed Gabr set the record in 2014."],
   },
-  { d: 1000, title: "Midnight Zone begins", facts: ["No sunlight can reach this deep."] },
+  { d: 1000, title: "Midnight Zone begins", facts: ["Sunlight does not reach this depth."] },
   { d: 3800, title: "The Titanic", facts: ["This is the depth where the Titanic lies."] },
-  { d: 4000, title: "Abyssal Zone begins", facts: ["It\u2019s near freezing."] },
+  { d: 4000, title: "Abyssal Zone begins", facts: ["The water is nearly freezing."] },
   {
     d: 6000,
     title: "Hadal Zone begins",
-    facts: ["More people have been to the moon than to the Hadal Zone."],
+    facts: ["More people have been to the Moon than to the Hadal Zone."],
   },
   {
     d: 10916,
-    title: "Deepest point a human ever reached",
-    facts: ["Submarine expedition in 1960."],
+    title: "Historic crewed dive",
+    facts: ["A deep-sea submersible reached this depth in 1960."],
   },
   {
     d: 10935,
@@ -53,7 +53,7 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ["m200", "At what depth does the Twilight Zone begin?", "200 m", "50 m", "1,000 m"],
     [
       "m332.35",
-      "Who set the record for the deepest scuba dive ever?",
+      "Who set the record for the deepest scuba dive?",
       "Ahmed Gabr",
       "James Cameron",
       "Jacques Cousteau",
@@ -61,13 +61,13 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     [
       "m1000",
       "Why is the Midnight Zone pitch black?",
-      "No sunlight can reach that deep",
+      "Sunlight does not reach that depth",
       "The water is full of ink",
       "Fish block the light",
     ],
     [
       "m3800",
-      "What lies at about 3,800 m deep?",
+      "What lies at a depth of about 3,800 m?",
       "The Titanic",
       "An underwater volcano",
       "The deepest point on Earth",
@@ -81,13 +81,19 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
     [
       "m6000",
-      "Which is true about the Hadal Zone?",
-      "More people have been to the moon than there",
+      "Which statement about the Hadal Zone is true?",
+      "More people have been to the Moon than to the Hadal Zone",
       "It is full of sunlight",
       "It starts at 600 m",
     ],
     ["m10916", "When did humans first reach 10,916 m?", "1960", "2014", "1912"],
-    ["orca", "What is the orca?", "The largest dolphin species", "A small shark", "A type of seal"],
+    [
+      "orca",
+      "What kind of animal is an orca?",
+      "The largest dolphin species",
+      "A small shark",
+      "A type of seal",
+    ],
     [
       "leatherback",
       "How deep does the leatherback sea turtle often dive?",
@@ -97,10 +103,10 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
     [
       "sperm",
-      "The sperm whale is the largest\u2026",
-      "Toothed predator",
-      "Fish in the sea",
-      "Jellyfish",
+      "What record does the sperm whale hold?",
+      "Largest toothed predator",
+      "Largest fish in the sea",
+      "Largest jellyfish",
     ],
     ["gulper", "What color is the glow on a gulper eel\u2019s tail?", "Pink", "Green", "Blue"],
     [
@@ -112,7 +118,7 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
     [
       "comb",
-      "Which is true about comb jellies?",
+      "Which statement about comb jellies is true?",
       "They are not related to jellyfish",
       "They are a kind of jellyfish",
       "They are plants",
@@ -126,30 +132,30 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
     [
       "amphipod",
-      "Why are hadal amphipods bigger than shallow ones?",
+      "Why are hadal amphipods larger than those in shallow water?",
       "Deep-sea gigantism",
       "They eat whales",
       "The cold makes them swell",
     ],
   ];
 export const OCTO_SPEECH = [
-  "Oh human! Perfect timing, I just got all the spices ready.",
-  "But you came here as a brave effort to save your species from a threat you call \u201cclimate change\u201d. I want to reward that bravery.",
-  "I am very powerful and I could help you save your world. But only if you prove that you also have appreciation for my world. \u2026.",
-  "Otherwise I will eat you.",
-  "So, little diver\u2026 answer my questions about the deep. Get them all right and I will help you. Get one wrong, and you are dinner.",
+  "Oh, human! Perfect timing. I just got all the spices ready.",
+  "But you came here in a brave effort to save your species from a threat you call “climate change.” I want to reward that bravery.",
+  "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…",
+  "Otherwise, I will eat you.",
+  "So, little diver\u2026 answer my questions about the deep. Get them all right, and I will help you. Get one wrong, and you are dinner.",
 ];
 // Pages 0..3 are the transcription of the final voice line; skipping past page 3 cuts the audio.
 export const OCTO_VOICE_LAST_PAGE = 3;
 
 export const RIDDLES = [
   {
-    q: "I have a mouth but never speak, a bed but never sleep. What am I?",
+    q: "I have a mouth but never speak and a bed but never sleep. What am I?",
     a: ["A river", "A clam", "A wreck"],
     c: 0,
   },
   {
-    q: "I make my own light, yet I have no fire. Which word names me?",
+    q: "I make my own light, yet I have no fire. What word describes me?",
     a: ["Phosphate", "Bioluminescent", "Magnetic"],
     c: 1,
   },
@@ -164,7 +170,7 @@ export const RIDDLES = [
     c: 0,
   },
   {
-    q: "Deepest point of the trench, named for a ship. What is it?",
+    q: "The deepest point in the trench is named after a ship. What is it called?",
     a: ["Titan Rift", "Challenger Deep", "Nautilus Hole"],
     c: 1,
   },
@@ -194,7 +200,7 @@ export const POWERS: Power[] = [
     id: "tank",
     offerGroup: "air",
     name: "Spare Tank",
-    desc: "+30 max air, refill",
+    desc: "Full refill and +30 max air",
     apply: (r) => {
       r.maxAir += 30;
       r.air = r.maxAir;
@@ -204,7 +210,7 @@ export const POWERS: Power[] = [
     id: "quiet",
     offerGroup: "disturbance",
     name: "Quiet Kick",
-    desc: "Disturbance gain x0.6",
+    desc: "Disturbance gain × 0.6",
     apply: (r) => {
       r.distMul *= 0.6;
     },
@@ -212,7 +218,7 @@ export const POWERS: Power[] = [
   {
     id: "jet",
     name: "Jet Boots",
-    desc: "Dash cooldown x0.6",
+    desc: "Dash cooldown × 0.6",
     apply: (r) => {
       r.dashCd *= 0.6;
     },
@@ -221,7 +227,7 @@ export const POWERS: Power[] = [
     id: "patch",
     offerGroup: "air",
     name: "Emergency Canister",
-    desc: "Instantly refill 40 air",
+    desc: "Instantly restores 40 air",
     apply: (r) => {
       r.air = Math.min(r.maxAir, r.air + 40);
     },
@@ -231,7 +237,7 @@ export const TITANIC_POWERS: Power[] = [
   {
     id: "lantern",
     name: "White Star Lantern",
-    desc: "Light +150 and +20 air",
+    desc: "+150 light radius and +20 max air",
     apply: (r) => {
       r.light += 150;
       r.maxAir += 20;
@@ -250,7 +256,7 @@ export const TITANIC_POWERS: Power[] = [
     id: "whistle",
     offerGroup: "disturbance",
     name: "Lifeboat Whistle",
-    desc: "Halve disturbance now, gain x0.75",
+    desc: "Halves disturbance now, then reduces future gains by 25%",
     apply: (r) => {
       r.dist *= 0.5;
       r.distMul *= 0.75;

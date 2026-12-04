@@ -22,7 +22,7 @@ export function milestoneDepth(m: Milestone) {
 export function sightingText(id: NonNullable<Run["fact"]>["id"]) {
   return t(
     id === "anglerfish"
-      ? "This is an Anglerfish. It wants to be your friend."
+      ? "This is an anglerfish. It wants to be your friend."
       : ANIMAL_DEFS[id].fact,
   );
 }

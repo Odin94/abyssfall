@@ -92,7 +92,12 @@ export function update(dt: number) {
           const cy = r.y + r.h / 2;
           burst(cx, cy, "255,220,120", 30, 600);
           burst(cx, cy, "120,240,255", 20, 400);
-          pop(cx, r.y, t("{name} Lv {level}!", { name: t(d.name), level: lvl(d.id) }), "#ffe08a");
+          pop(
+            cx,
+            r.y,
+            t("{name} reached level {level}!", { name: t(d.name), level: lvl(d.id) }),
+            "#ffe08a",
+          );
           playSfx("dash");
         } else {
           fx.shake = 1;
