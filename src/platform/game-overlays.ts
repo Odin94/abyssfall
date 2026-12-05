@@ -2,7 +2,7 @@ import { unlockAudio } from "../assets/audio.ts";
 import { loadImage } from "../assets/urls.ts";
 import { beastGap } from "../game/beast.ts";
 import { BOTTOM, CHALLENGE_AIR_LOSS, DARK_GAME_DEPTH, MAZE_DEPTH } from "../game/constants.ts";
-import { MILESTONES, OCTO_SPEECH, TITANIC_POWERS, zoneAt } from "../game/content.ts";
+import { MILESTONES, TITANIC_POWERS, zoneAt } from "../game/content.ts";
 import { RESET_BTN, RESET_NO, RESET_YES } from "../game/layout.ts";
 import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
@@ -12,6 +12,7 @@ import {
   diary,
   milestoneDepth,
   mission,
+  quizDialogue,
   recordText,
   resultDetails,
   resultTitle,
@@ -153,14 +154,14 @@ function choiceScreen() {
 
 function quizScreen() {
   const quiz = getRun().quiz!;
-  if (quiz.stage === "speech") {
+  if (quiz.stage !== "question") {
     const content = panel(t("🐙 THE GIANT OCTOPUS"), "touch-quiz");
     const octopus = loadImage("giant-octopus.webp");
     octopus.className = "quiz-octopus";
     octopus.alt = "";
     content.prepend(octopus);
     content.append(
-      element("p", "quiz-speech", t(OCTO_SPEECH[quiz.page])),
+      element("p", "quiz-speech", quizDialogue(quiz)),
       button(t("Continue"), "game-action primary-action", press("Enter")),
     );
     return content;

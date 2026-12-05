@@ -157,7 +157,7 @@ export interface Run {
   choiceFx: { t: number; picked: number; pt: number; hover: number[] } | null;
   challenge: Challenge | null;
   quiz: {
-    stage: "speech" | "question";
+    stage: "speech" | "question" | "answer";
     page: number;
     qi: number;
     questions: { q: string; opts: string[]; c: number }[];

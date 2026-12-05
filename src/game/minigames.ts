@@ -49,8 +49,12 @@ export function updateQuiz(dt: number) {
   const q = run.quiz;
   if (!q) return;
   q.t += dt;
-  if (q.stage === "speech") {
+  if (q.stage !== "question") {
     if ((input.touch || q.t > 0.4) && (hit("Enter") || hit("Space") || input.clickPos)) {
+      if (q.stage === "answer") {
+        die("were eaten by the giant octopus");
+        return;
+      }
       q.page++;
       q.t = 0;
       if (q.page > OCTO_VOICE_LAST_PAGE) stopVoice();
@@ -63,7 +67,8 @@ export function updateQuiz(dt: number) {
     q.pt += dt;
     if (q.pt > 0.9) {
       if (q.picked !== cur.c) {
-        die("were eaten by the giant octopus");
+        q.stage = "answer";
+        q.t = 0;
         return;
       }
       q.qi++;

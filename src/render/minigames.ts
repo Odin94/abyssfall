@@ -1,7 +1,6 @@
 import { BODY, CHALLENGE_AIR_LOSS, DISPLAY, H, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
-import { OCTO_SPEECH } from "../game/content.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
@@ -10,6 +9,7 @@ import { t } from "../i18n/index.ts";
 import { input } from "../platform/input.ts";
 import { panel, wrapLines, wrapText } from "./ui.ts";
 import { quizRect } from "../game/layout.ts";
+import { quizDialogue } from "./copy.ts";
 
 export function drawMazeText() {
   const run = getRun();
@@ -45,13 +45,13 @@ export function drawQuiz() {
   ctx.fill();
   ctx.stroke();
   ctx.textAlign = "center";
-  if (q.stage === "speech") {
+  if (q.stage !== "question") {
     ctx.fillStyle = "#d9a6ff";
     ctx.font = `800 24px ${BODY}`;
     ctx.fillText(t("\uD83D\uDC19 THE GIANT OCTOPUS"), W / 2, 610);
     ctx.fillStyle = "#f2e6ff";
     ctx.font = `600 38px ${BODY}`;
-    const lines = wrapLines(t(OCTO_SPEECH[q.page]), 1000);
+    const lines = wrapLines(quizDialogue(q), 1000);
     lines.forEach((l, i) => ctx.fillText(l, W / 2, 700 + i * 52));
     ctx.fillStyle = "rgba(220,200,255,0.6)";
     ctx.font = `800 22px ${BODY}`;

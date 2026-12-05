@@ -1,4 +1,5 @@
 import { ANIMAL_DEFS } from "../game/animals.ts";
+import { OCTO_SPEECH } from "../game/content.ts";
 import { progression } from "../game/progression.ts";
 import { game } from "../game/state.ts";
 import type { Milestone, Run } from "../game/types.ts";
@@ -25,6 +26,12 @@ export function sightingText(id: NonNullable<Run["fact"]>["id"]) {
       ? "This is an anglerfish. It wants to be your friend."
       : ANIMAL_DEFS[id].fact,
   );
+}
+
+export function quizDialogue(quiz: NonNullable<Run["quiz"]>) {
+  if (quiz.stage === "speech") return t(OCTO_SPEECH[quiz.page]);
+  const question = quiz.questions[quiz.qi];
+  return t("The correct answer is “{answer}.”", { answer: t(question.opts[question.c]) });
 }
 
 export function resultTitle() {

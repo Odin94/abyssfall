@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The giant octopus now reveals the correct answer after a wrong quiz choice, before ending the run.
 - Corrected English and German wording in wildlife sightings, quiz questions, dialogue, upgrade descriptions, and game-over messages.
 - Reduced rendering work in the comb jelly maze and shortened startup pauses while preparing animated wildlife sprites.
 - The creature awakened by disturbance now rises from the seafloor and catches the diver when their depths meet.

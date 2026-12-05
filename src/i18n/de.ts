@@ -161,6 +161,7 @@ export const german: Readonly<Record<string, string>> = {
   "Press Enter or click to continue": "Drücke die Eingabetaste oder klicke, um fortzufahren",
   Continue: "Weiter",
   "QUESTION {number} / {total}": "FRAGE {number} / {total}",
+  "The correct answer is “{answer}.”": "Die richtige Antwort lautet „{answer}“.",
   "At what depth does the Twilight Zone begin?": "In welcher Tiefe beginnt die Dämmerungszone?",
   "1,000 m": "1.000 m",
   "Who set the record for the deepest scuba dive?": "Wer stellte den Rekord im Gerätetauchen auf?",
