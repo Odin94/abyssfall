@@ -1,6 +1,7 @@
 import { t } from "../i18n/index.ts";
 import type { Maze, MazeJelly, Run } from "./types.ts";
-import { H, MAZE_JELLY_MAX, MAZE_JELLY_MIN, PLAYER_Y, W } from "./constants.ts";
+import { H, MAZE_JELLY_MAX, MAZE_JELLY_MIN, MAZE_POSES, PLAYER_Y, W } from "./constants.ts";
+import { ANIMAL_SHEETS } from "./animal-sheets.ts";
 import { burst, pop } from "./effects.ts";
 import { game } from "./state.ts";
 import { laneGeom } from "./rules.ts";
@@ -28,11 +29,13 @@ export function startMaze(run: Run) {
     cx: Math.max(inset + 200, Math.min(W - inset - 200, run.x)),
     drift: 0,
     textT: 3.5,
+    t: 0,
   };
   pop(W / 2, 300, t("A swarm of comb jellies! Find the channel — don’t touch them!"), "#e6c8ff");
 }
 export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
   m.textT -= dt;
+  m.t += dt;
   m.acc += scroll * dt;
   const { inset } = laneGeom(run.depth);
   const lo = inset + MAZE_GAP / 2 + 20;
@@ -76,7 +79,8 @@ export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
         type: "mazeJelly",
         x: jx,
         y: y + (Math.random() - 0.5) * 14,
-        t: Math.random() * 6,
+        t: m.t + (Math.floor(Math.random() * MAZE_POSES) * ANIMAL_SHEETS.comb.beat) / MAZE_POSES,
+        sway: Math.random() * Math.PI * 2,
         size,
         rad: size * 0.31,
       });

@@ -5,9 +5,11 @@ import {
   MAZE_DEPTH,
   MAZE_JELLY_MAX,
   MAZE_JELLY_MIN,
+  MAZE_POSES,
   PLAYER_Y,
   W,
 } from "../src/game/constants.ts";
+import { ANIMAL_SHEETS } from "../src/game/animal-sheets.ts";
 import { startMaze, touchesMazeJelly, updateMaze } from "../src/game/maze.ts";
 import { createRun, game } from "../src/game/state.ts";
 
@@ -53,6 +55,7 @@ test("maze collision keeps the original circular reach and strict edge", () => {
     rad: 26,
     size: 84,
     t: 0,
+    sway: 0,
   };
   assert.ok(touchesMazeJelly(jelly, x));
   assert.equal(touchesMazeJelly({ ...jelly, x: x + 42, y: PLAYER_Y + 42 }, x), false);
@@ -79,4 +82,25 @@ test("entering the comb jelly swarm clears existing invincibility", () => {
   run.inv = 0.3;
   startMaze(run);
   assert.equal(run.inv, 0);
+});
+
+test("the swarm beats in a few staggered poses, each jelly swaying on its own", () => {
+  const run = createRun({});
+  run.depth = MAZE_DEPTH;
+  startMaze(run);
+  const maze = run.maze;
+  assert.ok(maze);
+  for (let i = 0; i < 30; i++) {
+    for (const entity of game.entities) entity.t += 0.37;
+    updateMaze(run, maze, 0.37, 260);
+  }
+  const jellies = game.entities.filter((entity) => entity.type === "mazeJelly");
+  assert.ok(jellies.length > 100);
+  const { frames, beat } = ANIMAL_SHEETS.comb;
+  const poses = new Set(
+    jellies.map(({ t }) => Math.round((((t * frames) / beat) % frames) * 8) % (frames * 8)),
+  );
+  assert.ok(poses.size > MAZE_POSES / 2);
+  assert.ok(poses.size <= MAZE_POSES);
+  assert.ok(new Set(jellies.map((jelly) => jelly.sway)).size > jellies.length / 2);
 });

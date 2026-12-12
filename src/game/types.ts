@@ -25,6 +25,7 @@ interface EntityBase extends Point {
 
 export interface MazeJelly extends EntityBase {
   type: "mazeJelly";
+  sway: number;
 }
 
 export type PickupType = "air" | "pearl" | "pet" | "anchor";
@@ -126,6 +127,7 @@ export interface Maze {
   cx: number;
   drift: number;
   textT: number;
+  t: number;
 }
 
 type Sighting = AnimalId | "anglerfish" | "eel";
@@ -188,7 +190,7 @@ export interface Run {
   // How often each species has appeared this dive.
   animalCount: Partial<Record<AnimalId, number>>;
   factQueue: Sighting[];
-  // The sighting on screen, from t0 until `until` (cut short when another waits).
+  // The sighting on screen, from t0 until `until`; the next waits in factQueue.
   fact: { id: Sighting; t0: number; until: number } | null;
   cause: string;
 }

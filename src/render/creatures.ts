@@ -14,7 +14,6 @@ import { BODY, MAZE_JELLY_MAX, PLAYER_Y } from "../game/constants.ts";
 import { ctx, get2d, viewport } from "../platform/canvas.ts";
 import { intersectsViewport } from "./visibility.ts";
 import {
-  blendFrames,
   drawAnglerFrame,
   drawAnimal,
   drawRotatedSprite,
@@ -22,6 +21,7 @@ import {
   drawSprite,
   mirror,
   mixImages,
+  mixInto,
 } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -54,8 +54,12 @@ interface MazeFrame {
   width: number;
   height: number;
 }
+const MAX_MAZE_BLENDS = 32;
 let mazeFrameWidth = 0;
 let mazeFrames: MazeFrame[] = [];
+const mazeBlends: CanvasRenderingContext2D[] = [];
+const mazePoses = new Map<number, CanvasImageSource>();
+let mazeBlendsUsed = 0;
 
 function getMazeFrames() {
   const source = animalFrames.comb;
@@ -63,6 +67,7 @@ function getMazeFrames() {
   const width = Math.max(1, Math.ceil(MAZE_JELLY_MAX * viewport.viewScale));
   if (width !== mazeFrameWidth) {
     mazeFrameWidth = width;
+    mazeBlends.length = 0;
     mazeFrames = source.map((frame) => {
       const image = document.createElement("canvas");
       image.width = width;
@@ -72,6 +77,33 @@ function getMazeFrames() {
     });
   }
   return mazeFrames;
+}
+
+function mazePose(frames: MazeFrame[], pose: number) {
+  const key = Math.round(pose * 8);
+  let image = mazePoses.get(key);
+  if (image) return image;
+  const index = Math.floor(pose);
+  const mix = pose - index;
+  const current = frames[index].image;
+  const next = frames[(index + 1) % frames.length].image;
+  if (mix < 0.02) image = current;
+  else if (mix > 0.98) image = next;
+  else if (mazeBlendsUsed >= MAX_MAZE_BLENDS) return mixImages(current, next, mix);
+  else {
+    let context = mazeBlends[mazeBlendsUsed];
+    if (!context) {
+      const canvas = document.createElement("canvas");
+      canvas.width = current.width;
+      canvas.height = current.height;
+      context = get2d(canvas);
+      mazeBlends.push(context);
+    }
+    mazeBlendsUsed++;
+    image = mixInto(context, current, next, mix);
+  }
+  mazePoses.set(key, image);
+  return image;
 }
 
 const CALM_GLOW = [0x78, 0xe9, 0xdf];
@@ -85,7 +117,9 @@ function mixColor(from: number[], to: number[], amount: number, alpha = 1) {
 export function drawEntities() {
   const shakePadding = game.shake * 12;
   let currentMazeFrames: MazeFrame[] | undefined;
-  let currentMazeImages: HTMLCanvasElement[] | undefined;
+  let base: DOMMatrix | undefined;
+  mazePoses.clear();
+  mazeBlendsUsed = 0;
   for (const e of game.entities) {
     if (e.type === "air") {
       ctx.strokeStyle = "rgba(210,245,255,0.9)";
@@ -115,14 +149,27 @@ export function drawEntities() {
     }
     if (e.type === "mazeJelly") {
       const frames = (currentMazeFrames ??= getMazeFrames());
-      const pose = e.t * ANIMAL_DEFS.comb.fps;
-      const frame = frames[Math.floor(pose) % frames.length];
-      if (!frame) continue;
+      if (!frames.length) continue;
+      const pose = (e.t * ANIMAL_DEFS.comb.fps) % frames.length;
+      const frame = frames[Math.floor(pose)];
       const w = e.size;
       const h = (w * frame.height) / frame.width;
       if (!intersectsViewport(e.x, e.y, (w + h) / 2, shakePadding)) continue;
-      const images = (currentMazeImages ??= frames.map((f) => f.image));
-      drawRotatedSprite(blendFrames(images, pose), e.x, e.y, w, h, Math.sin(e.t * 1.5) * 0.08);
+      const image = mazePose(frames, pose);
+      const m = (base ??= ctx.getTransform());
+      const tilt = Math.sin(e.t * 1.5 + e.sway) * 0.08;
+      const cos = Math.cos(tilt);
+      const sin = Math.sin(tilt);
+      ctx.setTransform(
+        m.a * cos + m.c * sin,
+        m.b * cos + m.d * sin,
+        m.c * cos - m.a * sin,
+        m.d * cos - m.b * sin,
+        m.a * e.x + m.c * e.y + m.e,
+        m.b * e.x + m.d * e.y + m.f,
+      );
+      ctx.drawImage(image, -w / 2, -h / 2, w, h);
+      ctx.setTransform(m);
     } else if (e.type === "anchor") {
       glow(e.x, e.y, 120, "rgba(200,220,240,0.25)");
       drawAnchor(e.x, e.y, e.size, e.t);

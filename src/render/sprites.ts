@@ -66,11 +66,20 @@ export function mixImages(
     canvas.height = height;
     context = get2d(canvas);
     blendContexts.set(key, context);
-  } else {
-    context.globalCompositeOperation = "source-over";
-    context.globalAlpha = 1;
-    context.clearRect(0, 0, width, height);
   }
+  return mixInto(context, current, next, mix);
+}
+
+export function mixInto(
+  context: CanvasRenderingContext2D,
+  current: CanvasImageSource,
+  next: CanvasImageSource,
+  mix: number,
+) {
+  const { width, height } = context.canvas;
+  context.globalCompositeOperation = "source-over";
+  context.globalAlpha = 1;
+  context.clearRect(0, 0, width, height);
   // Adding the weighted poses gives (1 - mix) * this + mix * next, so the shared
   // body stays opaque while the old fin fades out as the new one fades in.
   context.globalAlpha = 1 - mix;
