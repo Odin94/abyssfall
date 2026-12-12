@@ -421,7 +421,7 @@ const ANGLER_ROWS = [
   {
     top: 50,
     bottom: 314,
-    cuts: [0, 202, 396, 613, 831, 1045, 1263, 1536],
+    cuts: [0, 202, 396, 613, 831, 1055, 1263, 1536],
     poses: [
       [110, 210, 111, 134],
       [276, 200, 334, 130],
@@ -461,20 +461,31 @@ const ANGLER_ROWS = [
     ],
   },
   {
+    // Mirrored in the sheet itself, cell by cell, to finish the turn the other way.
     top: 830,
     bottom: 1100,
     cuts: [0, 185, 389, 609, 826, 1061, 1284, 1536],
     poses: [
-      [88, 972, 146, 897],
-      [287, 973, 356, 899],
-      [502, 973, 583, 899],
-      [714, 977, 784, 900],
-      [929, 979, 998, 898],
-      [1156, 979, 1210, 900],
-      [1405, 982, 1406, 902],
+      [96, 972, 38, 897],
+      [286, 973, 217, 899],
+      [495, 973, 414, 899],
+      [720, 977, 650, 900],
+      [957, 979, 888, 898],
+      [1188, 979, 1134, 900],
+      [1414, 982, 1413, 902],
     ],
   },
 ];
+
+// Where each anglerfish pose is cut from the sheet, in sheet pixels.
+export const ANGLER_CELLS = ANGLER_ROWS.flatMap(({ top, bottom, cuts, poses }) =>
+  poses.map((_, column) => ({
+    x: cuts[column],
+    y: top,
+    w: cuts[column + 1] - cuts[column],
+    h: bottom - top,
+  })),
+);
 
 function keepSpriteSilhouette(pixels: ImageData, x: number, y: number) {
   const { data, width, height } = pixels;
@@ -486,6 +497,40 @@ function keepSpriteSilhouette(pixels: ImageData, x: number, y: number) {
   );
   for (let p = 0; p < silhouette.length; p++) {
     if (!silhouette[p]) data[p * 4 + 3] = 0;
+  }
+}
+
+// The pixels at the edge of the fish still carry the light grey of the sheet, which
+// shows as a pale rim on dark water. Within 2 px of the cut, opacity follows how much
+// a pixel differs from the grey, and the grey is taken back out of its colour.
+function unmixRim(pixels: ImageData, background: number[]) {
+  const { data, width, height } = pixels;
+  const [br, bg, bb] = background;
+  const near = new Uint8Array(width * height);
+  for (let p = 0; p < near.length; p++) {
+    if (data[p * 4 + 3]) continue;
+    const [x, y] = [p % width, Math.floor(p / width)];
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const [nx, ny] = [x + dx, y + dy];
+        if (nx >= 0 && ny >= 0 && nx < width && ny < height) near[ny * width + nx] = 1;
+      }
+    }
+  }
+  for (let p = 0; p < near.length; p++) {
+    const i = p * 4;
+    if (!near[p] || !data[i + 3]) continue;
+    const differs = Math.max(
+      Math.abs(data[i] - br),
+      Math.abs(data[i + 1] - bg),
+      Math.abs(data[i + 2] - bb),
+    );
+    const a = Math.min(1, Math.max(0.05, differs / 90));
+    if (a >= 1) continue;
+    data[i] = Math.min(255, Math.max(0, (data[i] - (1 - a) * br) / a));
+    data[i + 1] = Math.min(255, Math.max(0, (data[i + 1] - (1 - a) * bg) / a));
+    data[i + 2] = Math.min(255, Math.max(0, (data[i + 2] - (1 - a) * bb) / a));
+    data[i + 3] = Math.min(data[i + 3], Math.round(a * 255));
   }
 }
 
@@ -530,6 +575,7 @@ export function sliceAnglerSheet(sheet: HTMLImageElement): AnglerFrame[] {
       const pixels = ctx.getImageData(left, top, cuts[column + 1] - left, bottom - top);
       const { background } = keySpriteBackground(pixels, 19);
       keepSpriteSilhouette(pixels, bodyX - left, bodyY - top);
+      unmixRim(pixels, background);
       softenLure(pixels, lureX - left, lureY - top, background);
 
       const image = document.createElement("canvas");

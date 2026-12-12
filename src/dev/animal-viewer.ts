@@ -10,8 +10,14 @@
 //      round animals) or plain cross-fades. The buttons above the sheet pick the animal.
 //   X: save this animal's swim cycle into the game (Shift+X: every animal), with its
 //      chosen poses and speed: assets/animals/<id>.webp and src/game/animal-sheets.ts.
-import { animalFrames } from "../assets/sprites.ts";
-import { evenPace, keySpriteBackground, paceStarts } from "../assets/sprite-sheets.ts";
+import { animalFrames, eelFrames } from "../assets/sprites.ts";
+import {
+  evenPace,
+  keySpriteBackground,
+  ANGLER_CELLS,
+  paceStarts,
+  sliceAnglerSheet,
+} from "../assets/sprite-sheets.ts";
 import { cutPoses, type Anchor } from "../assets/meshy-cut.ts";
 import { bentInbetweens, morphInbetweens, type BendOptions } from "../assets/inbetween.ts";
 import { H, W } from "../game/constants.ts";
@@ -20,6 +26,24 @@ import { canvas, ctx, get2d, viewport } from "../platform/canvas.ts";
 import { drawAnimal } from "../render/sprites.ts";
 import { waterColor } from "../render/world.ts";
 
+// Besides the friendly animals, the viewer shows the game's hostile eel, and for a
+// look only (X does not save them) the giant octopus and the anglerfish companion.
+type Extra = "eel" | "octopus" | "angler";
+type ViewerId = AnimalId | Extra;
+const VIEWER_IDS: ViewerId[] = [...ANIMAL_IDS, "eel", "octopus", "angler"];
+const SAVED: ViewerId[] = [...ANIMAL_IDS, "eel"];
+// How the game draws them: width in px, depth range in m and facing.
+const EXTRAS: Record<Extra, { size: number; min: number; max: number; faceRight: boolean }> = {
+  eel: { size: 345, min: 1200, max: 4000, faceRight: true },
+  octopus: { size: 640, min: 10000, max: 11000, faceRight: true },
+  angler: { size: 88, min: 1000, max: 2000, faceRight: true },
+};
+// What the viewer needs of a creature: its drawn size, depth range and facing.
+const info = (animal: ViewerId) =>
+  animal === "eel" || animal === "octopus" || animal === "angler"
+    ? EXTRAS[animal]
+    : ANIMAL_DEFS[animal];
+
 const SPEEDS = [1, 0.5, 0.25, 0.17, 0.1];
 const ZOOMS = [1, 1.5, 2];
 // The sheet fills the right of the screen; the animal swims on the left.
@@ -27,7 +51,7 @@ const PANEL = { x: 960, y: 210, w: 920, h: 850 };
 const ANIMAL_AT = { x: 470, y: 600 };
 
 // The original Meshy sheets: 4 x 4 poses each.
-const MESHY: Record<AnimalId, string> = {
+const MESHY: Record<ViewerId, string> = {
   orca: "Meshy_AI_orca_scientific_swim_cycle_sprite_sheet.png",
   leatherback: "Meshy_AI_leatherback_turtle_scientific_swim_cycle.png",
   sperm: "Meshy_AI_sperm_whale_scientific_swim_cycle.png",
@@ -37,25 +61,44 @@ const MESHY: Record<AnimalId, string> = {
   comb: "Meshy_AI_comb_jelly_scientific_swim_cycle.png",
   snailfish: "Meshy_AI_mariana_snailfish_scientific_swim_cycle.png",
   amphipod: "Meshy_AI_hadal_amphipod_scientific_swim_cycle.png",
+  eel: "Meshy_AI_UndulatingTailSwimSpriteSheet.png",
+  octopus: "Meshy_AI_Octopus Flawless Tentacle Consistency.png",
+  angler: "../assets/new_assets/Meshy_AI_detailed_spaced_anglerfish_turnaround.png",
 };
+// Columns and rows of poses on each sheet (default 4 x 4).
+const GRIDS: Partial<Record<ViewerId, [number, number]>> = { octopus: [6, 4], angler: [7, 4] };
 const GRID = 4;
+// Sheets with numbers in the cells' corners and lines between the cells.
+const LABELLED = new Set<ViewerId>(["eel", "octopus"]);
 // Animals that swim by bending the body (whales, fish, eels). The others paddle or
 // pulse (the turtle's flippers, the octopus's fins, the jelly), so their poses are
 // morphed into each other without bending.
-const BENDS = new Set<AnimalId>(["orca", "sperm", "gulper", "tripod", "snailfish"]);
+const BENDS = new Set<ViewerId>(["orca", "sperm", "gulper", "tripod", "snailfish", "eel"]);
 // The part of each animal that stays in place from pose to pose (default: the head).
-const ANCHOR: Partial<Record<AnimalId, Anchor>> = { leatherback: "body", dumbo: "eye" };
+const ANCHOR: Partial<Record<ViewerId, Anchor>> = {
+  leatherback: "body",
+  dumbo: "eye",
+  octopus: "body",
+};
 // The orca stays as first approved: cut on the grid, bent within a band around the
 // body, with no separate handling of thin parts.
-const GRID_CUT = new Set<AnimalId>(["orca"]);
-const BEND_OPTIONS: Partial<Record<AnimalId, BendOptions>> = {
+const GRID_CUT = new Set<ViewerId>(["orca"]);
+const BEND_OPTIONS: Partial<Record<ViewerId, BendOptions>> = {
   orca: { reachAll: false, thin: "none" },
 };
+// Animals on black whose body is not see-through: only the black around them goes.
+const SOLID = new Set<ViewerId>(["eel"]);
+// Kept on its black background (nothing keyed out or cut away), steadied on its head
+// and shown on black; its poses are cross-faded.
+// Turned rather than swimming: its poses are cross-faded, which keeps every part
+// (morphing outlines between turnaround poses loses fins and the lure on the way).
+const CROSS_FADE = new Set<ViewerId>(["angler"]);
+const ON_BLACK = new Set<ViewerId>(["octopus"]);
 // Thin parts that switch over halfway instead of fading (a moving antenna would
 // otherwise show twice, faintly, and flicker).
-const SWITCH_THIN = new Set<AnimalId>(["amphipod"]);
+const SWITCH_THIN = new Set<ViewerId>(["amphipod"]);
 // Play speed chosen for each animal so far (S changes it, and it is remembered).
-const SPEED: Partial<Record<AnimalId, number>> = {
+const SPEED: Partial<Record<ViewerId, number>> = {
   orca: 0.5,
   leatherback: 1,
   sperm: 1,
@@ -65,22 +108,45 @@ const SPEED: Partial<Record<AnimalId, number>> = {
   comb: 0.17,
   snailfish: 0.5,
   amphipod: 0.25,
+  eel: 0.5,
 };
 // Played frames per pose: enough steps for the even pacing to spread jumps finely.
 const STEPS_PER_POSE = 6;
 
-const asked = new URLSearchParams(location.search).get("animal") as AnimalId | null;
-let id: AnimalId = asked && ANIMAL_IDS.includes(asked) ? asked : "sperm";
+const asked = new URLSearchParams(location.search).get("animal") as ViewerId | null;
+let id: ViewerId = asked && VIEWER_IDS.includes(asked) ? asked : "sperm";
 
-const state = { anim: 0, paused: false, speed: 0, zoom: 0, blend: true, even: true, bend: true };
+const state = {
+  anim: 0,
+  paused: false,
+  speed: 0,
+  zoom: 0,
+  blend: true,
+  even: true,
+  bend: true,
+  wiggle: false,
+};
+// The poses as played: the chosen order, or with G its overlapping triplets.
+let playedOrder: number[] = [];
 // How the shown in-betweens are made.
-let made: "bent along the body" | "outline morphed" | "cross-faded" = "cross-faded";
+let made:
+  | "bent along the body"
+  | "outline morphed"
+  | "cross-faded"
+  | "motion-traced"
+  | "cross-faded (order changed: rerun tools/motion_inbetweens.py)" = "cross-faded";
 
 interface Sheet {
   image: HTMLImageElement;
   raw: HTMLCanvasElement[];
+  cols: number;
+  rows: number;
+  // In-betweens made ahead by tools/motion_inbetweens.py, for the order they were made for.
+  traced?: { order: number[]; starts: number[]; frames: HTMLCanvasElement[] };
+  // Cells of uneven size, in sheet pixels, where the poses are not on an even grid.
+  cells?: { x: number; y: number; w: number; h: number }[];
 }
-const sheets = new Map<AnimalId, Sheet>();
+const sheets = new Map<ViewerId, Sheet>();
 let order: number[] = [];
 // While picking a new order: the cells clicked so far, and the order to go back to.
 let picking: number[] | null = null;
@@ -88,14 +154,14 @@ let before: number[] = [];
 let played: HTMLCanvasElement[] = [];
 let starts: number[] = [];
 
-const def = () => ANIMAL_DEFS[id];
+const def = () => info(id);
 const storeKey = () => `animal-viewer-meshy-${id}`;
 const speedKey = () => `animal-viewer-speed-${id}`;
 const sheetOrder = (count: number) => Array.from({ length: count }, (_, i) => i);
 // The game's beat length for this animal.
 // How long one cycle of Meshy's 16 poses lasts at speed 1, in s (the game's beat
 // before any animal was saved from here).
-const BASE_BEAT: Record<AnimalId, number> = {
+const BASE_BEAT: Record<ViewerId, number> = {
   orca: 92 / 42,
   leatherback: 41 / 28,
   sperm: 108 / 41,
@@ -105,9 +171,12 @@ const BASE_BEAT: Record<AnimalId, number> = {
   comb: 16 / 11,
   snailfish: 18 / 13.5,
   amphipod: 16 / 12,
+  eel: 16 / 12,
+  octopus: 24 / 12,
+  angler: 28 / 12,
 };
 const beat = () => BASE_BEAT[id];
-const speedOf = (animal: AnimalId) =>
+const speedOf = (animal: ViewerId) =>
   Number(localStorage.getItem(`animal-viewer-speed-${animal}`) ?? SPEED[animal] ?? 1);
 
 // Left and right edge of the opaque body in a frame.
@@ -174,7 +243,7 @@ function gridPoses(image: HTMLImageElement, headRight: boolean) {
   });
 }
 
-function load(animal: AnimalId) {
+function load(animal: ViewerId) {
   id = animal;
   history.replaceState(null, "", `?animal=${animal}`);
   picking = null;
@@ -188,24 +257,221 @@ function load(animal: AnimalId) {
 }
 
 // The animal's Meshy sheet, cut into its poses (loaded once).
-async function ensureSheet(animal: AnimalId) {
+async function ensureSheet(animal: ViewerId) {
   const known = sheets.get(animal);
   if (known) return known;
-  const image = new Image();
+  let image = new Image();
   image.src = `/meshy/${MESHY[animal]}`;
   await image.decode();
+  const [cols, rows] = GRIDS[animal] ?? [GRID, GRID];
+  if (LABELLED.has(animal)) image = await withoutLabels(image, cols, rows);
   const anchor = ANCHOR[animal] ?? "head";
-  const headRight = ANIMAL_DEFS[animal].faceRight;
-  const raw = GRID_CUT.has(animal)
-    ? gridPoses(image, headRight)
-    : cutPoses(image, GRID, anchor, headRight);
-  const sheet = { image, raw };
+  const headRight = info(animal).faceRight;
+  // The anglerfish sheet is cut the way the game cuts it.
+  const raw =
+    animal === "angler"
+      ? steadyVertically(sliceAnglerSheet(image).map((frame) => frame.image))
+      : ON_BLACK.has(animal)
+        ? eyePoses(image, cols, rows)
+        : GRID_CUT.has(animal)
+          ? gridPoses(image, headRight)
+          : cutPoses(image, [cols, rows], anchor, headRight, SOLID.has(animal));
+  const sheet: Sheet = {
+    image,
+    raw,
+    cols,
+    rows,
+    cells: animal === "angler" ? ANGLER_CELLS : undefined,
+    traced: ON_BLACK.has(animal) ? await loadTraced(animal) : undefined,
+  };
   sheets.set(animal, sheet);
   return sheet;
 }
 
+// Moves each pose up or down so the middle of its solid body is at the same height,
+// so it does not bob.
+function steadyVertically(poses: HTMLCanvasElement[]) {
+  const middles = poses.map((pose) => {
+    const { width: w, height: h } = pose;
+    const d = get2d(pose, { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    let [sum, n] = [0, 0];
+    for (let p = 0; p < w * h; p++) {
+      if (d[p * 4 + 3] > 200) {
+        sum += Math.floor(p / w);
+        n++;
+      }
+    }
+    return n ? sum / n : h / 2;
+  });
+  const target = middles.reduce((a, b) => a + b, 0) / middles.length;
+  return poses.map((pose, i) => {
+    const out = document.createElement("canvas");
+    out.width = pose.width;
+    out.height = pose.height;
+    get2d(out).drawImage(pose, 0, Math.round(target - middles[i]));
+    return out;
+  });
+}
+
+// The motion-traced in-betweens from tools/motion_inbetweens.py, if made.
+async function loadTraced(animal: ViewerId) {
+  const response = await fetch(`/meshy/smooth/${animal}.json?${Date.now()}`);
+  if (!response.ok) return undefined;
+  const info = (await response.json()) as {
+    order: number[];
+    starts: number[];
+    cols: number;
+    rows: number;
+    frames: number;
+  };
+  const image = new Image();
+  image.src = `/meshy/smooth/${animal}.webp?${Date.now()}`;
+  await image.decode();
+  const fw = image.naturalWidth / info.cols;
+  const fh = image.naturalHeight / info.rows;
+  const frames = Array.from({ length: info.frames }, (_, i) => {
+    const frame = document.createElement("canvas");
+    frame.width = fw;
+    frame.height = fh;
+    get2d(frame).drawImage(
+      image,
+      (i % info.cols) * fw,
+      Math.floor(i / info.cols) * fh,
+      fw,
+      fh,
+      0,
+      0,
+      fw,
+      fh,
+    );
+    return frame;
+  });
+  return { order: info.order, starts: [...info.starts, info.frames], frames };
+}
+
+// The cells of a sheet as they are, black background and all, each shifted so its
+// glowing eyes land on the same spot. The eyes are the middle of the bright orange
+// pixels in a box around the head (top middle of the cell), clear of the tentacles.
+function eyePoses(image: HTMLImageElement, cols: number, rows: number) {
+  const cw = Math.floor(image.naturalWidth / cols);
+  const ch = Math.floor(image.naturalHeight / rows);
+  const sheet = document.createElement("canvas");
+  sheet.width = image.naturalWidth;
+  sheet.height = image.naturalHeight;
+  const g = get2d(sheet, { willReadFrequently: true });
+  g.drawImage(image, 0, 0);
+  const eyes = Array.from({ length: cols * rows }, (_, c) => {
+    const [x0, y0] = [(c % cols) * cw, Math.floor(c / cols) * ch];
+    const box = { x: Math.round(cw * 0.4), y: Math.round(ch * 0.18) };
+    const bw = Math.round(cw * 0.32);
+    const bh = Math.round(ch * 0.32);
+    const d = g.getImageData(x0 + box.x, y0 + box.y, bw, bh).data;
+    let [sx, sy, n] = [0, 0, 0];
+    for (let p = 0; p < bw * bh; p++) {
+      const [r, gr, b] = [d[p * 4], d[p * 4 + 1], d[p * 4 + 2]];
+      if (r > 170 && r > gr * 1.5 && b < 110 && gr > 40) {
+        sx += p % bw;
+        sy += Math.floor(p / bw);
+        n++;
+      }
+    }
+    return n ? { x: box.x + sx / n, y: box.y + sy / n } : { x: cw / 2, y: ch / 3 };
+  });
+  // The eyes alone can drift when one glows less, so match the whole head (the
+  // region around and above the eyes) of each pose to the first pose's head.
+  const lum = (x: number, y: number, w: number, h: number) => {
+    const d = g.getImageData(x, y, w, h).data;
+    const out = new Float32Array(w * h);
+    for (let p = 0; p < w * h; p++) out[p] = d[p * 4] + d[p * 4 + 1] + d[p * 4 + 2];
+    return out;
+  };
+  const head = { w: 96, h: 90, above: 64 };
+  const search = 16;
+  const tx = Math.round(eyes[0].x - head.w / 2);
+  const ty = Math.round(eyes[0].y - head.above);
+  const template = lum(tx, ty, head.w, head.h);
+  for (let c = 1; c < eyes.length; c++) {
+    const [x0, y0] = [(c % cols) * cw, Math.floor(c / cols) * ch];
+    const ex = Math.round(eyes[c].x - head.w / 2);
+    const ey = Math.round(eyes[c].y - head.above);
+    const ax = Math.max(0, x0 + ex - search);
+    const ay = Math.max(0, y0 + ey - search);
+    const aw = Math.min(image.naturalWidth - ax, head.w + search * 2);
+    const ah = Math.min(image.naturalHeight - ay, head.h + search * 2);
+    const area = lum(ax, ay, aw, ah);
+    let best = { cost: Infinity, x: 0, y: 0 };
+    for (let dy = 0; dy + head.h <= ah; dy++) {
+      for (let dx = 0; dx + head.w <= aw; dx++) {
+        let cost = 0;
+        for (let y = 0; y < head.h && cost < best.cost; y += 2) {
+          for (let x = 0; x < head.w; x += 2) {
+            const diff = area[(dy + y) * aw + dx + x] - template[y * head.w + x];
+            cost += diff * diff;
+          }
+        }
+        if (cost < best.cost) best = { cost, x: dx, y: dy };
+      }
+    }
+    // Where pose 0's eye point falls on this pose's matched head.
+    eyes[c] = { x: ax + best.x - x0 + (eyes[0].x - tx), y: ay + best.y - y0 + (eyes[0].y - ty) };
+  }
+  const mx = eyes.reduce((sum, e) => sum + e.x, 0) / eyes.length;
+  const my = eyes.reduce((sum, e) => sum + e.y, 0) / eyes.length;
+  // Whole cells, nothing trimmed: each sits on a black canvas with room to shift.
+  const offsets = eyes.map((e) => ({ x: Math.round(mx - e.x), y: Math.round(my - e.y) }));
+  const margin = Math.max(...offsets.map((o) => Math.max(Math.abs(o.x), Math.abs(o.y))));
+  return offsets.map((o, c) => {
+    const pose = document.createElement("canvas");
+    pose.width = cw + margin * 2;
+    pose.height = ch + margin * 2;
+    const q = get2d(pose);
+    q.fillStyle = "#000";
+    q.fillRect(0, 0, pose.width, pose.height);
+    const [x0, y0] = [(c % cols) * cw, Math.floor(c / cols) * ch];
+    q.drawImage(sheet, x0, y0, cw, ch, margin + o.x, margin + o.y, cw, ch);
+    return pose;
+  });
+}
+
+// Some sheets have a number in each cell's top-left corner and grey lines between
+// the cells, and may be slightly see-through: black those out and make it opaque.
+async function withoutLabels(image: HTMLImageElement, cols: number, rows: number) {
+  const sheet = document.createElement("canvas");
+  sheet.width = image.naturalWidth;
+  sheet.height = image.naturalHeight;
+  const g = get2d(sheet);
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, sheet.width, sheet.height);
+  g.drawImage(image, 0, 0);
+  const cw = sheet.width / cols;
+  const ch = sheet.height / rows;
+  for (let c = 0; c < cols * rows; c++) {
+    const [x, y] = [(c % cols) * cw, Math.floor(c / cols) * ch];
+    g.fillRect(x, y, 40, 36);
+  }
+  // The lines between cells are not evenly spaced: black out every row and column
+  // that is lit at least 80% of the way across, and two pixels either side.
+  const { width: w, height: h } = sheet;
+  const d = g.getImageData(0, 0, w, h).data;
+  const lit = (p: number) => Math.max(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) > 12;
+  for (let y = 0; y < h; y++) {
+    let n = 0;
+    for (let x = 0; x < w; x++) if (lit(y * w + x)) n++;
+    if (n > w * 0.8) g.fillRect(0, y - 2, w, 5);
+  }
+  for (let x = 0; x < w; x++) {
+    let n = 0;
+    for (let y = 0; y < h; y++) if (lit(y * w + x)) n++;
+    if (n > h * 0.8) g.fillRect(x - 2, 0, 5, h);
+  }
+  const clean = new Image();
+  clean.src = sheet.toDataURL();
+  await clean.decode();
+  return clean;
+}
+
 // The order saved for an animal, or the sheet's own.
-function savedOrder(animal: AnimalId, sheet: Sheet) {
+function savedOrder(animal: ViewerId, sheet: Sheet) {
   const saved = localStorage.getItem(`animal-viewer-meshy-${animal}`);
   const parsed: unknown = saved ? JSON.parse(saved) : null;
   return Array.isArray(parsed) &&
@@ -234,8 +500,15 @@ function rebuild() {
   }, 50);
 }
 
+// 1-2-3, 2-3-4, 3-4-5, …: each step goes two poses on and one back, a wiggle.
+function wiggled(poses: number[]) {
+  const n = poses.length;
+  return poses.flatMap((_, k) => [poses[k], poses[(k + 1) % n], poses[(k + 2) % n]]);
+}
+
 function smooth(sheet: Sheet) {
-  const run = buildRun(id, sheet, order, state.bend, state.even);
+  playedOrder = state.wiggle ? wiggled(order) : order;
+  const run = buildRun(id, sheet, playedOrder, state.bend, state.even);
   made = run.made;
   played = run.played;
   starts = run.starts;
@@ -243,18 +516,29 @@ function smooth(sheet: Sheet) {
 }
 
 // The frames played for `animal`: its chosen poses with in-betweens.
-function buildRun(animal: AnimalId, sheet: Sheet, poses: number[], bend: boolean, even: boolean) {
+function buildRun(animal: ViewerId, sheet: Sheet, poses: number[], bend: boolean, even: boolean) {
   const chosen = poses.map((i) => sheet.raw[i]);
   const count = poses.length * STEPS_PER_POSE;
+  const { traced } = sheet;
+  if (bend && traced) {
+    if (traced.order.join() === poses.join()) {
+      return { made: "motion-traced" as const, played: traced.frames, starts: traced.starts };
+    }
+    return {
+      made: "cross-faded (order changed: rerun tools/motion_inbetweens.py)" as const,
+      played: evenPace(chosen, count, even),
+      starts: paceStarts(chosen, count, even),
+    };
+  }
   const bentRun =
     bend && BENDS.has(animal)
-      ? bentInbetweens(chosen, count, even, ANIMAL_DEFS[animal].faceRight, BEND_OPTIONS[animal])
+      ? bentInbetweens(chosen, count, even, info(animal).faceRight, BEND_OPTIONS[animal])
       : null;
   if (bentRun) {
     return { made: "bent along the body" as const, played: bentRun.frames, starts: bentRun.starts };
   }
   const starts = paceStarts(chosen, count, even);
-  return bend
+  return bend && !ON_BLACK.has(animal) && !CROSS_FADE.has(animal)
     ? {
         made: "outline morphed" as const,
         played: morphInbetweens(chosen, starts, count, SWITCH_THIN.has(animal) ? "switch" : "fade"),
@@ -268,7 +552,7 @@ let saving = "";
 
 // One animal's swim cycle as the game plays it: the frames cropped to what they
 // show, laid out on a sheet, and the cycle's length at the speed chosen here.
-async function bake(animal: AnimalId) {
+async function bake(animal: ViewerId) {
   const sheet = await ensureSheet(animal);
   const frames = buildRun(animal, sheet, savedOrder(animal, sheet), true, true).played;
   const { width: w, height: h } = frames[0];
@@ -317,7 +601,7 @@ async function bake(animal: AnimalId) {
 }
 
 // Writes the animals' sheets into the game (through the dev server, see vite.config.ts).
-async function saveForGame(animals: AnimalId[]) {
+async function saveForGame(animals: ViewerId[]) {
   const baked = [];
   for (const [k, animal] of animals.entries()) {
     saving = `Saving for the game: ${animal} (${k + 1} of ${animals.length})…`;
@@ -337,7 +621,7 @@ async function saveForGame(animals: AnimalId[]) {
 function cellAt(anim: number) {
   let k = 0;
   while (k < starts.length - 2 && starts[k + 1] <= anim) k++;
-  return order[k];
+  return playedOrder[k];
 }
 
 // "4–32, 35–47" for a list of 0-based cells, shown 1-based.
@@ -353,15 +637,15 @@ function ranges(cells: number[]) {
 }
 
 // ---------- animal buttons ----------
-const BUTTONS = { x: PANEL.x, y: 168, w: 98, h: 34, gap: 4 };
+const BUTTONS = { x: PANEL.x, y: 168, w: 73, h: 34, gap: 3 };
 function buttonAt(x: number, y: number) {
   if (y < BUTTONS.y || y >= BUTTONS.y + BUTTONS.h) return -1;
   const i = Math.floor((x - BUTTONS.x) / (BUTTONS.w + BUTTONS.gap));
-  return i >= 0 && i < ANIMAL_IDS.length ? i : -1;
+  return i >= 0 && i < VIEWER_IDS.length ? i : -1;
 }
 function drawButtons() {
   ctx.font = "600 15px system-ui, sans-serif";
-  ANIMAL_IDS.forEach((animal, i) => {
+  VIEWER_IDS.forEach((animal, i) => {
     const x = BUTTONS.x + i * (BUTTONS.w + BUTTONS.gap);
     const on = animal === id;
     ctx.fillStyle = on ? "#7dfcff" : "rgba(0,20,40,0.75)";
@@ -377,7 +661,7 @@ function drawButtons() {
 
 // ---------- the sheet ----------
 function sheetLayout(sheet: Sheet) {
-  const [cols, rows] = [GRID, GRID];
+  const { cols, rows } = sheet;
   const scale = Math.min(PANEL.w / sheet.image.naturalWidth, PANEL.h / sheet.image.naturalHeight);
   const w = sheet.image.naturalWidth * scale;
   const h = sheet.image.naturalHeight * scale;
@@ -386,7 +670,12 @@ function sheetLayout(sheet: Sheet) {
 
 function cellRect(sheet: Sheet, i: number) {
   const l = sheetLayout(sheet);
-  const cols = GRID;
+  const { cols, cells } = sheet;
+  if (cells) {
+    const scale = l.w / sheet.image.naturalWidth;
+    const c = cells[i];
+    return { x: l.x + c.x * scale, y: l.y + c.y * scale, w: c.w * scale, h: c.h * scale };
+  }
   return {
     x: l.x + (i % cols) * l.cellW,
     y: l.y + Math.floor(i / cols) * l.cellH,
@@ -451,15 +740,20 @@ canvas.addEventListener("pointerdown", (event) => {
   const y = (event.offsetY * dpr - viewport.offY) / viewport.viewScale;
   const button = buttonAt(x, y);
   if (button >= 0) {
-    load(ANIMAL_IDS[button]);
+    load(VIEWER_IDS[button]);
     return;
   }
   const sheet = sheets.get(id);
   if (!sheet) return;
   const l = sheetLayout(sheet);
   if (x < l.x || y < l.y || x >= l.x + l.w || y >= l.y + l.h) return;
-  const cell = Math.floor((y - l.y) / l.cellH) * GRID + Math.floor((x - l.x) / l.cellW);
-  if (cell >= sheet.raw.length) return;
+  const cell = sheet.cells
+    ? sheet.raw.findIndex((_, i) => {
+        const r = cellRect(sheet, i);
+        return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+      })
+    : Math.floor((y - l.y) / l.cellH) * sheet.cols + Math.floor((x - l.x) / l.cellW);
+  if (cell < 0 || cell >= sheet.raw.length) return;
   if (picking) {
     const at = picking.indexOf(cell);
     if (at >= 0) picking.splice(at, 1);
@@ -492,17 +786,24 @@ addEventListener("keydown", (event) => {
   } else if (event.code === "KeyZ") state.zoom = (state.zoom + 1) % ZOOMS.length;
   else if (event.code === "KeyB") state.blend = !state.blend;
   else if (event.code === "KeyX") {
-    void saveForGame(event.shiftKey ? [...ANIMAL_IDS] : [id]).catch((error: unknown) => {
-      saving = `Saving failed: ${String(error)}`;
-    });
+    const chosen = event.shiftKey ? SAVED : SAVED.filter((animal) => animal === id);
+    if (!chosen.length) saving = `The game does not use the ${id} from here yet.`;
+    else {
+      void saveForGame(chosen).catch((error: unknown) => {
+        saving = `Saving failed: ${String(error)}`;
+      });
+    }
   } else if (event.code === "KeyW") {
     state.bend = !state.bend;
+    rebuild();
+  } else if (event.code === "KeyG") {
+    state.wiggle = !state.wiggle;
     rebuild();
   } else if (event.code === "KeyE") {
     state.even = !state.even;
     rebuild();
   } else if (event.code === "KeyN") {
-    load(ANIMAL_IDS[(ANIMAL_IDS.indexOf(id) + 1) % ANIMAL_IDS.length]);
+    load(VIEWER_IDS[(VIEWER_IDS.indexOf(id) + 1) % VIEWER_IDS.length]);
   } else if (event.code === "KeyD") {
     const sheet = sheets.get(id);
     if (sheet) {
@@ -538,7 +839,12 @@ function shareOf(frame: HTMLCanvasElement) {
 }
 function drawWidth(pose: HTMLCanvasElement) {
   const d = def();
-  const game = animalFrames[id]?.[0];
+  const game =
+    id === "eel"
+      ? eelFrames[0]
+      : id in animalFrames
+        ? animalFrames[id as AnimalId]?.[0]
+        : undefined;
   if (!game) return d.size;
   const gameWidth = (d.size * game.width) / Math.max(game.width, game.height);
   return (gameWidth * shareOf(game)) / shareOf(sheets.get(id)?.raw[0] ?? pose);
@@ -555,7 +861,7 @@ function draw() {
   const water = ctx.createLinearGradient(0, 0, 0, H);
   water.addColorStop(0, `rgb(${top})`);
   water.addColorStop(1, `rgb(${bottom})`);
-  ctx.fillStyle = water;
+  ctx.fillStyle = ON_BLACK.has(id) ? "#000" : water;
   ctx.fillRect(0, 0, W, H);
 
   drawButtons();
@@ -573,7 +879,7 @@ function draw() {
   const width = drawWidth(played[0]) * ZOOMS[state.zoom];
   ctx.save();
   ctx.shadowColor = "rgb(120,233,223)";
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = ON_BLACK.has(id) ? 0 : 10;
   drawAnimal(
     played,
     state.blend ? state.anim : Math.floor(state.anim),
@@ -595,9 +901,9 @@ function draw() {
       ]
     : [
         `${id} (original Meshy sheet)   pose #${current + 1}   ${order.length} of ${sheet.raw.length} poses on   beat ${(beat() / SPEEDS[state.speed]).toFixed(1)} s${state.paused ? "   (paused)" : ""}`,
-        `Speed ${SPEEDS[state.speed]}×   Zoom ${ZOOMS[state.zoom]}×   Cross-fade ${state.blend ? "on" : "off"}   Even pace ${state.even ? "on" : "off"}   In-betweens ${made}`,
+        `Speed ${SPEEDS[state.speed]}×   Zoom ${ZOOMS[state.zoom]}×   Cross-fade ${state.blend ? "on" : "off"}   Even pace ${state.even ? "on" : "off"}   Wiggle ${state.wiggle ? "on" : "off"}   In-betweens ${made}`,
         "Click a cell: off / on   R: pick a new order   D: sheet order   N or the buttons: animal   X: save for the game (Shift+X: all)",
-        "Space pause · ← → step · S speed · Z zoom · B cross-fade · E even pace · W smoothed / cross-fade",
+        "Space pause · ← → step · S speed · Z zoom · B cross-fade · E even pace · G wiggle · W smoothed / cross-fade",
       ];
   lines.forEach((line, i) => ctx.fillText(line, 60, 56 + i * 34));
   ctx.font = "500 18px system-ui, sans-serif";

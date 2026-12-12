@@ -52,6 +52,7 @@ function saveAnimalSheets(): Plugin {
               "comb",
               "snailfish",
               "amphipod",
+              "eel",
             ];
             const ids = [...entries.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
             const body = ids.map((id) => `  ${id}: ${entries.get(id)},`).join("\r\n");

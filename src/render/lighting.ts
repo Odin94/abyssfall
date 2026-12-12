@@ -53,8 +53,9 @@ function cutEntityLight(e: Entity) {
       strength = 0.85;
       break;
     case "eel":
-      x -= e.dir * 90;
-      radius = 120;
+      // Its lures and the crackle around its head.
+      x += e.dir * e.size * 0.3;
+      radius = 170;
       strength = 0.6;
       break;
     case "pearl":

@@ -107,13 +107,15 @@ function keyDark(px: ImageData) {
   }
 }
 
-function keySheet(px: ImageData) {
+// Keys out the background. On black, see-through animals take their opacity from
+// their brightness, unless `solid`: then only the black around the animal goes.
+function keySheet(px: ImageData, solid: boolean) {
   const { data: d, width: w, height: h } = px;
   const corners = [0, w - 1, (h - 1) * w, w * h - 1];
   const black = corners.every(
     (p) => d[p * 4 + 3] > 200 && Math.max(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]) < 20,
   );
-  if (black) keyDark(px);
+  if (black && !solid) keyDark(px);
   else keySpriteBackground(px, 19);
 }
 
@@ -312,9 +314,10 @@ function anchorOf(
 // one size, each placed so its anchor lands on the same spot.
 export function cutPoses(
   image: HTMLImageElement,
-  grid: number,
+  grid: number | [number, number],
   anchor: Anchor,
   headRight: boolean,
+  solid = false,
 ) {
   const W = image.naturalWidth;
   const H = image.naturalHeight;
@@ -324,17 +327,18 @@ export function cutPoses(
   const g = get2d(sheet, { willReadFrequently: true });
   g.drawImage(image, 0, 0);
   const px = g.getImageData(0, 0, W, H);
-  keySheet(px);
+  keySheet(px, solid);
   const d = px.data;
   const alpha = new Uint8Array(W * H);
   for (let p = 0; p < W * H; p++) alpha[p] = d[p * 4 + 3];
   const { id, list } = parts(alpha, W, H);
-  const cw = W / grid;
-  const ch = H / grid;
+  const [cols, rows] = typeof grid === "number" ? [grid, grid] : grid;
+  const cw = W / cols;
+  const ch = H / rows;
   // Each cell's animal: the largest group whose middle lies in the cell.
   const bodies: number[] = [];
-  for (let c = 0; c < grid * grid; c++) {
-    const [x0, y0] = [(c % grid) * cw, Math.floor(c / grid) * ch];
+  for (let c = 0; c < cols * rows; c++) {
+    const [x0, y0] = [(c % cols) * cw, Math.floor(c / cols) * ch];
     let best = -1;
     list.forEach((part, k) => {
       if (!part.area) return;

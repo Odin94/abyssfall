@@ -131,6 +131,103 @@ export function drawSprite(
   drawRotatedSprite(im, x, y, w, h, rot, flip);
 }
 
+// The giant octopus, from a single still picture, made to move a little: its arms
+// sway in slow waves that grow towards their tips while the head (around HEAD in
+// the picture) stays put. It is drawn in thin vertical strips nudged up and down,
+// then in thin horizontal strips nudged sideways, so the arms bend rather than slide.
+const OCTOPUS_HEAD = { x: 0.58, y: 0.27 };
+const octopusWarp = document.createElement("canvas");
+export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0) {
+  const im = IMG.octopus;
+  if (!im.complete || !im.naturalWidth) {
+    drawSprite(im, x, y, w, rot);
+    return;
+  }
+  const h = (w * im.naturalHeight) / im.naturalWidth;
+  const cw = Math.ceil(w);
+  const ch = Math.ceil(h);
+  const pad = Math.ceil(h * 0.06);
+  if (octopusWarp.width !== cw + 2 * pad || octopusWarp.height !== ch + 2 * pad) {
+    octopusWarp.width = cw + 2 * pad;
+    octopusWarp.height = ch + 2 * pad;
+  }
+  const g = octopusWarp.getContext("2d");
+  if (!g) return;
+  g.clearRect(0, 0, octopusWarp.width, octopusWarp.height);
+  // Up and down: columns further from the head sway more, each a little later.
+  const strip = 6;
+  const sx = im.naturalWidth / w;
+  for (let px = 0; px < w; px += strip) {
+    const u = (px + strip / 2) / w - OCTOPUS_HEAD.x;
+    const reach = Math.min(1, Math.abs(u) / 0.42);
+    const dy = Math.sin(t * 1.25 - Math.abs(u) * 7 + (u < 0 ? 0 : 1.7)) * h * 0.035 * reach ** 1.4;
+    g.drawImage(
+      im,
+      px * sx,
+      0,
+      (strip + 1) * sx,
+      im.naturalHeight,
+      pad + px,
+      pad + dy,
+      strip + 1,
+      h,
+    );
+  }
+  // Sideways: rows further below or above the head sway more.
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  for (let py = 0; py < octopusWarp.height; py += strip) {
+    const v = (py - pad + strip / 2) / h - OCTOPUS_HEAD.y;
+    const reach = Math.min(1, Math.abs(v) / 0.7);
+    const dx = Math.sin(t * 0.95 - Math.abs(v) * 6) * w * 0.012 * reach ** 1.2;
+    ctx.drawImage(
+      octopusWarp,
+      0,
+      py,
+      octopusWarp.width,
+      strip + 1,
+      -octopusWarp.width / 2 + dx,
+      -octopusWarp.height / 2 + py,
+      octopusWarp.width,
+      strip + 1,
+    );
+  }
+  ctx.restore();
+}
+
+// A creature with no swim cycle of its own (the abyss beast) brought to life by
+// drawing it in thin horizontal bands, each pushed sideways by a slow wave that runs
+// down its body, while it gently swells and shrinks as if breathing.
+export function drawRippling(im: HTMLImageElement, x: number, y: number, w: number, t: number) {
+  if (!im.complete || !im.naturalWidth) {
+    drawSprite(im, x, y, w);
+    return;
+  }
+  const breath = 1 + Math.sin(t * 1.7) * 0.025;
+  const dw = w * breath;
+  const dh = ((w * im.naturalHeight) / im.naturalWidth) * (2 - breath);
+  const bands = 48;
+  const sh = im.naturalHeight / bands;
+  const bh = dh / bands;
+  for (let i = 0; i < bands; i++) {
+    const f = i / bands;
+    // Stronger towards the tail end of the picture, still near the head.
+    const sway = Math.sin(t * 2.4 - f * 7) * dw * 0.018 * (0.3 + f);
+    ctx.drawImage(
+      im,
+      0,
+      i * sh,
+      im.naturalWidth,
+      sh + 1,
+      x - dw / 2 + sway,
+      y - dh / 2 + i * bh,
+      dw,
+      bh + 1,
+    );
+  }
+}
+
 const shadowImg = document.createElement("canvas");
 shadowImg.width = 128;
 shadowImg.height = 64;

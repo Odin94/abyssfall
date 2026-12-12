@@ -81,6 +81,8 @@ export const german: Readonly<Record<string, string>> = {
   "Sunlight does not reach this depth.": "Kein Sonnenlicht dringt bis hierher.",
   "The Titanic": "Die Titanic",
   "This is the depth where the Titanic lies.": "In dieser Tiefe liegt das Wrack der Titanic.",
+  "Its wreck is in the North Atlantic, nowhere near the Mariana Trench.":
+    "Es liegt allerdings im Nordatlantik, weit weg vom Marianengraben.",
   "Abyssal Zone begins": "Beginn der Abyssalzone",
   "The water is nearly freezing.": "Die Wassertemperatur liegt knapp über dem Gefrierpunkt.",
   "Hadal Zone begins": "Beginn der Hadalzone",
@@ -118,6 +120,8 @@ export const german: Readonly<Record<string, string>> = {
   "Hold an arrow to steer. Tap Dash for a burst of speed.":
     "Halte zum Steuern eine Pfeiltaste gedrückt. Tippe auf Dash, um kurz zu beschleunigen.",
   "NEW SIGHTING": "NEUE SICHTUNG",
+  "What is this? This creature has never been recorded by scientists. I hope it is not dangerous.":
+    "Was ist das? Dieses Wesen wurde noch nie von Wissenschaftlern erfasst. Hoffentlich ist es nicht gefährlich.",
   "This is an anglerfish. It wants to be your friend.":
     "Das ist ein Anglerfisch. Er möchte dein Freund sein.",
   "This is an orca. It is the largest dolphin species.":
@@ -149,13 +153,8 @@ export const german: Readonly<Record<string, string>> = {
   "You survived the boss! +100 XP": "Du hast den Bosskampf überlebt! +100 EP",
   "SOMETHING BELOW HAS WOKEN": "ETWAS UNTER DIR IST ERWACHT",
   "🐙 THE GIANT OCTOPUS": "🐙 DER RIESENOKTOPUS",
-  "Oh, human! Perfect timing. I just got all the spices ready.":
-    "Oh, ein Mensch! Du kommst genau richtig. Ich habe gerade alle Gewürze bereitgelegt.",
-  "But you came here in a brave effort to save your species from a threat you call “climate change.” I want to reward that bravery.":
-    "Aber du bist hergekommen, um deine Art vor einer Gefahr zu retten, die ihr „Klimawandel“ nennt. Diesen Mut möchte ich belohnen.",
-  "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…":
-    "Ich bin sehr mächtig und könnte dir helfen, deine Welt zu retten. Doch zuerst musst du zeigen, dass dir auch meine Welt etwas bedeutet.",
-  "Otherwise, I will eat you.": "Sonst fresse ich dich.",
+  "If you prove your devotion to my world, I will save yours. But don’t disappoint me.":
+    "Wenn du deine Hingabe an meine Welt beweist, rette ich deine. Aber enttäusche mich nicht.",
   "Press Enter or click to continue": "Drücke die Eingabetaste oder klicke, um fortzufahren",
   Continue: "Weiter",
   "QUESTION {number} / {total}": "FRAGE {number} / {total}",

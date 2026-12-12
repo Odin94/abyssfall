@@ -1,4 +1,5 @@
 import { ANIMAL_DEFS, ANIMAL_IDS, type AnimalId } from "../game/animals.ts";
+import { ANIMAL_SHEETS } from "../game/animal-sheets.ts";
 import { loadImage } from "./urls.ts";
 import { sliceAnglerSheet, sliceAnimalGrid, type AnglerFrame } from "./sprite-sheets.ts";
 
@@ -6,11 +7,10 @@ export const IMG = {
   diver: loadImage("diver.webp"),
   jelly: loadImage("jelly.webp"),
   angler: loadImage("angler.webp"),
-  eel: loadImage("eel.webp"),
   rock: loadImage("rock.webp"),
   pearl: loadImage("pearl.webp"),
   beast: loadImage("abyss-beast.webp"),
-  octopus: loadImage("giant-octopus.webp"),
+  octopus: loadImage("giant-octopus-dark.webp"),
   boat: loadImage("boat.webp"),
   diverIdle: loadImage("diver-idle.webp"),
   wall: loadImage("trench-wall.webp"),
@@ -37,6 +37,13 @@ for (const id of ANIMAL_IDS) {
     }
   });
 }
+
+// The unknown eel that hurts the diver, facing right (also made in the animal viewer).
+export let eelFrames: HTMLCanvasElement[] = [];
+const eelSheet = loadImage("animals/eel.webp");
+eelSheet.addEventListener("load", () => {
+  eelFrames = sliceAnimalGrid(eelSheet, ANIMAL_SHEETS.eel);
+});
 
 // Clockwise from right, using the closest clean pose for each heading.
 export const ANGLER_FRONT = [0, 27];

@@ -1,8 +1,7 @@
 import { BODY, CHALLENGE_AIR_LOSS, DISPLAY, H, W } from "../game/constants.ts";
-import { IMG } from "../assets/sprites.ts";
 import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { ctx } from "../platform/canvas.ts";
-import { drawSprite } from "./sprites.ts";
+import { drawOctopus } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { inRect } from "../game/math.ts";
 import { t } from "../i18n/index.ts";
@@ -35,7 +34,7 @@ export function drawQuiz() {
   ctx.fillStyle = "rgba(0,4,12,0.72)";
   ctx.fillRect(0, 0, W, H);
   const bob = Math.sin(game.time * 1.4) * 10;
-  drawSprite(IMG.octopus, W / 2, 330 + bob, 640, Math.sin(game.time * 0.9) * 0.03);
+  drawOctopus(W / 2, 330 + bob, 760, game.time, Math.sin(game.time * 0.9) * 0.02);
   ctx.save();
   ctx.fillStyle = "rgba(10,6,24,0.88)";
   ctx.strokeStyle = "rgba(210,160,255,0.6)";

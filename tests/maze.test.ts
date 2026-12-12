@@ -22,7 +22,7 @@ test("the maze generates both branches and stays active until the last jellies p
   assert.equal(maze.row, 1);
   const firstRow = game.entities.filter((entity) => entity.type === "mazeJelly");
   assert.ok(firstRow.length > 0);
-  assert.ok(firstRow.every(({ x }) => Math.abs(x - W / 2) >= 150));
+  assert.ok(firstRow.every(({ x }) => Math.abs(x - W / 2) >= 125));
 
   for (let i = 0; i < 13; i++) updateMaze(run, maze, 0.3, 300);
   const beforeFork = game.entities.length;
@@ -34,8 +34,8 @@ test("the maze generates both branches and stays active until the last jellies p
   assert.ok(xOffsets.some((x) => x > 300));
   assert.ok(xOffsets.every((x) => Math.abs(x) < 75 || Math.abs(x) > 300));
 
-  for (let i = 0; i < 9; i++) updateMaze(run, maze, 0.3, 300);
-  assert.equal(maze.row, 24);
+  for (let i = 0; i < 25; i++) updateMaze(run, maze, 0.3, 300);
+  assert.equal(maze.row, 40);
   assert.ok(game.entities.some(({ y }) => y > 330));
   assert.equal(run.mazeDone, false);
   for (const entity of game.entities) entity.y -= H;

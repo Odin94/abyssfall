@@ -128,7 +128,7 @@ export interface Maze {
   textT: number;
 }
 
-type Sighting = AnimalId | "anglerfish";
+type Sighting = AnimalId | "anglerfish" | "eel";
 
 export interface Run {
   depth: number;

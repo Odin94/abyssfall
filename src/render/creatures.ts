@@ -1,10 +1,12 @@
 import { ANIMAL_DEFS } from "../game/animals.ts";
+import { ANIMAL_SHEETS } from "../game/animal-sheets.ts";
 import type { AnglerFrame } from "../assets/sprite-sheets.ts";
 import type { Companion, Run } from "../game/types.ts";
 import {
   ANGLER_FRONT,
   ANGLER_HEADINGS,
   animalFrames,
+  eelFrames,
   IMG,
   anglerFrames,
 } from "../assets/sprites.ts";
@@ -142,7 +144,18 @@ export function drawEntities() {
         drawSprite(IMG.jelly, e.x, e.y, e.size * (1 + Math.sin(e.t * 3) * 0.05));
       }
     } else if (e.type === "eel") {
-      drawSprite(IMG.eel, e.x, e.y, e.size, Math.sin(e.t * 6) * 0.08, e.dir > 0);
+      // Its swim cycle faces right; one loop lasts the sheet's beat.
+      const { frames, beat } = ANIMAL_SHEETS.eel;
+      // A faint cold-blue shimmer behind it, wavering now and then, hints that it is
+      // electric; its outline stays crisp.
+      const flicker = 0.1 + 0.06 * Math.abs(Math.sin(e.t * 9) * Math.sin(e.t * 3.1));
+      glow(e.x, e.y, e.size * 0.45, `rgba(140,200,255,${flicker})`);
+      ctx.save();
+      // Its sheet is drawn larger than it was made, so scale it as cleanly as possible.
+      ctx.imageSmoothingQuality = "high";
+      drawAnimal(eelFrames, (e.t * frames) / beat, e.x, e.y, e.size, 0, e.dir < 0, true);
+      ctx.restore();
+      drawSparks(e.x, e.y, e.size, e.t);
     } else if (e.type === "pearl") {
       drawSprite(IMG.pearl, e.x, e.y, e.size * (1 + Math.sin(e.t * 4) * 0.08));
     } else if (e.type === "pet") {
@@ -240,6 +253,44 @@ export function drawPlayer() {
   }
 }
 
+// A repeatable pseudo-random number in 0..1 for a seed.
+function noise(seed: number) {
+  const s = Math.sin(seed * 12.9898) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+// Electric arcs that crackle over the eel's body and jump off its head, redrawn in a
+// new shape about 14 times a second, with now and then a brighter discharge.
+// Now and then a single thin, faint spark crackles briefly along its body.
+function drawSparks(x: number, y: number, size: number, t: number) {
+  const tick = Math.floor(t * 12);
+  // Lit in roughly one moment in five, a few ticks at a time.
+  if (noise(Math.floor(t * 2.5) + 0.5) < 0.8) return;
+  const seed = tick * 31;
+  const x0 = x + (noise(seed) - 0.5) * size * 0.6;
+  const y0 = y + (noise(seed + 1) - 0.5) * size * 0.12;
+  const x1 = x0 + (noise(seed + 2) - 0.5) * size * 0.25;
+  const y1 = y0 + (noise(seed + 3) - 0.5) * size * 0.12;
+  const steps = 4;
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(200,230,255,0.35)";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const f = i / steps;
+    const jag = i === 0 || i === steps ? 0 : (noise(seed + 10 + i) - 0.5) * size * 0.04;
+    const px = x0 + (x1 - x0) * f;
+    const py = y0 + (y1 - y0) * f + jag;
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawPet(p: Companion) {
   const vx = -Math.sin(p.angle);
   const vy = Math.cos(p.angle);
@@ -271,12 +322,26 @@ function drawPet(p: Companion) {
 export function drawBoss(b: NonNullable<Run["boss"]>) {
   ctx.save();
   ctx.globalAlpha = 0.95;
-  drawSprite(
-    IMG.jelly,
-    b.x,
-    930,
-    300 * (1 + Math.sin(game.time * 3) * 0.05),
-    Math.sin(game.time * 2) * 0.08,
-  );
+  // A giant comb jelly: the comb jelly's swim cycle, scaled up.
+  if (animalFrames.comb?.length) {
+    drawAnimal(
+      animalFrames.comb,
+      game.time * ANIMAL_DEFS.comb.fps * 0.6,
+      b.x,
+      930,
+      220,
+      Math.sin(game.time * 2) * 0.08,
+      false,
+      true,
+    );
+  } else {
+    drawSprite(
+      IMG.jelly,
+      b.x,
+      930,
+      300 * (1 + Math.sin(game.time * 3) * 0.05),
+      Math.sin(game.time * 2) * 0.08,
+    );
+  }
   ctx.restore();
 }

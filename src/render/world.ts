@@ -2,7 +2,7 @@ import { beastGap } from "../game/beast.ts";
 import { H, PX, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { ctx } from "../platform/canvas.ts";
-import { drawSprite } from "./sprites.ts";
+import { drawRippling } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { lerp } from "../game/math.ts";
@@ -115,7 +115,7 @@ export function drawBeastWorld() {
   }
   by += Math.sin(game.time * 2) * 6;
   glow(bx, by - 200, 420, "rgba(255,30,40,0.35)");
-  drawSprite(IMG.beast, bx, by, size);
+  drawRippling(IMG.beast, bx, by, size, game.time);
 }
 
 // Abyssal cold: icy edges and colder snow tint below ~4,000 m.

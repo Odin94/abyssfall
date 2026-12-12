@@ -120,11 +120,11 @@ export function spawnEntity(forceFriendly = false, forceSpecies?: AnimalId) {
   } else {
     game.entities.push({
       type,
-      x: dir > 0 ? WALL - 100 : W - WALL + 100,
+      x: dir > 0 ? WALL - 180 : W - WALL + 180,
       y: H + 60 + Math.random() * 200,
       t,
-      size: 230,
-      rad: 40,
+      size: 345,
+      rad: 60,
       dir,
     });
   }

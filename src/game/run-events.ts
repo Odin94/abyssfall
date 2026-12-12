@@ -1,5 +1,5 @@
 import { t } from "../i18n/index.ts";
-import { playSfx, playVoice } from "../assets/audio.ts";
+import { playSfx, playVoice, silenceAudio } from "../assets/audio.ts";
 import { wakeBeast } from "./beast.ts";
 import { PLAYER_Y, W } from "./constants.ts";
 import { POWERS, TITANIC_POWERS } from "./content.ts";
@@ -60,6 +60,7 @@ export function die(cause: string) {
   const run = getRun();
   game.mode = "dead";
   run.cause = cause;
+  silenceAudio();
   finishRun();
 }
 export function finishRun() {

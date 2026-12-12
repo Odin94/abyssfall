@@ -14,7 +14,7 @@ import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
 import { TITANIC_POWERS } from "../game/content.ts";
 import { clamp01, easeOutBack, inRect, safeGradientOffset } from "../game/math.ts";
 import { ctx } from "../platform/canvas.ts";
-import { drawSprite } from "./sprites.ts";
+import { drawOctopus, drawRippling, drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { input } from "../platform/input.ts";
@@ -328,11 +328,11 @@ export function drawEnd() {
   ctx.fillStyle = game.mode === "win" ? "rgba(0,20,30,0.75)" : "rgba(10,0,5,0.78)";
   ctx.fillRect(0, 0, W, H);
   if (game.mode === "dead" && run.cause.includes("devoured")) {
-    drawSprite(IMG.beast, W / 2, 620, 900);
+    drawRippling(IMG.beast, W / 2, 620, 900, game.time);
   }
   if ((run.cause && run.cause.includes("octopus")) || game.mode === "win") {
     ctx.globalAlpha = 0.35;
-    drawSprite(IMG.octopus, W / 2, 700, 900);
+    drawOctopus(W / 2, 700, 1000, game.time);
     ctx.globalAlpha = 1;
   }
   ctx.textAlign = "center";

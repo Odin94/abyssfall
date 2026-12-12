@@ -1,12 +1,12 @@
 import { beastGap } from "../game/beast.ts";
 import type { Run } from "../game/types.ts";
-import { animalFrames, IMG, anglerFrames } from "../assets/sprites.ts";
+import { animalFrames, eelFrames, IMG, anglerFrames } from "../assets/sprites.ts";
 import { BODY, BOTTOM, DARK_GAME_DEPTH, DISPLAY, H, MAZE_DEPTH, W } from "../game/constants.ts";
 import { CHALLENGES, MILESTONES, zoneAt } from "../game/content.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx, viewport } from "../platform/canvas.ts";
-import { drawSprite } from "./sprites.ts";
+import { drawRippling } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { panel, wrapLines } from "./ui.ts";
@@ -165,7 +165,12 @@ function drawAnimalFact(r: Run) {
   const dur = r.fact.until - r.fact.t0;
   const { id } = r.fact;
   const fact = sightingText(id);
-  const f = id === "anglerfish" ? (anglerFrames[0]?.image ?? IMG.angler) : animalFrames[id]?.[0];
+  const f =
+    id === "anglerfish"
+      ? (anglerFrames[0]?.image ?? IMG.angler)
+      : id === "eel"
+        ? eelFrames[0]
+        : animalFrames[id]?.[0];
   const a = Math.min(1, age / 0.4, (dur - age) / 0.5);
   const S = 1.5;
   const pw = 560,
@@ -276,7 +281,7 @@ export function drawBeastCam(x = W - 520, y = 40, labels = true) {
   ctx.fillRect(x, y, w, h);
   const by = y + h * 0.58 + Math.sin(game.time * 6) * 3;
   ctx.globalAlpha = 0.75 + prog * 0.25;
-  drawSprite(IMG.beast, x + w / 2, by, 140 + prog * 30);
+  drawRippling(IMG.beast, x + w / 2, by, 140 + prog * 30, game.time);
   ctx.globalAlpha = 0.15 + prog * 0.25;
   glow(x + w / 2, by, 200, "rgb(255,30,40)");
   ctx.globalAlpha = 1;

@@ -1,4 +1,4 @@
-import { playSfx, playVoice } from "../assets/audio.ts";
+import { allowAudio, playSfx, playVoice } from "../assets/audio.ts";
 import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
@@ -23,6 +23,7 @@ import { META_DEFS, lvl, metaCost, progression, saveMeta } from "./progression.t
 import { createRun, game, getRun } from "./state.ts";
 
 function newRun() {
+  allowAudio();
   game.run = createRun(progression.meta.lv);
   game.entities = [];
   game.particles = [];

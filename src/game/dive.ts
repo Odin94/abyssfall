@@ -258,7 +258,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
       e.x += Math.sin(e.t * 1.3) * 40 * dt;
       e.y += Math.sin(e.t * 2) * 30 * dt - 20 * dt;
     } else if (e.type === "eel") {
-      e.x += e.dir * 380 * dt;
+      e.x += e.dir * 460 * dt;
       e.y -= 40 * dt;
     } else if (e.type === "friendly") {
       e.anim += dt * ANIMAL_DEFS[e.species].fps * e.pace * (e.panicked ? 2 : 1);
@@ -299,6 +299,9 @@ function updateEntities(r: Run, dt: number, scroll: number) {
     }
     // Stinging jellies and maze jellies are comb jellies too: the first one seen
     // introduces them.
+    if (e.type === "eel" && e.x > 0 && e.x < W && e.y < H - 80 && e.y > 0) {
+      introduce(r, "eel");
+    }
     if (e.type === "jelly" && e.y < H - 80 && e.y > 0) {
       introduce(r, "comb");
     }

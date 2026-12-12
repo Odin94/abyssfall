@@ -10,9 +10,26 @@ const sfx = {
 };
 sfx.chomp.volume = 1;
 let audioUnlocked = false;
+// Set once a dive is lost: nothing plays until the next dive starts.
+let silenced = false;
 
 function canPlayAudio() {
-  return !document.hidden && document.hasFocus();
+  return !silenced && !document.hidden && document.hasFocus();
+}
+
+// Stops the music, the voice and every sound effect, and keeps them quiet.
+export function silenceAudio() {
+  silenced = true;
+  music.pause();
+  stopVoice();
+  for (const sound of Object.values(sfx)) sound.pause();
+}
+
+// Lets sound play again (a new dive), and restarts the music if it was playing.
+export function allowAudio() {
+  if (!silenced) return;
+  silenced = false;
+  if (audioUnlocked) unlockAudio();
 }
 
 export function unlockAudio() {

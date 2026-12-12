@@ -21,11 +21,12 @@ export function milestoneDepth(m: Milestone) {
 }
 
 export function sightingText(id: NonNullable<Run["fact"]>["id"]) {
-  return t(
-    id === "anglerfish"
-      ? "This is an anglerfish. It wants to be your friend."
-      : ANIMAL_DEFS[id].fact,
-  );
+  if (id === "anglerfish") return t("This is an anglerfish. It wants to be your friend.");
+  if (id === "eel")
+    return t(
+      "What is this? This creature has never been recorded by scientists. I hope it is not dangerous.",
+    );
+  return t(ANIMAL_DEFS[id].fact);
 }
 
 export function quizDialogue(quiz: NonNullable<Run["quiz"]>) {

@@ -14,7 +14,14 @@ export const MILESTONES: Milestone[] = [
     facts: ["Egyptian diver Ahmed Gabr set the record in 2014."],
   },
   { d: 1000, title: "Midnight Zone begins", facts: ["Sunlight does not reach this depth."] },
-  { d: 3800, title: "The Titanic", facts: ["This is the depth where the Titanic lies."] },
+  {
+    d: 3800,
+    title: "The Titanic",
+    facts: [
+      "This is the depth where the Titanic lies.",
+      "Its wreck is in the North Atlantic, nowhere near the Mariana Trench.",
+    ],
+  },
   { d: 4000, title: "Abyssal Zone begins", facts: ["The water is nearly freezing."] },
   {
     d: 6000,
@@ -139,13 +146,10 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
   ];
 export const OCTO_SPEECH = [
-  "Oh, human! Perfect timing. I just got all the spices ready.",
-  "But you came here in a brave effort to save your species from a threat you call “climate change.” I want to reward that bravery.",
-  "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…",
-  "Otherwise, I will eat you.",
+  "If you prove your devotion to my world, I will save yours. But don’t disappoint me.",
 ];
-// The pages are the transcription of the final voice line; skipping past page 3 cuts the audio.
-export const OCTO_VOICE_LAST_PAGE = 3;
+// The final voice line plays under this card; moving on cuts it off.
+export const OCTO_VOICE_LAST_PAGE = 0;
 
 export const RIDDLES = [
   {

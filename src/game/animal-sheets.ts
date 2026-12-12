@@ -10,4 +10,5 @@ export const ANIMAL_SHEETS = {
   comb: { cols: 13, rows: 8, frames: 96, beat: 8.556 },
   snailfish: { cols: 6, rows: 13, frames: 78, beat: 2.667 },
   amphipod: { cols: 8, rows: 12, frames: 96, beat: 5.333 },
+  eel: { cols: 8, rows: 12, frames: 90, beat: 2.667 },
 };
