@@ -41,7 +41,7 @@ export const MILESTONES: Milestone[] = [
     final: true,
   },
 ];
-const ZONES = [
+export const ZONES = [
   { d: 0, name: "Sunlight Zone" },
   { d: 200, name: "Twilight Zone" },
   { d: 1000, name: "Midnight Zone" },
@@ -145,6 +145,27 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
       "The cold makes them swell",
     ],
   ];
+// What the octopus says when you miss a question: the fact behind the right answer.
+export const QUIZ_FACTS: Partial<Record<(typeof QUIZ_BANK)[number][0], string>> = {
+  m200: "The Twilight Zone begins at 200 m, where the sunlight starts to fail.",
+  "m332.35": "Ahmed Gabr dived to 332 m with scuba gear in 2014.",
+  m1000: "No sunlight reaches the Midnight Zone. Down here, only animals make light.",
+  m3800: "The Titanic rests at about 3,800 m, far away in the North Atlantic.",
+  m4000: "The Abyssal Zone is near freezing, only a few degrees above zero.",
+  m6000: "More people have walked on the Moon than have visited the Hadal Zone.",
+  m10916: "The Trieste touched my floor in 1960, long before you.",
+  orca: "The orca is the largest dolphin of all.",
+  leatherback: "The leatherback sea turtle can dive more than a kilometre deep.",
+  sperm: "The sperm whale is the largest toothed predator on Earth.",
+  gulper: "The gulper eel’s tail glows pink.",
+  tripod: "The tripod fish stands on the ocean floor on its long fin stilts.",
+  comb: "Comb jellies are not jellyfish. They are a group of their own.",
+  snailfish: "A chemical in its cells keeps the snailfish from being crushed.",
+  amphipod: "Down here, amphipods grow huge. It is called deep-sea gigantism.",
+};
+export const CUTEST_QUESTION = "Which of these animals is the cutest?";
+export const CUTEST_FACT = "The dumbo octopus is the cutest. Everyone knows that.";
+
 export const OCTO_SPEECH = [
   "If you prove your devotion to my world, I will save yours. But don’t disappoint me.",
 ];
@@ -178,9 +199,6 @@ export const RIDDLES = [
     c: 1,
   },
 ];
-
-// Mini game depths (markers on the depth gauge).
-export const CHALLENGES = [{ d: 1050 }, { d: 5000 }, { d: 10935 }];
 
 export const POWERS: Power[] = [
   {

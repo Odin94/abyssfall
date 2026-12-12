@@ -9,12 +9,57 @@ const sfx = {
   chomp: new Audio(assetUrl("beast-chomp.mp3")),
 };
 sfx.chomp.volume = 1;
+// Quiet cues for the death sequences. They still play after a lost dive silences the rest.
+const stings = {
+  ink: new Audio(assetUrl("death_ink.mp3")),
+  beast: new Audio(assetUrl("death_beast.mp3")),
+  air: new Audio(assetUrl("death_air.mp3")),
+};
+stings.ink.volume = 0.5;
+stings.beast.volume = 0.7;
+stings.air.volume = 0.7;
+const drone = new Audio(assetUrl("dive_log_drone.mp3"));
+drone.loop = true;
+drone.volume = 0.35;
+let droneWanted = false;
 let audioUnlocked = false;
 // Set once a dive is lost: nothing plays until the next dive starts.
 let silenced = false;
+let paused = false;
+
+function canHear() {
+  return !paused && !document.hidden && document.hasFocus();
+}
 
 function canPlayAudio() {
-  return !silenced && !document.hidden && document.hasFocus();
+  return !silenced && canHear();
+}
+
+export type Sting = keyof typeof stings;
+
+export function playSting(name: Sting) {
+  if (!canHear()) return;
+  const a = stings[name];
+  a.currentTime = 0;
+  a.play().catch(() => {});
+}
+
+// The low drone under the dive log. Safe to call every frame.
+export function setDrone(on: boolean) {
+  droneWanted = on;
+  if (on && canHear() && drone.paused) {
+    drone.play().catch(() => {});
+  } else if (!on && !drone.paused) {
+    drone.pause();
+    drone.currentTime = 0;
+  }
+}
+
+// Holds every sound while the game is paused and picks them back up afterwards.
+export function setAudioPaused(on: boolean) {
+  if (paused === on) return;
+  paused = on;
+  syncAudio();
 }
 
 // Stops the music, the voice and every sound effect, and keeps them quiet.
@@ -23,6 +68,7 @@ export function silenceAudio() {
   music.pause();
   stopVoice();
   for (const sound of Object.values(sfx)) sound.pause();
+  for (const sound of Object.values(stings)) sound.pause();
 }
 
 // Lets sound play again (a new dive), and restarts the music if it was playing.
@@ -133,6 +179,12 @@ function syncAudio() {
     music.pause();
     currentVoice?.audio.pause();
     for (const sound of Object.values(sfx)) sound.pause();
+  }
+  if (!canHear()) {
+    drone.pause();
+    for (const sound of Object.values(stings)) sound.pause();
+  } else if (droneWanted) {
+    setDrone(true);
   }
 }
 

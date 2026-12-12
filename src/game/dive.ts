@@ -12,6 +12,7 @@ import { startDarkGame, startQuiz, updateDarkGame } from "./minigames.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { wallInset } from "./rules.ts";
 import { damage, die, disturb, openChoice } from "./run-events.ts";
+import { updateExtraEvents } from "../events/index.ts";
 import {
   animalRunningOut,
   depthRateMul,
@@ -26,6 +27,7 @@ export function updatePlay(dt: number) {
   const r = getRun();
   const bossOn = !!r.boss;
   const narr = r.narration;
+  const extra = !!r.activeEvent;
 
   // being eaten: freeze everything else
   if (r.beast && r.beast.eat >= 0) {
@@ -33,7 +35,7 @@ export function updatePlay(dt: number) {
     game.shake = Math.max(game.shake, 1.2);
     if (r.beast.eat >= 0.75) {
       game.shake = 2;
-      die("were devoured by the thing at the bottom");
+      die("were devoured by the thing at the bottom", "beast");
     }
     return;
   }
@@ -82,7 +84,7 @@ export function updatePlay(dt: number) {
   // sinking
   const sinkMs = bossOn || r.atBottom ? 0 : r.sink;
   // The depth counter holds still during cinematic banners and the jelly maze.
-  if (!narr && !r.maze) {
+  if (!narr && !r.maze && !extra) {
     r.depth = Math.min(BOTTOM, r.depth + sinkMs * depthRateMul(r.depth) * dt);
   }
   // XP accrues with time spent diving, at a rate that grows with depth
@@ -90,7 +92,7 @@ export function updatePlay(dt: number) {
   const scroll = sinkMs * PX;
   r.wallOff += scroll * dt;
   // No air loss during cinematic zone banners
-  if (!narr && !r.dark && !r.maze) {
+  if (!narr && !r.dark && !r.maze && !extra) {
     r.air -= r.drain * dt;
   }
   if (r.air <= 0) {
@@ -166,9 +168,13 @@ export function updatePlay(dt: number) {
     updateDarkGame(dt);
   }
 
+  // extra special events (src/events)
+  updateExtraEvents(r, dt, scroll, !narr && !bossOn && !r.dark && !r.maze && !r.atBottom);
+  if (game.mode !== "play") return;
+
   // spawns
   const safeLookahead = !r.dark && !narr && !r.atBottom && inSafeLookahead(r);
-  if (!narr && !bossOn && !r.dark && !r.maze && !r.atBottom) {
+  if (!narr && !bossOn && !r.dark && !r.maze && !r.activeEvent && !r.atBottom) {
     r.spawnT -= dt;
     if (r.spawnT <= 0) {
       const threat = r.dist / 100;
@@ -200,6 +206,7 @@ export function updatePlay(dt: number) {
   }
   const pickupsOk =
     !r.dark &&
+    !r.activeEvent &&
     !narr &&
     !r.atBottom &&
     !safeLookahead &&

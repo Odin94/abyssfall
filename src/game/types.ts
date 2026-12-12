@@ -13,6 +13,7 @@ export interface MetaProgress {
   best: number;
   lv: Partial<Record<"air" | "fins" | "dash" | "lamp" | "calm" | "weight", number>>;
   anglerUnlocked?: boolean;
+  dives?: number;
 }
 
 interface EntityBase extends Point {
@@ -116,6 +117,8 @@ export interface DarkGame {
   lastSafe: number;
   text: string;
   textT: number;
+  // When the current text appeared, so it can surface letter by letter.
+  textAt: number;
   endT: number;
   intro: boolean;
   introMax: number;
@@ -130,7 +133,36 @@ export interface Maze {
   t: number;
 }
 
-type Sighting = AnimalId | "anglerfish" | "eel";
+export type Sighting = AnimalId | "anglerfish" | "eel";
+
+export type QuizStyle = "pool" | "pearls" | "subtitles" | "swim";
+
+export interface QuizQuestion {
+  q: string;
+  opts: string[];
+  c: number;
+  fact: string;
+}
+
+export interface Quiz {
+  style: QuizStyle;
+  stage: "speech" | "question" | "answer";
+  page: number;
+  qi: number;
+  questions: QuizQuestion[];
+  t: number;
+  picked: number;
+  pt: number;
+  // Swim style: the diver steers into an answer and holds there to choose it.
+  diver: { x: number; y: number; vx: number; vy: number; facing: number };
+  dwell: number[];
+}
+
+// Practice runs from the title cheat menu: one event, then back to the title.
+export type PracticeId = "dark" | "maze" | "quiz" | (string & {});
+
+// How a dive ended, which picks the closing sequence.
+export type EndingKind = "air" | "beast" | "octopus" | "ended" | "win";
 
 export interface Run {
   depth: number;
@@ -164,15 +196,7 @@ export interface Run {
   choices: Power[];
   choiceFx: { t: number; picked: number; pt: number; hover: number[] } | null;
   challenge: Challenge | null;
-  quiz: {
-    stage: "speech" | "question" | "answer";
-    page: number;
-    qi: number;
-    questions: { q: string; opts: string[]; c: number }[];
-    t: number;
-    picked: number;
-    pt: number;
-  } | null;
+  quiz: Quiz | null;
   bonusXp: number;
   timeXp: number;
   wallOff: number;
@@ -193,4 +217,13 @@ export interface Run {
   // The sighting on screen, from t0 until `until`; the next waits in factQueue.
   fact: { id: Sighting; t0: number; until: number } | null;
   cause: string;
+  // The record before this dive, for the dive log.
+  prevBest: number;
+  practice: PracticeId | null;
+  // Seconds left before a cleared practice event returns to the title.
+  practiceEndT: number;
+  // Extra special events (src/events): the running one, their state and the cleared ones.
+  activeEvent: string | null;
+  eventState: Record<string, unknown>;
+  eventsDone: Record<string, true>;
 }

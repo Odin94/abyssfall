@@ -1,5 +1,5 @@
 import { W } from "./constants.ts";
-import type { Entity, MetaProgress, Mode, Particle, Pop, Run } from "./types.ts";
+import type { EndingKind, Entity, MetaProgress, Mode, Particle, Pop, Run } from "./types.ts";
 
 interface GameState {
   mode: Mode;
@@ -15,6 +15,10 @@ interface GameState {
   splashed: boolean;
   diveHover: number;
   confirmReset: boolean;
+  paused: boolean;
+  // The title cheat menu ("jelly") with shortcuts to each special event.
+  eventMenu: boolean;
+  ending: { kind: EndingKind; t: number; stings: number } | null;
 }
 
 export const game: GameState = {
@@ -31,6 +35,9 @@ export const game: GameState = {
   splashed: false,
   diveHover: 0,
   confirmReset: false,
+  paused: false,
+  eventMenu: false,
+  ending: null,
 };
 
 export function getRun(): Run {
@@ -40,7 +47,7 @@ export function getRun(): Run {
   return game.run;
 }
 
-export function createRun(levels: MetaProgress["lv"]): Run {
+export function createRun(levels: MetaProgress["lv"], prevBest = 0): Run {
   return {
     depth: 0,
     x: W / 2,
@@ -92,5 +99,11 @@ export function createRun(levels: MetaProgress["lv"]): Run {
     factQueue: [],
     fact: null,
     cause: "",
+    prevBest,
+    practice: null,
+    practiceEndT: -1,
+    activeEvent: null,
+    eventState: {},
+    eventsDone: {},
   };
 }

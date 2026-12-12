@@ -1,13 +1,24 @@
 import { t } from "../i18n/index.ts";
 import { playFinalVoice, playSfx, playVoice, stopVoice } from "../assets/audio.ts";
-import { hit, input } from "../platform/input.ts";
-import { CHALLENGE_AIR_LOSS, DARK_REACT_TIME, DARK_ROWS, H, PLAYER_Y, W } from "./constants.ts";
+import { held, hit, input } from "../platform/input.ts";
 import {
+  CHALLENGE_AIR_LOSS,
+  DARK_REACT_TIME,
+  DARK_ROWS,
+  H,
+  PLAYER_Y,
+  W,
+  WALL,
+} from "./constants.ts";
+import {
+  CUTEST_FACT,
+  CUTEST_QUESTION,
   DARK_LANE_CALLS,
   DARK_LANE_VOICES,
   OCTO_SPEECH,
   OCTO_VOICE_LAST_PAGE,
   QUIZ_BANK,
+  QUIZ_FACTS,
   RIDDLES,
 } from "./content.ts";
 import { burst, pop } from "./effects.ts";
@@ -16,13 +27,19 @@ import { inRect, shuffle } from "./math.ts";
 import { laneGeom } from "./rules.ts";
 import { damage, die, finishRun } from "./run-events.ts";
 import { spawnPickup } from "./spawning.ts";
+import { settings } from "./settings.ts";
 import { game, getRun } from "./state.ts";
-import type { Arrow, ChallengeDef } from "./types.ts";
+import type { Arrow, ChallengeDef, Quiz } from "./types.ts";
 
-function makeOptions(q: string, correct: string, wrongs: string[]) {
+function makeOptions(q: string, correct: string, wrongs: string[], fact: string) {
   const opts = shuffle([correct, ...wrongs]);
-  return { q, opts, c: opts.indexOf(correct) };
+  return { q, opts, c: opts.indexOf(correct), fact };
 }
+
+const SWIM_START = { x: W / 2, y: 735 };
+const SWIM_SPEED = 2600;
+// How long the diver has to stay in an answer to choose it.
+export const SWIM_DWELL = 0.6;
 
 export function startQuiz() {
   const run = getRun();
@@ -31,17 +48,71 @@ export function startQuiz() {
   const animalQs = shuffle(pool.filter(([src]) => src[0] !== "m")).slice(0, 3);
   const depthQs = shuffle(pool.filter(([src]) => src[0] === "m"));
   const chosen = shuffle([...animalQs, ...depthQs.slice(0, 5 - animalQs.length)]);
-  const questions = chosen.map(([, q, c, w1, w2]) => makeOptions(q, c, [w1, w2]));
-  questions.push(
-    makeOptions("Which of these animals is the cutest?", "Dumbo octopus", [
-      "Gulper eel",
-      "Hadal amphipod",
-    ]),
+  const questions = chosen.map(([src, q, c, w1, w2]) =>
+    makeOptions(q, c, [w1, w2], QUIZ_FACTS[src] ?? ""),
   );
-  run.quiz = { stage: "speech", page: 0, qi: 0, questions, t: 0, picked: -1, pt: 0 };
+  questions.push(
+    makeOptions(CUTEST_QUESTION, "Dumbo octopus", ["Gulper eel", "Hadal amphipod"], CUTEST_FACT),
+  );
+  run.quiz = {
+    style: settings.quizStyle,
+    stage: "speech",
+    page: 0,
+    qi: 0,
+    questions,
+    t: 0,
+    picked: -1,
+    pt: 0,
+    diver: { ...SWIM_START, vx: 0, vy: 0, facing: 1 },
+    dwell: [0, 0, 0],
+  };
   game.entities = [];
   game.mode = "quiz";
   playFinalVoice();
+}
+
+function pickAnswer(q: Quiz, i: number) {
+  const r = quizRect(i, q.style);
+  q.picked = i;
+  q.pt = 0;
+  if (i === q.questions[q.qi].c) {
+    burst(r.x + r.w / 2, r.y + r.h / 2, "160,255,210", 30, 400);
+    playSfx("dash");
+  } else {
+    game.shake = 0.6;
+    playSfx("hit");
+  }
+}
+
+function swim(q: Quiz, dt: number) {
+  const d = q.diver;
+  let ax = 0;
+  let ay = 0;
+  if (held("KeyA") || held("ArrowLeft")) ax -= 1;
+  if (held("KeyD") || held("ArrowRight")) ax += 1;
+  if (held("KeyW") || held("ArrowUp")) ay -= 1;
+  if (held("KeyS") || held("ArrowDown")) ay += 1;
+  if (ax) d.facing = ax;
+  d.vx = (d.vx + ax * SWIM_SPEED * dt) * Math.pow(0.03, dt);
+  d.vy = (d.vy + ay * SWIM_SPEED * dt) * Math.pow(0.03, dt);
+  d.x = Math.max(WALL + 120, Math.min(W - WALL - 120, d.x + d.vx * dt));
+  d.y = Math.max(640, Math.min(H - 50, d.y + d.vy * dt));
+  for (let i = 0; i < 3; i++) {
+    const r = quizRect(i, q.style);
+    if (inRect(d, r.x, r.y, r.w, r.h)) {
+      q.dwell[i] += dt;
+      if (q.dwell[i] >= SWIM_DWELL) {
+        pickAnswer(q, i);
+        return;
+      }
+    } else {
+      q.dwell[i] = Math.max(0, q.dwell[i] - dt * 2);
+    }
+  }
+}
+
+function proceed(q: Quiz) {
+  return (input.touch || q.t > 0.4) && (hit("Enter") || hit("Space") || !!input.clickPos);
 }
 
 export function updateQuiz(dt: number) {
@@ -49,12 +120,12 @@ export function updateQuiz(dt: number) {
   const q = run.quiz;
   if (!q) return;
   q.t += dt;
-  if (q.stage !== "question") {
-    if ((input.touch || q.t > 0.4) && (hit("Enter") || hit("Space") || input.clickPos)) {
-      if (q.stage === "answer") {
-        die("were eaten by the giant octopus");
-        return;
-      }
+  if (q.stage === "answer") {
+    if (q.t > 0.8 && proceed(q)) die("were eaten by the giant octopus", "octopus");
+    return;
+  }
+  if (q.stage === "speech") {
+    if (proceed(q)) {
       q.page++;
       q.t = 0;
       if (q.page > OCTO_VOICE_LAST_PAGE) stopVoice();
@@ -75,29 +146,27 @@ export function updateQuiz(dt: number) {
       q.picked = -1;
       q.pt = 0;
       q.t = 0;
+      q.dwell = [0, 0, 0];
+      q.diver = { ...SWIM_START, vx: 0, vy: 0, facing: q.diver.facing };
       if (q.qi >= q.questions.length) {
         run.bonusXp += 500;
         game.mode = "win";
+        game.ending = { kind: "win", t: 0, stings: 0 };
         finishRun();
       }
     }
     return;
   }
+  if (q.style === "swim") {
+    swim(q, dt);
+    return;
+  }
+  if (!input.touch && q.t <= 0.4) return;
   for (let i = 0; i < 3; i++) {
-    const r = quizRect(i);
-    if (
-      (input.touch || q.t > 0.4) &&
-      (hit("Digit" + (i + 1)) || inRect(input.clickPos, r.x, r.y, r.w, r.h))
-    ) {
-      q.picked = i;
-      q.pt = 0;
-      if (i === cur.c) {
-        burst(r.x + r.w / 2, r.y + r.h / 2, "160,255,210", 30, 400);
-        playSfx("dash");
-      } else {
-        game.shake = 0.6;
-        playSfx("hit");
-      }
+    const r = quizRect(i, q.style);
+    if (hit("Digit" + (i + 1)) || inRect(input.clickPos, r.x, r.y, r.w, r.h)) {
+      pickAnswer(q, i);
+      return;
     }
   }
 }
@@ -110,6 +179,7 @@ export function startDarkGame() {
     lastSafe: 2,
     text: "In this darkness, the voice will guide you.",
     textT: 3,
+    textAt: game.time,
     endT: -1,
     intro: true,
     introMax: 20,
@@ -171,6 +241,7 @@ export function updateDarkGame(dt: number) {
     d.lastSafe = safe;
     d.text = call;
     d.textT = 2.6;
+    d.textAt = game.time;
     playVoice(DARK_LANE_VOICES[safe]);
     d.row++;
     d.t = 3.2;
@@ -182,6 +253,7 @@ export function updateDarkGame(dt: number) {
     d.endT = 1.6;
     d.text = "You made it! Now… look for the little light.";
     d.textT = 3;
+    d.textAt = game.time;
   }
 }
 

@@ -146,7 +146,10 @@ export function drawSprite(
 // then in thin horizontal strips nudged sideways, so the arms bend rather than slide.
 const OCTOPUS_HEAD = { x: 0.58, y: 0.27 };
 const octopusWarp = document.createElement("canvas");
-export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0) {
+const octopusTinted = document.createElement("canvas");
+// `tint` washes the octopus in a colour (its red flush when angered) without
+// changing how it moves.
+export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0, tint = "") {
   const im = IMG.octopus;
   if (!im.complete || !im.naturalWidth) {
     drawSprite(im, x, y, w, rot);
@@ -182,6 +185,27 @@ export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0)
       h,
     );
   }
+  let source: HTMLCanvasElement = octopusWarp;
+  if (tint) {
+    // Shift the hue only, so its dark shadow stays dark, then keep its own outline.
+    if (octopusTinted.width !== octopusWarp.width || octopusTinted.height !== octopusWarp.height) {
+      octopusTinted.width = octopusWarp.width;
+      octopusTinted.height = octopusWarp.height;
+    }
+    const tg = octopusTinted.getContext("2d");
+    if (tg) {
+      tg.globalCompositeOperation = "source-over";
+      tg.clearRect(0, 0, octopusTinted.width, octopusTinted.height);
+      tg.drawImage(octopusWarp, 0, 0);
+      tg.globalCompositeOperation = "color";
+      tg.fillStyle = tint;
+      tg.fillRect(0, 0, octopusTinted.width, octopusTinted.height);
+      tg.globalCompositeOperation = "destination-in";
+      tg.drawImage(octopusWarp, 0, 0);
+      tg.globalCompositeOperation = "source-over";
+      source = octopusTinted;
+    }
+  }
   // Sideways: rows further below or above the head sway more.
   ctx.save();
   ctx.translate(x, y);
@@ -191,7 +215,7 @@ export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0)
     const reach = Math.min(1, Math.abs(v) / 0.7);
     const dx = Math.sin(t * 0.95 - Math.abs(v) * 6) * w * 0.012 * reach ** 1.2;
     ctx.drawImage(
-      octopusWarp,
+      source,
       0,
       py,
       octopusWarp.width,

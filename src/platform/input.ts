@@ -100,7 +100,10 @@ let cheatBuf = "";
 window.addEventListener("keydown", (e) => {
   if (game.mode !== "title" || e.key.length !== 1) return;
   cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-7);
-  if (cheatBuf === "rosebud") {
+  if (cheatBuf.endsWith("jelly")) {
+    cheatBuf = "";
+    game.eventMenu = !game.eventMenu;
+  } else if (cheatBuf === "rosebud") {
     cheatBuf = "";
     progression.meta.xp += 5000;
     saveMeta();

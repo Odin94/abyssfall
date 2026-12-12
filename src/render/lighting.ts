@@ -5,6 +5,7 @@ import { game, getRun } from "../game/state.ts";
 import type { Entity } from "../game/types.ts";
 import { ctx, get2d } from "../platform/canvas.ts";
 import { intersectsViewport } from "./visibility.ts";
+import { activeExtra } from "../events/index.ts";
 
 const dark = document.createElement("canvas");
 dark.width = W / 2;
@@ -144,6 +145,7 @@ export function drawDarkness() {
     cutEntityLight(e);
   }
   if (run.boss) cutLight(run.boss.x, 870, 420, 0.9);
+  for (const l of activeExtra(run)?.lights?.(run) ?? []) cutLight(l.x, l.y, l.r, l.strength);
   for (const p of game.particles) {
     if (!intersectsViewport(p.x, p.y, 40)) continue;
     const fade = clamp01(1 - (Math.hypot(p.x - run.x, p.y - PLAYER_Y) - light) / 400);

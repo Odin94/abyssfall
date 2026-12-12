@@ -152,13 +152,9 @@ export const german: Readonly<Record<string, string>> = {
     "Du greifst einen alten Anker und sinkst viel schneller!",
   "You survived the boss! +100 XP": "Du hast den Bosskampf überlebt! +100 EP",
   "SOMETHING BELOW HAS WOKEN": "ETWAS UNTER DIR IST ERWACHT",
-  "🐙 THE GIANT OCTOPUS": "🐙 DER RIESENOKTOPUS",
   "If you prove your devotion to my world, I will save yours. But don’t disappoint me.":
     "Wenn du deine Hingabe an meine Welt beweist, rette ich deine. Aber enttäusche mich nicht.",
-  "Press Enter or click to continue": "Drücke die Eingabetaste oder klicke, um fortzufahren",
   Continue: "Weiter",
-  "QUESTION {number} / {total}": "FRAGE {number} / {total}",
-  "The correct answer is “{answer}.”": "Die richtige Antwort lautet „{answer}“.",
   "At what depth does the Twilight Zone begin?": "In welcher Tiefe beginnt die Dämmerungszone?",
   "1,000 m": "1.000 m",
   "Who set the record for the deepest scuba dive?": "Wer stellte den Rekord im Gerätetauchen auf?",
@@ -249,10 +245,6 @@ export const german: Readonly<Record<string, string>> = {
     "Tentakel halten dich fest! Drücke die Pfeile in der richtigen Reihenfolge:",
   "Challenge cleared! +60 XP and a full air refill":
     "Prüfung bestanden! +60 EP und voller Luftvorrat",
-  "The octopus is impressed!": "Der Oktopus ist beeindruckt!",
-  "The deep claims you": "Die Tiefe verschlingt dich",
-  "You showed appreciation for the deep. The octopus will help save your world. +500 XP":
-    "Du hast gezeigt, dass dir die Tiefsee wichtig ist. Der Oktopus hilft dir, deine Welt zu retten. +500 EP",
   "You {cause} at {depth} m.": "In {depth} m Tiefe {cause}.",
   "ran out of air": "ging dir die Luft aus",
   "were devoured by the thing at the bottom": "hat dich das Wesen vom Grund verschlungen",
@@ -261,5 +253,110 @@ export const german: Readonly<Record<string, string>> = {
   "were struck by a falling rock": "hat dich ein herabfallender Fels getroffen",
   "were struck by an angry lantern queen": "hat dich die Laternenkönigin getroffen",
   "were struck by an angry eel": "hat dich ein wütender Aal erwischt",
-  "Return to title": "Zum Hauptmenü",
+  "followed a false light": "bist du einem falschen Licht gefolgt",
+  "were crushed by a falling boulder": "hat dich ein herabstürzender Felsbrocken zerquetscht",
+  "ended the dive": "hast du den Tauchgang beendet",
+  "The Twilight Zone begins at 200 m, where the sunlight starts to fail.":
+    "Die Dämmerungszone beginnt bei 200 m, wo das Sonnenlicht nachlässt.",
+  "Ahmed Gabr dived to 332 m with scuba gear in 2014.":
+    "Ahmed Gabr tauchte 2014 mit Gerät bis auf 332 m.",
+  "No sunlight reaches the Midnight Zone. Down here, only animals make light.":
+    "Kein Sonnenlicht erreicht die Mitternachtszone. Hier unten machen nur Tiere Licht.",
+  "The Titanic rests at about 3,800 m, far away in the North Atlantic.":
+    "Die Titanic liegt in etwa 3.800 m Tiefe, weit weg im Nordatlantik.",
+  "The Abyssal Zone is near freezing, only a few degrees above zero.":
+    "In der Tiefseezone ist es fast eiskalt, nur wenige Grad über null.",
+  "More people have walked on the Moon than have visited the Hadal Zone.":
+    "Mehr Menschen sind auf dem Mond gelaufen, als die Hadalzone besucht haben.",
+  "The Trieste touched my floor in 1960, long before you.":
+    "Die Trieste berührte meinen Grund schon 1960, lange vor dir.",
+  "The orca is the largest dolphin of all.": "Der Orca ist der größte aller Delfine.",
+  "The leatherback sea turtle can dive more than a kilometre deep.":
+    "Die Lederschildkröte kann mehr als einen Kilometer tief tauchen.",
+  "The sperm whale is the largest toothed predator on Earth.":
+    "Der Pottwal ist das größte Raubtier mit Zähnen auf der Erde.",
+  "The gulper eel’s tail glows pink.": "Der Schwanz des Pelikanaals leuchtet rosa.",
+  "The tripod fish stands on the ocean floor on its long fin stilts.":
+    "Der Dreibeinfisch steht auf seinen langen Flossenstelzen auf dem Meeresboden.",
+  "Comb jellies are not jellyfish. They are a group of their own.":
+    "Rippenquallen sind keine Quallen. Sie bilden eine eigene Gruppe.",
+  "A chemical in its cells keeps the snailfish from being crushed.":
+    "Ein Stoff in seinen Zellen schützt den Scheibenbauch davor, zerdrückt zu werden.",
+  "Down here, amphipods grow huge. It is called deep-sea gigantism.":
+    "Hier unten werden Flohkrebse riesig. Das nennt man Tiefseegigantismus.",
+  "The dumbo octopus is the cutest. Everyone knows that.":
+    "Der Dumbo-Oktopus ist am niedlichsten. Das weiß doch jeder.",
+  "“Wrong. {fact}”": "„Falsch. {fact}“",
+  "ENTER · FACE HER JUDGEMENT": "EINGABETASTE · STELL DICH IHREM URTEIL",
+  "TAP · FACE HER JUDGEMENT": "TIPPEN · STELL DICH IHREM URTEIL",
+  "ENTER TO CONTINUE": "EINGABETASTE · WEITER",
+  "TAP TO CONTINUE": "TIPPEN · WEITER",
+  "SWIM INTO AN ANSWER · WASD OR ARROWS": "SCHWIMM IN EINE ANTWORT · WASD ODER PFEILTASTEN",
+  "SWIM INTO AN ANSWER WITH THE ARROWS": "SCHWIMM MIT DEN PFEILEN IN EINE ANTWORT",
+  "Face her judgement": "Stell dich ihrem Urteil",
+  "Found Wanting": "Für unwürdig befunden",
+  "Swallowed Whole": "Mit Haut und Haar verschlungen",
+  "The Last Breath": "Der letzte Atemzug",
+  "Dive Ended": "Tauchgang beendet",
+  "The Octopus Is Impressed": "Der Oktopus ist beeindruckt",
+  "“I asked for devotion. You brought guesses.”":
+    "„Ich verlangte Hingabe. Du brachtest Vermutungen.“",
+  "Something was waiting at the bottom.": "Am Grund hat etwas gewartet.",
+  "Your last breath rose without you.": "Dein letzter Atemzug stieg ohne dich auf.",
+  "You showed appreciation for the deep. The octopus will help save your world.":
+    "Du hast gezeigt, dass dir die Tiefsee wichtig ist. Der Oktopus hilft dir, deine Welt zu retten.",
+  "You reached the floor of the world, and failed its keeper on question {number}.":
+    "Du hast den Grund der Welt erreicht und bei Frage {number} vor seiner Hüterin versagt.",
+  "You signalled the boat and left the deep to its secrets.":
+    "Du hast dem Boot ein Zeichen gegeben und die Tiefe ihren Geheimnissen überlassen.",
+  "PRACTICE RUN": "ÜBUNGSLAUF",
+  "DIVE LOG · NO. {number}": "TAUCHLOGBUCH · NR. {number}",
+  "Time in the deep": "Zeit in der Tiefe",
+  "The octopus’s favour": "Die Gunst des Oktopus",
+  "Discoveries and trials": "Entdeckungen und Prüfungen",
+  Total: "Gesamt",
+  "Practice run · no XP awarded": "Übungslauf · keine EP",
+  "Your first logged dive": "Dein erster Tauchgang im Logbuch",
+  "New record · {depth} m deeper than ever before": "Neuer Rekord · {depth} m tiefer als je zuvor",
+  "{depth} m short of your record": "{depth} m fehlen zu deinem Rekord",
+  "Level with your record": "Genau auf Rekordtiefe",
+  "Creatures sighted · {seen} of {total}": "Tiere gesichtet · {seen} von {total}",
+  "{depth} m · Best": "{depth} m · Rekord",
+  "{depth} m · Here": "{depth} m · Hier",
+  "DIVE AGAIN · ENTER": "NOCHMAL TAUCHEN · EINGABE",
+  "BACK TO TITLE · ENTER": "ZUM HAUPTMENÜ · EINGABE",
+  "TITLE · ESC": "HAUPTMENÜ · ESC",
+  "Dive again": "Nochmal tauchen",
+  "Back to title": "Zum Hauptmenü",
+  Title: "Hauptmenü",
+  Paused: "Pausiert",
+  Pause: "Pause",
+  RESUME: "WEITER",
+  "END DIVE": "TAUCHGANG BEENDEN",
+  "ESC TO RESUME": "ESC · WEITER",
+  Resume: "Weiter",
+  "End dive": "Tauchgang beenden",
+  "Event shortcuts": "Abkürzungen zu den Ereignissen",
+  "Jump straight into one event. Clearing or losing it returns you here. No XP.":
+    "Spring direkt in ein Ereignis. Ob geschafft oder verloren, danach geht es hierher zurück. Keine EP.",
+  "QUIZ STYLE": "QUIZ-STIL",
+  "Quiz style": "Quiz-Stil",
+  Pool: "Lichtkegel",
+  Pearls: "Perlen",
+  Subtitles: "Untertitel",
+  Swim: "Schwimmen",
+  "ESC TO CLOSE · TYPE “JELLY” AGAIN TO HIDE":
+    "ESC · SCHLIESSEN · NOCHMAL „JELLY“ TIPPEN ZUM AUSBLENDEN",
+  Close: "Schließen",
+  "Final quiz": "Abschlussquiz",
+  "Event cleared": "Ereignis geschafft",
+  "False Lights": "Falsche Lichter",
+  "Your little light hides among lures. Follow the one that drifts, not the ones that twitch.":
+    "Dein kleines Licht versteckt sich zwischen Ködern. Folge dem, das treibt, nicht denen, die zucken.",
+  "There you are! +{xp} XP": "Da bist du ja! +{xp} EP",
+  "Your friend slipped past you…": "Dein Freund ist an dir vorbeigeschwommen …",
+  "Your little light finds its way back to you.": "Dein kleines Licht findet zu dir zurück.",
+  "Trench Quake": "Grabenbeben",
+  "The walls are breaking. Falling dust shows where the next boulder comes from.":
+    "Die Wände brechen. Herabrieselnder Staub zeigt, woher der nächste Felsbrocken kommt.",
 };

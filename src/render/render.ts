@@ -2,14 +2,19 @@ import { CAM_END, H, INTRO_END, JUMP_END, W } from "../game/constants.ts";
 import { canvas, ctx, landscape, viewport } from "../platform/canvas.ts";
 import { drawBeastWorld, drawFrost, drawWalls, drawWorld } from "./world.ts";
 import { drawBoss, drawEntities, drawPlayer } from "./creatures.ts";
-import { drawChallenge, drawDarkGame, drawMazeText, drawQuiz } from "./minigames.ts";
-import { drawChoice, drawEnd } from "./screens.ts";
+import { drawChallenge, drawDarkGame, drawMazeText } from "./minigames.ts";
+import { drawQuiz } from "./quiz.ts";
+import { drawChoice } from "./screens.ts";
 import { drawDarkness } from "./lighting.ts";
 import { drawBeastCam, drawHud, drawLetterboxBeastCam, drawNarration } from "./hud.ts";
 import { drawIntro, drawTitle } from "./surface.ts";
 import { drawParticles } from "./effects.ts";
 import { input } from "../platform/input.ts";
 import { game, getRun } from "../game/state.ts";
+import { activeExtra } from "../events/index.ts";
+import { drawEnding } from "./ending.ts";
+import { drawPause } from "./pause.ts";
+import { drawEventMenu } from "./event-menu.ts";
 
 export function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -23,6 +28,7 @@ export function render() {
   if (game.mode === "title") {
     drawTitle();
     drawParticles();
+    if (game.eventMenu && !input.touch) drawEventMenu();
     ctx.restore();
     return;
   }
@@ -40,6 +46,7 @@ export function render() {
     ctx.translate(0, -e * CAM_END);
     drawParticles();
     ctx.restore();
+    if (game.paused && !input.touch) drawPause();
     ctx.restore();
     return;
   }
@@ -48,6 +55,7 @@ export function render() {
     ctx.translate((Math.random() - 0.5) * 24 * game.shake, (Math.random() - 0.5) * 24 * game.shake);
   }
   const run = getRun();
+  const extra = activeExtra(run);
   drawWorld();
   drawEntities();
   if (run.boss) {
@@ -55,7 +63,9 @@ export function render() {
   }
   drawPlayer();
   drawWalls();
+  extra?.drawWorld?.(run);
   drawDarkness();
+  extra?.drawLit?.(run);
   drawFrost();
   drawBeastWorld();
   drawParticles();
@@ -67,6 +77,9 @@ export function render() {
     ctx.restore();
     const showBeast = run.beast && game.mode === "play";
     if (showBeast && !landscape.matches) drawBeastCam();
+    // The swim quiz and the closing sequences are drawn on the stage on touch screens too.
+    if (game.mode === "quiz" && run.quiz?.style === "swim") drawQuiz();
+    if (game.mode === "dead" || game.mode === "win") drawEnding();
     ctx.restore();
     if (showBeast && landscape.matches) drawLetterboxBeastCam();
     return;
@@ -76,6 +89,7 @@ export function render() {
   }
   drawDarkGame();
   drawMazeText();
+  extra?.drawText?.(run);
   const hudT = Math.min(1, Math.max(0, ((run.age || 0) - 0.6) / 2.5));
   ctx.globalAlpha = hudT * hudT * (3 - 2 * hudT);
   drawHud();
@@ -89,8 +103,9 @@ export function render() {
     drawQuiz();
     drawParticles();
   } else if (game.mode === "dead" || game.mode === "win") {
-    drawEnd();
+    drawEnding();
   }
+  if (game.paused) drawPause();
   ctx.restore();
   ctx.restore();
 }

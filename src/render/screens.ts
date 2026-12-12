@@ -4,7 +4,6 @@ import {
   RESET_BTN,
   RESET_NO,
   RESET_YES,
-  RETURN_BTN,
   choiceRect,
   shopFx,
   shopRect,
@@ -14,12 +13,12 @@ import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
 import { TITANIC_POWERS } from "../game/content.ts";
 import { clamp01, easeOutBack, inRect, safeGradientOffset } from "../game/math.ts";
 import { ctx } from "../platform/canvas.ts";
-import { drawOctopus, drawRippling, drawSprite } from "./sprites.ts";
+import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
 import { input } from "../platform/input.ts";
 import { t } from "../i18n/index.ts";
-import { diary, mission, recordText, resultDetails, resultTitle } from "./copy.ts";
+import { diary, mission, recordText } from "./copy.ts";
 import { wrapText } from "./ui.ts";
 
 export function drawChoice() {
@@ -321,41 +320,4 @@ export function drawTitleUI() {
       ctx.fillText(label, btn.x + btn.w / 2, btn.y + 50);
     }
   }
-}
-
-export function drawEnd() {
-  const run = getRun();
-  ctx.fillStyle = game.mode === "win" ? "rgba(0,20,30,0.75)" : "rgba(10,0,5,0.78)";
-  ctx.fillRect(0, 0, W, H);
-  if (game.mode === "dead" && run.cause.includes("devoured")) {
-    drawRippling(IMG.beast, W / 2, 620, 900, game.time);
-  }
-  if ((run.cause && run.cause.includes("octopus")) || game.mode === "win") {
-    ctx.globalAlpha = 0.35;
-    drawOctopus(W / 2, 700, 1000, game.time);
-    ctx.globalAlpha = 1;
-  }
-  ctx.textAlign = "center";
-  ctx.fillStyle = game.mode === "win" ? "#9fffd0" : "#ff8090";
-  ctx.font = `110px ${DISPLAY}`;
-  ctx.fillText(resultTitle(), W / 2, 300, W - 120);
-  ctx.fillStyle = "#e8f8ff";
-  ctx.font = `800 36px ${BODY}`;
-  wrapText(resultDetails(run), W / 2, 400, W - 180, 46);
-  ctx.fillStyle = "#ffd070";
-  ctx.font = `64px ${DISPLAY}`;
-  ctx.fillText(t("{cost} XP", { cost: "+" + game.lastXp }), W / 2, 520);
-
-  const b = RETURN_BTN;
-  const over = inRect(input.mouse, b.x, b.y, b.w, b.h);
-  ctx.fillStyle = over ? "#1a5268" : "#0c293b";
-  ctx.strokeStyle = "#79b1c5";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(b.x, b.y, b.w, b.h, 24);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#e8f8ff";
-  ctx.font = `800 30px ${BODY}`;
-  ctx.fillText(`${t("Return to title")} [Enter]`, W / 2, b.y + 57);
 }

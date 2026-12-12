@@ -1,4 +1,5 @@
-import { allowAudio, playSfx, playVoice } from "../assets/audio.ts";
+import { allowAudio, playSfx, playVoice, setAudioPaused, setDrone } from "../assets/audio.ts";
+import { stopExtraEvents } from "../events/index.ts";
 import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
@@ -6,13 +7,17 @@ import { BOTTOM, INTRO_END, JUMP_END, W, WATERLINE } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
 import { updatePlay } from "./dive.ts";
 import { burst, pop } from "./effects.ts";
+import { toTitle, updateEnding } from "./ending.ts";
 import {
   DIVE_BTN,
+  PAUSE_END_BTN,
+  PAUSE_RESUME_BTN,
   RESET_BTN,
   RESET_NO,
   RESET_YES,
-  RETURN_BTN,
   choiceRect,
+  eventMenuRect,
+  quizStyleRect,
   introDiverX,
   shopFx,
   shopRect,
@@ -21,17 +26,89 @@ import { inRect, retain } from "./math.ts";
 import { startQuiz, updateChallenge, updateQuiz } from "./minigames.ts";
 import { META_DEFS, lvl, metaCost, progression, saveMeta } from "./progression.ts";
 import { createRun, game, getRun } from "./state.ts";
+import { PRACTICE, startPractice, updatePractice } from "./practice.ts";
+import { QUIZ_STYLES, setQuizStyle } from "./settings.ts";
+import { die } from "./run-events.ts";
+import type { Mode } from "./types.ts";
 
 function newRun() {
+  stopExtraEvents(game.run);
   allowAudio();
-  game.run = createRun(progression.meta.lv);
+  game.run = createRun(progression.meta.lv, progression.meta.best);
   game.entities = [];
   game.particles = [];
   game.pops = [];
+  game.ending = null;
   game.mode = "play";
 }
 
+// Esc pauses at any point of a dive.
+const PAUSABLE: Mode[] = ["intro", "play", "choice", "challenge", "quiz"];
+
+export function setPaused(on: boolean) {
+  game.paused = on;
+  setAudioPaused(on);
+  canvas.style.cursor = "default";
+}
+
+// Ends the dive where it is, exactly as if the diver had died at this depth.
+export function endDive() {
+  setPaused(false);
+  if (!game.run || game.mode === "intro") {
+    toTitle();
+    return;
+  }
+  die("ended the dive", "ended");
+}
+
+function clearInput() {
+  for (const k in input.pressed) {
+    delete input.pressed[k];
+  }
+  input.clickPos = null;
+  input.skipToQuiz = false;
+}
+
+function updatePause() {
+  const r = PAUSE_RESUME_BTN;
+  const e = PAUSE_END_BTN;
+  const over = inRect(input.mouse, r.x, r.y, r.w, r.h) || inRect(input.mouse, e.x, e.y, e.w, e.h);
+  canvas.style.cursor = over ? "pointer" : "default";
+  if (hit("Escape") || inRect(input.clickPos, r.x, r.y, r.w, r.h)) setPaused(false);
+  else if (inRect(input.clickPos, e.x, e.y, e.w, e.h)) endDive();
+}
+
+function updateEventMenu() {
+  let over = false;
+  for (let i = 0; i < PRACTICE.length; i++) {
+    const r = eventMenuRect(i);
+    over ||= inRect(input.mouse, r.x, r.y, r.w, r.h);
+    if (inRect(input.clickPos, r.x, r.y, r.w, r.h)) {
+      startPractice(PRACTICE[i].id);
+      return;
+    }
+  }
+  for (let i = 0; i < QUIZ_STYLES.length; i++) {
+    const r = quizStyleRect(i, PRACTICE.length);
+    over ||= inRect(input.mouse, r.x, r.y, r.w, r.h);
+    if (inRect(input.clickPos, r.x, r.y, r.w, r.h)) setQuizStyle(QUIZ_STYLES[i]);
+  }
+  canvas.style.cursor = over ? "pointer" : "default";
+  if (hit("Escape")) game.eventMenu = false;
+}
+
 export function update(dt: number) {
+  if (game.paused) {
+    updatePause();
+    clearInput();
+    return;
+  }
+  if (hit("Escape") && PAUSABLE.includes(game.mode)) {
+    setPaused(true);
+    clearInput();
+    return;
+  }
+  if (game.mode !== "dead") setDrone(false);
   game.time += dt;
   game.flash = Math.max(0, game.flash - dt);
   game.shake = Math.max(0, game.shake - dt);
@@ -72,6 +149,8 @@ export function update(dt: number) {
     run.msIndex = MILESTONES.length;
     canvas.style.cursor = "default";
     startQuiz();
+  } else if (game.mode === "title" && game.eventMenu) {
+    updateEventMenu();
   } else if (game.mode === "title") {
     let anyHover = false;
     for (let i = 0; i < META_DEFS.length; i++) {
@@ -141,6 +220,7 @@ export function update(dt: number) {
     }
   } else if (game.mode === "play") {
     updatePlay(dt);
+    if (game.mode === "play") updatePractice(getRun(), dt);
   } else if (game.mode === "choice") {
     const run = getRun();
     const c = run.choiceFx;
@@ -186,12 +266,7 @@ export function update(dt: number) {
     updateQuiz(dt);
     canvas.style.cursor = "default";
   } else if (game.mode === "dead" || game.mode === "win") {
-    const b = RETURN_BTN;
-    const over = inRect(input.mouse, b.x, b.y, b.w, b.h);
-    canvas.style.cursor = over ? "pointer" : "default";
-    if (hit("Enter") || inRect(input.clickPos, b.x, b.y, b.w, b.h)) {
-      game.mode = "title";
-    }
+    updateEnding(dt);
   }
   if (game.run && game.mode !== "title" && game.mode !== "intro") {
     const run = game.run;
@@ -201,9 +276,5 @@ export function update(dt: number) {
       if (id) run.fact = { id, t0: game.time, until: game.time + 7 };
     }
   }
-  for (const k in input.pressed) {
-    delete input.pressed[k];
-  }
-  input.clickPos = null;
-  input.skipToQuiz = false;
+  clearInput();
 }

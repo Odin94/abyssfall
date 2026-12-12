@@ -14,6 +14,9 @@ export function effLight(run: Run) {
   return run.pet ? 160 + (run.light - 120) * 2 : 120;
 }
 
+// Extra closing-in of both walls, set by events such as the trench quake.
+export const wallSqueeze = { px: 0 };
+
 // Trench walls emerge from open sea between these depths
 const WALL_FROM = 150;
 const WALL_TO = 290;
@@ -22,5 +25,5 @@ export function wallReveal(depth: number) {
   return t * t * (3 - 2 * t);
 }
 export function wallInset(depth: number) {
-  return -90 + (WALL + 90) * wallReveal(depth);
+  return -90 + (WALL + 90) * wallReveal(depth) + wallSqueeze.px;
 }

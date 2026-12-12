@@ -24,6 +24,7 @@ import {
   mixInto,
 } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
+import { hideDiverForEnding } from "./ending.ts";
 import { glow } from "./lighting.ts";
 
 function drawAnchor(x: number, y: number, s: number, t: number) {
@@ -272,6 +273,7 @@ export function drawPlayer() {
   if (r.beast && r.beast.eat >= 0.06) {
     return; // swallowed
   }
+  if (hideDiverForEnding() || (game.mode === "quiz" && r.quiz?.style === "swim")) return;
   if (r.inv > 0 && r.dashing <= 0 && Math.floor(game.time * 12) % 2 === 0) {
     return;
   }

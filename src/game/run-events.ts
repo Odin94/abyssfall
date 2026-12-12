@@ -6,7 +6,7 @@ import { POWERS, TITANIC_POWERS } from "./content.ts";
 import { burst, pop } from "./effects.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { game, getRun } from "./state.ts";
-import type { Power } from "./types.ts";
+import type { EndingKind, Power } from "./types.ts";
 
 export function damage(amount: number, cause: string, seen = true) {
   const run = getRun();
@@ -56,18 +56,23 @@ export function disturb(amount: number) {
   return run.dist - before;
 }
 
-export function die(cause: string) {
+export function die(cause: string, kind: Exclude<EndingKind, "win"> = "air") {
   const run = getRun();
   game.mode = "dead";
+  game.paused = false;
   run.cause = cause;
+  game.ending = { kind, t: 0, stings: 0 };
   silenceAudio();
   finishRun();
 }
 export function finishRun() {
   const run = getRun();
   game.lastXp = Math.floor(run.timeXp) + run.bonusXp;
+  // Practice runs from the title cheat menu leave progress untouched.
+  if (run.practice) return;
   progression.meta.xp += game.lastXp;
   progression.meta.best = Math.max(progression.meta.best, Math.floor(run.depth));
+  progression.meta.dives = (progression.meta.dives ?? 0) + 1;
   saveMeta();
 }
 

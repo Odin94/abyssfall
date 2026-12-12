@@ -4,6 +4,7 @@ import { update } from "./game/simulation.ts";
 import "@fontsource/cinzel/latin-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
+import "@fontsource/lora/latin-400-italic.css";
 import "./platform/browser-defaults.css";
 import "./platform/browser-defaults.ts";
 

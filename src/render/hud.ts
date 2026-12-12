@@ -1,8 +1,10 @@
 import { beastGap } from "../game/beast.ts";
 import type { Run } from "../game/types.ts";
 import { animalFrames, eelFrames, IMG, anglerFrames } from "../assets/sprites.ts";
-import { BODY, BOTTOM, DARK_GAME_DEPTH, DISPLAY, H, MAZE_DEPTH, W } from "../game/constants.ts";
-import { CHALLENGES, MILESTONES, zoneAt } from "../game/content.ts";
+import { BODY, BOTTOM, DISPLAY, H, W } from "../game/constants.ts";
+import { MILESTONES, zoneAt } from "../game/content.ts";
+import { SCHEDULE, upcomingEvent } from "../game/schedule.ts";
+import { INK, surfaceText, trackedText } from "./text.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx, viewport } from "../platform/canvas.ts";
@@ -74,9 +76,9 @@ export function drawHud() {
   ctx.fillStyle = "rgba(170,205,216,0.58)";
   ctx.fillText("0", gaugeX - 8, 146);
   ctx.fillText(number(BOTTOM) + " m", gaugeX - 8, 944);
-  for (const c of CHALLENGES) {
+  for (const d of [...SCHEDULE.map((e) => e.depth), BOTTOM]) {
     ctx.fillStyle = "rgba(255,208,112,0.65)";
-    ctx.fillRect(gaugeX - 3, 140 + 800 * (c.d / BOTTOM), 12, 2);
+    ctx.fillRect(gaugeX - 3, 140 + 800 * (d / BOTTOM), 12, 2);
   }
 
   // Small text and hairline cooldown instead of a glowing dash badge.
@@ -105,12 +107,8 @@ export function drawHud() {
   ctx.font = `30px ${DISPLAY}`;
   ctx.fillText(t(zone.name), 46, 222);
   const next = MILESTONES[r.msIndex];
-  const nextEvent =
-    !r.darkDone && r.depth < DARK_GAME_DEPTH
-      ? { d: DARK_GAME_DEPTH, t: t("Darkness trial") }
-      : !r.mazeDone && r.depth < MAZE_DEPTH
-        ? { d: MAZE_DEPTH, t: t("Comb Jelly Swarm") }
-        : null;
+  const upcoming = upcomingEvent(r);
+  const nextEvent = upcoming ? { d: upcoming.depth, t: t(upcoming.title) } : null;
   ctx.font = `600 18px ${BODY}`;
   ctx.fillStyle = "rgba(170,210,225,0.78)";
   let ly = 250;
@@ -180,13 +178,7 @@ function drawAnimalFact(r: Run) {
   ctx.save();
   ctx.scale(S, S);
   ctx.globalAlpha = Math.max(0, a);
-  ctx.fillStyle = "rgba(4,14,26,0.78)";
-  ctx.strokeStyle = "rgba(140,220,240,0.45)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(px, py, pw, ph, 16);
-  ctx.fill();
-  ctx.stroke();
+  panel(px, py, pw, ph, "255,217,138");
   if (f?.width) {
     const box = 150;
     const s = Math.min(box / f.width, box / f.height);
@@ -199,11 +191,11 @@ function drawAnimalFact(r: Run) {
     );
   }
   ctx.textAlign = "left";
-  ctx.fillStyle = "#ffd98a";
-  ctx.font = `800 16px ${BODY}`;
-  ctx.fillText(t("NEW SIGHTING"), px + 184, py + 34);
+  ctx.fillStyle = INK.reward;
+  ctx.font = `700 14px ${DISPLAY}`;
+  trackedText(t("NEW SIGHTING"), px + 184, py + 34, 3);
   ctx.fillStyle = "rgba(230,248,255,0.95)";
-  ctx.font = `600 20px ${BODY}`;
+  ctx.font = `400 20px ${BODY}`;
   const lines = wrapLines(fact, pw - 204);
   lines.forEach((l, i) => ctx.fillText(l, px + 184, py + 64 + i * 26));
   ctx.restore();
@@ -328,11 +320,13 @@ export function drawNarration(n: NonNullable<Run["narration"]>) {
   ctx.fillRect(0, H - bh, W, bh);
   ctx.globalAlpha = Math.max(0, ease);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#d8f4ff";
+  ctx.fillStyle = INK.bone;
   ctx.font = `64px ${DISPLAY}`;
-  ctx.fillText(t(n.m.title) + " · " + milestoneDepth(n.m), W / 2, bh - 60, W - 120);
-  ctx.font = `800 34px ${BODY}`;
-  ctx.fillStyle = "#9cc8dc";
-  n.m.facts.forEach((f, i) => ctx.fillText(t(f), W / 2, H - bh + 80 + i * 45, W - 120));
+  surfaceText(t(n.m.title) + " · " + milestoneDepth(n.m), W / 2, bh - 60, age - 0.2);
+  ctx.font = `700 34px ${BODY}`;
+  ctx.fillStyle = INK.narrator;
+  n.m.facts.forEach((f, i) =>
+    surfaceText(t(f), W / 2, H - bh + 80 + i * 45, age - 0.7 - i * 0.6, 0.014),
+  );
   ctx.globalAlpha = 1;
 }

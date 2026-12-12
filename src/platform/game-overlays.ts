@@ -1,8 +1,14 @@
 import { unlockAudio } from "../assets/audio.ts";
 import { loadImage } from "../assets/urls.ts";
 import { beastGap } from "../game/beast.ts";
-import { BOTTOM, CHALLENGE_AIR_LOSS, DARK_GAME_DEPTH, MAZE_DEPTH } from "../game/constants.ts";
+import { activeExtra } from "../events/index.ts";
+import { BOTTOM, CHALLENGE_AIR_LOSS } from "../game/constants.ts";
 import { MILESTONES, TITANIC_POWERS, zoneAt } from "../game/content.ts";
+import { diveAgain, sequenceOver, toTitle } from "../game/ending.ts";
+import { PRACTICE, startPractice } from "../game/practice.ts";
+import { upcomingEvent } from "../game/schedule.ts";
+import { QUIZ_STYLES, QUIZ_STYLE_NAMES, setQuizStyle, settings } from "../game/settings.ts";
+import { endDive, setPaused } from "../game/simulation.ts";
 import { RESET_BTN, RESET_NO, RESET_YES } from "../game/layout.ts";
 import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
@@ -13,10 +19,15 @@ import {
   milestoneDepth,
   mission,
   quizDialogue,
+  recordLine,
   recordText,
   resultDetails,
+  resultEpitaph,
+  resultEyebrow,
+  resultRows,
   resultTitle,
   sightingText,
+  sightingsLine,
 } from "../render/copy.ts";
 import { gameContainer } from "./canvas.ts";
 import { input } from "./input.ts";
@@ -61,6 +72,7 @@ function tap(rect: typeof RESET_BTN) {
 }
 
 const languageButton = button("", "language-control", toggleLanguage);
+const pauseButton = button("", "pause-control", () => setPaused(true));
 const screen = element("section", "touch-screen");
 const readout = element("div", "touch-readout");
 const notice = element("div", "touch-notice");
@@ -70,7 +82,7 @@ notice.append(noticeTitle, noticeText);
 const controls = createTouchControls();
 const touchFooter = element("div", "touch-footer");
 touchFooter.append(controls.dock, notice);
-gameContainer.append(languageButton, screen, readout, touchFooter);
+gameContainer.append(languageButton, pauseButton, screen, readout, touchFooter);
 
 function titleScreen() {
   const content = element("div", "touch-title");
@@ -154,13 +166,13 @@ function choiceScreen() {
 
 function quizScreen() {
   const quiz = getRun().quiz!;
-  if (quiz.stage !== "question") {
-    const content = panel(t("🐙 THE GIANT OCTOPUS"), "touch-quiz");
+  if (quiz.stage === "speech") {
+    const content = element("div", "touch-panel touch-quiz");
     const octopus = loadImage("giant-octopus.webp");
     octopus.className = "quiz-octopus";
     octopus.alt = "";
-    content.prepend(octopus);
     content.append(
+      octopus,
       element("p", "quiz-speech", quizDialogue(quiz)),
       button(t("Continue"), "game-action primary-action", press("Enter")),
     );
@@ -168,22 +180,32 @@ function quizScreen() {
   }
 
   const question = quiz.questions[quiz.qi];
-  const content = panel(t(question.q), "touch-quiz");
-  content.prepend(
-    element(
-      "p",
-      "question-number",
-      t("QUESTION {number} / {total}", { number: quiz.qi + 1, total: quiz.questions.length }),
-    ),
-  );
+  const judged = quiz.stage === "answer";
+  const content = element("div", "touch-panel touch-quiz");
+  content.classList.toggle("judged", judged);
+  const octopus = loadImage("giant-octopus.webp");
+  octopus.className = "quiz-octopus";
+  octopus.alt = "";
+  content.append(octopus, element("h2", "quiz-question", t(question.q)));
   const answers = element("div", "quiz-answers");
   question.opts.forEach((option, i) => {
-    const answer = button(t(option), "game-action", press(`Digit${i + 1}`));
+    const answer = button("", "quiz-plate", press(`Digit${i + 1}`));
+    answer.append(element("span", "quiz-key", String(i + 1)), element("span", "", t(option)));
     answer.disabled = quiz.picked >= 0;
-    if (quiz.picked === i) answer.classList.add(i === question.c ? "correct" : "incorrect");
+    if (judged) {
+      answer.classList.add(i === question.c ? "correct" : i === quiz.picked ? "incorrect" : "dim");
+    } else if (quiz.picked === i) {
+      answer.classList.add(i === question.c ? "correct" : "incorrect");
+    }
     answers.append(answer);
   });
   content.append(answers);
+  if (judged) {
+    content.append(
+      element("p", "quiz-verdict", quizDialogue(quiz)),
+      button(t("Face her judgement"), "game-action primary-action", press("Enter")),
+    );
+  }
   return content;
 }
 
@@ -210,12 +232,83 @@ function challengeScreen() {
 }
 
 function resultScreen() {
-  const content = panel(resultTitle(), "touch-result");
+  const run = getRun();
+  const content = element("div", "touch-panel touch-result");
+  content.classList.toggle("win", game.mode === "win");
   content.append(
-    element("p", "", resultDetails(getRun())),
-    element("p", "result-xp", t("{cost} XP", { cost: "+" + number(game.lastXp) })),
-    button(t("Return to title"), "game-action primary-action", press("Enter")),
+    element("p", "result-eyebrow", resultEyebrow(run)),
+    element("h2", "", resultTitle()),
+    element("p", "result-epitaph", resultEpitaph(run)),
   );
+  const details = resultDetails(run);
+  if (details) content.append(element("p", "result-details", details));
+  const rows = resultRows(run);
+  if (rows.length) {
+    const list = element("dl", "result-rows");
+    for (const row of [...rows, { label: t("Total"), xp: game.lastXp }]) {
+      list.append(element("dt", "", row.label), element("dd", "", "+" + number(row.xp)));
+    }
+    content.append(list);
+  }
+  content.append(
+    element("p", "result-record", recordLine(run)),
+    element("p", "result-sightings", sightingsLine(run)),
+  );
+  const actions = element("div", "panel-actions");
+  if (run.practice) {
+    actions.append(button(t("Back to title"), "game-action primary-action", toTitle));
+  } else {
+    actions.append(
+      button(t("Dive again"), "game-action primary-action", diveAgain),
+      button(t("Title"), "game-action", toTitle),
+    );
+  }
+  content.append(actions);
+  return content;
+}
+
+function pauseScreen() {
+  const content = panel(t("Paused"), "touch-pause");
+  const run = game.run;
+  if (run && game.mode !== "intro") {
+    content.append(
+      element("p", "", `${number(Math.floor(run.depth))} m · ${t(zoneAt(run.depth).name)}`),
+    );
+  }
+  const actions = element("div", "panel-actions");
+  actions.append(
+    button(t("Resume"), "game-action primary-action", () => setPaused(false)),
+    button(t("End dive"), "game-action reset-action", endDive),
+  );
+  content.append(actions);
+  return content;
+}
+
+function eventMenuScreen() {
+  const content = panel(t("Event shortcuts"), "touch-events");
+  content.append(
+    element(
+      "p",
+      "",
+      t("Jump straight into one event. Clearing or losing it returns you here. No XP."),
+    ),
+  );
+  const list = element("div", "event-list");
+  for (const p of PRACTICE) {
+    const item = button("", "game-action event-item", () => startPractice(p.id));
+    item.append(element("span", "", t(p.title)), element("small", "", `${number(p.depth)} m`));
+    list.append(item);
+  }
+  const styles = element("div", "quiz-styles");
+  for (const style of QUIZ_STYLES) {
+    const option = button(t(QUIZ_STYLE_NAMES[style]), "game-action", () => setQuizStyle(style));
+    option.classList.toggle("selected", settings.quizStyle === style);
+    styles.append(option);
+  }
+  const close = button(t("Close"), "game-action", () => {
+    game.eventMenu = false;
+  });
+  content.append(list, element("h3", "", t("Quiz style")), styles, close);
   return content;
 }
 
@@ -262,18 +355,13 @@ function updateReadout() {
   }
 
   const next = MILESTONES[run.msIndex];
-  const trial =
-    !run.darkDone && run.depth < DARK_GAME_DEPTH
-      ? DARK_GAME_DEPTH
-      : !run.mazeDone && run.depth < MAZE_DEPTH
-        ? MAZE_DEPTH
-        : null;
+  const trial = upcomingEvent(run);
   setText(
     upcoming,
-    trial && (!next || trial < next.d)
+    trial && (!next || trial.depth < next.d)
       ? t("Ahead: {title} · {depth}", {
-          title: t(trial === DARK_GAME_DEPTH ? "Darkness trial" : "Comb Jelly Swarm"),
-          depth: number(trial) + " m",
+          title: t(trial.title),
+          depth: number(trial.depth) + " m",
         })
       : next
         ? t("Next: {title} · {depth}", { title: t(next.title), depth: milestoneDepth(next) })
@@ -282,7 +370,11 @@ function updateReadout() {
 
   let heading = "";
   let detail = "";
-  if (run.dark && run.dark.textT > 0) {
+  const extraNotice = activeExtra(run)?.notice?.(run);
+  if (extraNotice) {
+    heading = extraNotice.heading;
+    detail = extraNotice.detail;
+  } else if (run.dark && run.dark.textT > 0) {
     heading = t(run.dark.text);
   } else if (run.maze && run.maze.textT > 0) {
     heading = t("Comb Jelly Swarm");
@@ -329,11 +421,21 @@ export function updateOverlays() {
     languageButton.setAttribute("aria-label", t("Switch to German"));
     controls.translate();
   }
-  languageButton.hidden = mode !== "title" || game.confirmReset;
-  const playing = input.touch && mode === "play";
+  languageButton.hidden = mode !== "title" || game.confirmReset || game.eventMenu;
+  const paused = game.paused;
+  const playing = input.touch && mode === "play" && !paused;
   const challenge = mode === "challenge" ? run?.challenge : null;
+  const swimQuiz = mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage === "question";
+  pauseButton.hidden =
+    !input.touch || paused || !["play", "quiz", "choice", "challenge"].includes(mode);
+  pauseButton.setAttribute("aria-label", t("Pause"));
+  setText(pauseButton, "II");
   controls.show(
-    playing ? "play" : input.touch && challenge && "seq" in challenge ? "arrows" : null,
+    playing
+      ? "play"
+      : input.touch && !paused && ((challenge && "seq" in challenge) || swimQuiz)
+        ? "arrows"
+        : null,
   );
   readout.hidden = !playing;
   if (playing && run) {
@@ -343,7 +445,14 @@ export function updateOverlays() {
     notice.hidden = true;
   }
 
-  const hasScreen = input.touch && mode !== "intro" && mode !== "play";
+  const ending = mode === "dead" || mode === "win";
+  const hasScreen =
+    input.touch &&
+    (paused ||
+      (mode !== "intro" &&
+        mode !== "play" &&
+        !(ending && !sequenceOver()) &&
+        !(mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage === "question")));
   screen.hidden = !hasScreen;
   const quiz = run?.quiz;
   const key = hasScreen
@@ -357,6 +466,11 @@ export function updateOverlays() {
         quiz?.page,
         quiz?.qi,
         quiz?.picked,
+        quiz?.style,
+        paused,
+        game.eventMenu,
+        settings.quizStyle,
+        ending && sequenceOver(),
       ])
     : "";
   if (key !== displayedScreen) {
@@ -364,18 +478,25 @@ export function updateOverlays() {
     const scroll = screen.scrollTop;
     const content = !hasScreen
       ? null
-      : mode === "title"
-        ? game.confirmReset
-          ? resetScreen()
-          : titleScreen()
-        : mode === "choice"
-          ? choiceScreen()
-          : mode === "quiz"
-            ? quizScreen()
-            : mode === "challenge"
-              ? challengeScreen()
-              : resultScreen();
-    screen.classList.toggle("title-screen", mode === "title" && !game.confirmReset);
+      : paused
+        ? pauseScreen()
+        : mode === "title"
+          ? game.confirmReset
+            ? resetScreen()
+            : game.eventMenu
+              ? eventMenuScreen()
+              : titleScreen()
+          : mode === "choice"
+            ? choiceScreen()
+            : mode === "quiz"
+              ? quizScreen()
+              : mode === "challenge"
+                ? challengeScreen()
+                : resultScreen();
+    screen.classList.toggle(
+      "title-screen",
+      mode === "title" && !game.confirmReset && !game.eventMenu && !paused,
+    );
     screen.classList.toggle("arrow-challenge", !!challenge && "seq" in challenge);
     screen.replaceChildren(...(content ? [content] : []));
     if (content?.className === "touch-title") screen.scrollTop = scroll;
