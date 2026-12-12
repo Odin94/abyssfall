@@ -1,4 +1,4 @@
-import { allowAudio } from "../assets/audio.ts";
+import { allowAudio, stopStings } from "../assets/audio.ts";
 import { stopExtraEvents } from "../events/index.ts";
 import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
@@ -24,6 +24,7 @@ const CLEARED_PAUSE = 2.2;
 
 export function startPractice(id: PracticeId) {
   stopExtraEvents(game.run);
+  stopStings();
   allowAudio();
   const run = createRun(progression.meta.lv, progression.meta.best);
   run.practice = id;

@@ -792,7 +792,7 @@
 
 .touch-result .result-eyebrow {
   margin: 0 0 6px;
-  color: rgb(255 138 150 / 0.8);
+  color: rgb(255 90 104 / 0.85);
   font:
     700 11px Cinzel,
     Georgia,
@@ -938,10 +938,154 @@
 
 /* The depth readout fills the top in portrait, so pause sits between the controls. */
 @media (max-aspect-ratio: 4/5) {
-  .pause-control {
+  .pause-control.in-play {
     inset: auto auto var(--safe-bottom) 50%;
     min-height: 62px;
     min-width: 62px;
     transform: translateX(-50%);
   }
+}
+
+.result-gauge {
+  margin: 14px 0 4px;
+}
+
+.gauge-bar {
+  position: relative;
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.gauge-zone:nth-child(1) {
+  background: #2b7fae;
+}
+
+.gauge-zone:nth-child(2) {
+  background: #1c4a7e;
+}
+
+.gauge-zone:nth-child(3) {
+  background: #14275a;
+}
+
+.gauge-zone:nth-child(4) {
+  background: #0f1440;
+}
+
+.gauge-zone:nth-child(5) {
+  background: #0a0a1e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.gauge-here,
+.gauge-best {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.gauge-here {
+  width: 14px;
+  height: 14px;
+  background: #ff5a68;
+}
+
+.touch-result.win .gauge-here {
+  background: #9df5cf;
+}
+
+.gauge-best {
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--gold);
+}
+
+.gauge-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.gauge-events {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.gauge-events .done {
+  color: #9df5cf;
+}
+
+/* Touch takes on the alternative quiz styles in a simpler form. */
+.quiz-pearls .quiz-answers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+
+.quiz-pearls .quiz-plate {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-align: center;
+}
+
+.quiz-pearls .quiz-plate .quiz-key {
+  width: 46px;
+  height: 46px;
+}
+
+.quiz-pearls .quiz-plate.correct {
+  color: #9df5cf;
+}
+
+.quiz-pearls .quiz-plate.incorrect {
+  color: #ff5a68;
+}
+
+.quiz-pearls .quiz-plate.incorrect .quiz-key {
+  opacity: 0.55;
+}
+
+.touch-quiz.quiz-subtitles {
+  background: #000;
+}
+
+.quiz-subtitles .quiz-question {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.quiz-subtitles .quiz-plate {
+  justify-content: center;
+  border: 0;
+  background: none;
+}
+
+.quiz-subtitles .quiz-plate .quiz-key {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid rgb(200 220 240 / 0.38);
+  background: none;
+  color: rgb(200 220 240 / 0.7);
+}
+
+.quiz-subtitles .quiz-plate.correct {
+  color: #9df5cf;
+  text-decoration: underline;
+}
+
+.quiz-subtitles .quiz-plate.incorrect {
+  color: #ff5a68;
+  text-decoration: underline;
 }

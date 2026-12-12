@@ -21,7 +21,7 @@ export function drawEventMenu() {
   ctx.fillStyle = INK.muted;
   ctx.font = `400 24px ${BODY}`;
   ctx.fillText(
-    t("Jump straight into one event. Clearing or losing it returns you here. No XP."),
+    t("Jump straight into one event. Clearing or losing it takes you back to the title. No XP."),
     W / 2,
     215,
   );

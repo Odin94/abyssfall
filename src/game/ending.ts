@@ -1,4 +1,4 @@
-import { playSting, setDrone, type Sting } from "../assets/audio.ts";
+import { playSting, setDrone, stopStings, type Sting } from "../assets/audio.ts";
 import { stopExtraEvents } from "../events/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
@@ -22,6 +22,8 @@ const STINGS: Partial<Record<EndingKind, { at: number; name: Sting }>> = {
   air: { at: 0.05, name: "air" },
 };
 export const LOG_FADE = 0.6;
+// Keys still held from the dive don't skip the closing scene straight away.
+const SKIP_GRACE = 0.6;
 
 export function sequenceOver() {
   const e = game.ending;
@@ -30,6 +32,7 @@ export function sequenceOver() {
 
 export function toTitle() {
   stopExtraEvents(game.run);
+  stopStings();
   game.mode = "title";
   game.ending = null;
   setDrone(false);
@@ -37,6 +40,7 @@ export function toTitle() {
 }
 
 export function diveAgain() {
+  stopStings();
   game.ending = null;
   setDrone(false);
   canvas.style.cursor = "default";
@@ -56,8 +60,8 @@ export function updateEnding(dt: number) {
   }
   if (!sequenceOver()) {
     canvas.style.cursor = "default";
-    if (hit("Escape")) toTitle();
-    else if (hit("Enter") || hit("Space") || input.clickPos) e.t = SEQUENCE[e.kind];
+    const skip = hit("Escape") || hit("Enter") || hit("Space") || !!input.clickPos;
+    if (e.t > SKIP_GRACE && skip) e.t = SEQUENCE[e.kind];
     return;
   }
   setDrone(game.mode === "dead");

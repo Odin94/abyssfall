@@ -3,10 +3,10 @@ import { loadImage } from "../assets/urls.ts";
 import { beastGap } from "../game/beast.ts";
 import { activeExtra } from "../events/index.ts";
 import { BOTTOM, CHALLENGE_AIR_LOSS } from "../game/constants.ts";
-import { MILESTONES, TITANIC_POWERS, zoneAt } from "../game/content.ts";
+import { MILESTONES, TITANIC_POWERS, ZONES, zoneAt } from "../game/content.ts";
 import { diveAgain, sequenceOver, toTitle } from "../game/ending.ts";
 import { PRACTICE, startPractice } from "../game/practice.ts";
-import { upcomingEvent } from "../game/schedule.ts";
+import { SCHEDULE, upcomingEvent } from "../game/schedule.ts";
 import { QUIZ_STYLES, QUIZ_STYLE_NAMES, setQuizStyle, settings } from "../game/settings.ts";
 import { endDive, setPaused } from "../game/simulation.ts";
 import { RESET_BTN, RESET_NO, RESET_YES } from "../game/layout.ts";
@@ -181,7 +181,7 @@ function quizScreen() {
 
   const question = quiz.questions[quiz.qi];
   const judged = quiz.stage === "answer";
-  const content = element("div", "touch-panel touch-quiz");
+  const content = element("div", `touch-panel touch-quiz quiz-${quiz.style}`);
   content.classList.toggle("judged", judged);
   const octopus = loadImage("giant-octopus.webp");
   octopus.className = "quiz-octopus";
@@ -231,6 +231,40 @@ function challengeScreen() {
   return content;
 }
 
+// The trench gauge of the dive log, laid out across the page.
+function resultGauge(run: ReturnType<typeof getRun>) {
+  const gauge = element("div", "result-gauge");
+  const bar = element("div", "gauge-bar");
+  ZONES.forEach((zone, i) => {
+    const segment = element("span", "gauge-zone");
+    segment.style.flexGrow = String((ZONES[i + 1]?.d ?? BOTTOM) - zone.d);
+    segment.title = t(zone.name);
+    bar.append(segment);
+  });
+  const marker = (depth: number, className: string) => {
+    const dot = element("span", className);
+    dot.style.left = `${(Math.min(BOTTOM, depth) / BOTTOM) * 100}%`;
+    bar.append(dot);
+  };
+  if (run.prevBest > 0 && !run.practice) marker(run.prevBest, "gauge-best");
+  marker(run.depth, "gauge-here");
+  const ends = element("div", "gauge-ends");
+  ends.append(element("span", "", "0 m"), element("span", "", number(BOTTOM) + " m"));
+  const events = element("ul", "gauge-events");
+  for (const e of SCHEDULE) {
+    if (run.practice && run.practice !== e.id) continue;
+    const done = e.done(run);
+    const item = element(
+      "li",
+      done ? "done" : "",
+      `${number(e.depth)} m · ${t(e.title)}${done ? " ✓" : ""}`,
+    );
+    events.append(item);
+  }
+  gauge.append(bar, ends, events);
+  return gauge;
+}
+
 function resultScreen() {
   const run = getRun();
   const content = element("div", "touch-panel touch-result");
@@ -242,6 +276,7 @@ function resultScreen() {
   );
   const details = resultDetails(run);
   if (details) content.append(element("p", "result-details", details));
+  content.append(resultGauge(run));
   const rows = resultRows(run);
   if (rows.length) {
     const list = element("dl", "result-rows");
@@ -290,7 +325,7 @@ function eventMenuScreen() {
     element(
       "p",
       "",
-      t("Jump straight into one event. Clearing or losing it returns you here. No XP."),
+      t("Jump straight into one event. Clearing or losing it takes you back to the title. No XP."),
     ),
   );
   const list = element("div", "event-list");
@@ -428,6 +463,7 @@ export function updateOverlays() {
   const swimQuiz = mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage === "question";
   pauseButton.hidden =
     !input.touch || paused || !["play", "quiz", "choice", "challenge"].includes(mode);
+  pauseButton.classList.toggle("in-play", playing);
   pauseButton.setAttribute("aria-label", t("Pause"));
   setText(pauseButton, "II");
   controls.show(
@@ -452,7 +488,7 @@ export function updateOverlays() {
       (mode !== "intro" &&
         mode !== "play" &&
         !(ending && !sequenceOver()) &&
-        !(mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage === "question")));
+        !(mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage !== "speech")));
   screen.hidden = !hasScreen;
   const quiz = run?.quiz;
   const key = hasScreen

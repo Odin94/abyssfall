@@ -346,7 +346,7 @@ function drawDiveLog(run: Run, age: number) {
   const x = 700;
   const right = 1740;
   ctx.textAlign = "left";
-  ctx.fillStyle = game.mode === "win" ? INK.safe : "rgba(255,138,150,0.8)";
+  ctx.fillStyle = game.mode === "win" ? INK.safe : "rgba(255,90,104,0.85)";
   ctx.font = `700 22px ${DISPLAY}`;
   trackedText(resultEyebrow(run), x, 220, 6);
   ctx.fillStyle = INK.bone;
@@ -367,6 +367,7 @@ function drawDiveLog(run: Run, age: number) {
   const rows = resultRows(run);
   const total = game.lastXp;
   rows.forEach((row, i) => {
+    const shownXp = Math.round(row.xp * easeOut(clamp01((age - 0.3 - i * 0.15) / 0.7)));
     ctx.save();
     ctx.globalAlpha *= clamp01((age - 0.3 - i * 0.15) / 0.3);
     ctx.fillStyle = "rgba(255,255,255,0.1)";
@@ -378,7 +379,7 @@ function drawDiveLog(run: Run, age: number) {
     ctx.fillStyle = INK.reward;
     ctx.font = `700 30px ${DISPLAY}`;
     ctx.textAlign = "right";
-    ctx.fillText("+" + number(row.xp), right, y + 40);
+    ctx.fillText("+" + number(shownXp), right, y + 40);
     ctx.restore();
     y += 58;
   });

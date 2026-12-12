@@ -33,7 +33,7 @@ export function render() {
     return;
   }
   if (game.mode === "intro") {
-    if (game.shake > 0) {
+    if (game.shake > 0 && !game.paused) {
       ctx.translate(
         (Math.random() - 0.5) * 24 * game.shake,
         (Math.random() - 0.5) * 24 * game.shake,
@@ -51,7 +51,7 @@ export function render() {
     return;
   }
   ctx.save();
-  if (game.shake > 0) {
+  if (game.shake > 0 && !game.paused) {
     ctx.translate((Math.random() - 0.5) * 24 * game.shake, (Math.random() - 0.5) * 24 * game.shake);
   }
   const run = getRun();
@@ -78,7 +78,9 @@ export function render() {
     const showBeast = run.beast && game.mode === "play";
     if (showBeast && !landscape.matches) drawBeastCam();
     // The swim quiz and the closing sequences are drawn on the stage on touch screens too.
-    if (game.mode === "quiz" && run.quiz?.style === "swim") drawQuiz();
+    if (game.mode === "quiz" && run.quiz?.style === "swim" && run.quiz.stage !== "speech") {
+      drawQuiz();
+    }
     if (game.mode === "dead" || game.mode === "win") drawEnding();
     ctx.restore();
     if (showBeast && landscape.matches) drawLetterboxBeastCam();

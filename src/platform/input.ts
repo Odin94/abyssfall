@@ -100,7 +100,7 @@ let cheatBuf = "";
 window.addEventListener("keydown", (e) => {
   if (game.mode !== "title" || e.key.length !== 1) return;
   cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-7);
-  if (cheatBuf.endsWith("jelly")) {
+  if (cheatBuf.endsWith("jelly") && !game.confirmReset) {
     cheatBuf = "";
     game.eventMenu = !game.eventMenu;
   } else if (cheatBuf === "rosebud") {

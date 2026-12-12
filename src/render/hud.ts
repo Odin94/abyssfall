@@ -4,7 +4,7 @@ import { animalFrames, eelFrames, IMG, anglerFrames } from "../assets/sprites.ts
 import { BODY, BOTTOM, DISPLAY, H, W } from "../game/constants.ts";
 import { MILESTONES, zoneAt } from "../game/content.ts";
 import { SCHEDULE, upcomingEvent } from "../game/schedule.ts";
-import { INK, surfaceText, trackedText } from "./text.ts";
+import { INK, fitFont, surfaceText, trackedText } from "./text.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx, viewport } from "../platform/canvas.ts";
@@ -321,12 +321,13 @@ export function drawNarration(n: NonNullable<Run["narration"]>) {
   ctx.globalAlpha = Math.max(0, ease);
   ctx.textAlign = "center";
   ctx.fillStyle = INK.bone;
-  ctx.font = `64px ${DISPLAY}`;
-  surfaceText(t(n.m.title) + " · " + milestoneDepth(n.m), W / 2, bh - 60, age - 0.2);
-  ctx.font = `700 34px ${BODY}`;
+  const title = t(n.m.title) + " · " + milestoneDepth(n.m);
+  fitFont(title, "400", 64, DISPLAY, W - 120);
+  surfaceText(title, W / 2, bh - 60, age - 0.2);
   ctx.fillStyle = INK.narrator;
-  n.m.facts.forEach((f, i) =>
-    surfaceText(t(f), W / 2, H - bh + 80 + i * 45, age - 0.7 - i * 0.6, 0.014),
-  );
+  n.m.facts.forEach((f, i) => {
+    fitFont(t(f), "700", 34, BODY, W - 120);
+    surfaceText(t(f), W / 2, H - bh + 80 + i * 45, age - 0.7 - i * 0.6, 0.014);
+  });
   ctx.globalAlpha = 1;
 }

@@ -4,7 +4,7 @@ import { ctx } from "../platform/canvas.ts";
 import { game, getRun } from "../game/state.ts";
 import { t } from "../i18n/index.ts";
 import { panel, wrapText } from "./ui.ts";
-import { INK, surfaceText } from "./text.ts";
+import { INK, fitFont, surfaceText } from "./text.ts";
 
 const MAZE_TEXT_TIME = 3.5;
 
@@ -33,7 +33,7 @@ export function drawDarkGame() {
   ctx.save();
   ctx.globalAlpha = a;
   ctx.textAlign = "center";
-  ctx.font = `64px ${DISPLAY}`;
+  fitFont(t(d.text), "400", 64, DISPLAY, W - 100);
   // The guiding voice speaks in the octopus's colour, a quiet hint before the reveal.
   ctx.fillStyle = INK.octopus;
   surfaceText(t(d.text), W / 2, 315, game.time - d.textAt, 0.022);

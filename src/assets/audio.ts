@@ -44,6 +44,13 @@ export function playSting(name: Sting) {
   a.play().catch(() => {});
 }
 
+export function stopStings() {
+  for (const sound of Object.values(stings)) {
+    sound.pause();
+    sound.currentTime = 0;
+  }
+}
+
 // The low drone under the dive log. Safe to call every frame.
 export function setDrone(on: boolean) {
   droneWanted = on;

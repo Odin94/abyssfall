@@ -177,8 +177,10 @@ export const falseLights: SpecialEvent = {
       run.pet = s.pet ?? (s.found > 0 ? { x: run.x, y: H + 80, angle: 0 } : null);
       if (run.pet) {
         run.pet.y = H + 80;
-        progression.meta.anglerUnlocked = true;
-        saveMeta();
+        if (!run.practice) {
+          progression.meta.anglerUnlocked = true;
+          saveMeta();
+        }
         pop(W / 2, 300, t("Your little light finds its way back to you."), INK.reward);
       }
       s.end = 1.2;

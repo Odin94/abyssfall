@@ -346,8 +346,10 @@ function collide(e: Entity) {
   } else if (e.type === "pet") {
     e.dead = true;
     r.pet = { x: e.x, y: e.y, angle: Math.atan2(e.y - PLAYER_Y, e.x - r.x) };
-    progression.meta.anglerUnlocked = true;
-    saveMeta();
+    if (!r.practice) {
+      progression.meta.anglerUnlocked = true;
+      saveMeta();
+    }
     burst(e.x, e.y, "255,190,100", 32, 330);
     burst(e.x, e.y, "120,235,255", 24, 270);
     game.shake = 0.25;

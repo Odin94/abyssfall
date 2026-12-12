@@ -337,8 +337,8 @@ export const german: Readonly<Record<string, string>> = {
   Resume: "Weiter",
   "End dive": "Tauchgang beenden",
   "Event shortcuts": "Abkürzungen zu den Ereignissen",
-  "Jump straight into one event. Clearing or losing it returns you here. No XP.":
-    "Spring direkt in ein Ereignis. Ob geschafft oder verloren, danach geht es hierher zurück. Keine EP.",
+  "Jump straight into one event. Clearing or losing it takes you back to the title. No XP.":
+    "Spring direkt in ein Ereignis. Ob geschafft oder verloren, danach geht es zurück ins Hauptmenü. Keine EP.",
   "QUIZ STYLE": "QUIZ-STIL",
   "Quiz style": "Quiz-Stil",
   Pool: "Lichtkegel",
