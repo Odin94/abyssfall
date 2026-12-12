@@ -17,6 +17,8 @@ export interface SpecialEvent {
   start(run: Run): void;
   // Returns true once the event is over.
   update(run: Run, dt: number, scroll: number): boolean;
+  // Keeps the scene moving behind a death sequence, without doing any more harm.
+  settle?(run: Run, dt: number): void;
   // Undoes anything the event changed outside its own state.
   stop?(run: Run): void;
   // Drawn after the trench walls, under the darkness.

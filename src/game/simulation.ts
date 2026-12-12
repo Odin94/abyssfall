@@ -1,5 +1,5 @@
 import { allowAudio, playSfx, playVoice, setAudioPaused, setDrone } from "../assets/audio.ts";
-import { stopExtraEvents } from "../events/index.ts";
+import { settleExtraEvents, stopExtraEvents } from "../events/index.ts";
 import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
@@ -266,6 +266,7 @@ export function update(dt: number) {
     updateQuiz(dt);
     canvas.style.cursor = "default";
   } else if (game.mode === "dead" || game.mode === "win") {
+    if (game.run) settleExtraEvents(game.run, dt);
     updateEnding(dt);
   }
   if (game.run && game.mode !== "title" && game.mode !== "intro") {

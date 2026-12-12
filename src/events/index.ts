@@ -28,6 +28,10 @@ export function updateExtraEvents(run: Run, dt: number, scroll: number, canStart
   }
 }
 
+export function settleExtraEvents(run: Run, dt: number) {
+  activeExtra(run)?.settle?.(run, dt);
+}
+
 export function stopExtraEvents(run: Run | null) {
   for (const event of EXTRA_EVENTS) if (run) event.stop?.(run);
 }

@@ -134,6 +134,21 @@ export const falseLights: SpecialEvent = {
     run.eventState[ID] = s;
   },
 
+  settle(run, dt) {
+    const s = state(run);
+    if (s.away) {
+      s.away.t += dt;
+      s.away.y += (180 + s.away.t * 700) * dt;
+    }
+    for (const l of s.lights) {
+      if (l.gone) continue;
+      if (l.snap >= 0) {
+        l.snap += dt;
+        if (l.snap > 0.5) l.gone = true;
+      } else l.y -= riseSpeed() * dt;
+    }
+  },
+
   update(run, dt) {
     const s = state(run);
     s.t += dt;

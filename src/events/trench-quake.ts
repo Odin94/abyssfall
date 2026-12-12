@@ -82,6 +82,13 @@ function launch(run: Run, s: State, w: Warning) {
   playSfx("hit");
 }
 
+function fall(b: Boulder, dt: number) {
+  b.vy += GRAVITY * dt;
+  b.x += b.vx * dt;
+  b.y += b.vy * dt;
+  b.rot += b.spin * dt;
+}
+
 export const trenchQuake: SpecialEvent = {
   id: ID,
   title: TITLE,
@@ -140,10 +147,7 @@ export const trenchQuake: SpecialEvent = {
     }
     s.warnings = s.warnings.filter((w) => w.t < WARNING);
     for (const b of s.boulders) {
-      b.vy += GRAVITY * dt;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.rot += b.spin * dt;
+      fall(b, dt);
       if (!b.hit && Math.hypot(b.x - run.x, b.y - PLAYER_Y) < b.size * 0.36 + 30) {
         b.hit = true;
         burst(b.x, b.y, "150,140,130", 22, 280);
@@ -153,6 +157,13 @@ export const trenchQuake: SpecialEvent = {
     }
     s.boulders = s.boulders.filter((b) => b.y < H + 200);
     return !spawning && !s.boulders.length && !s.warnings.length && wallSqueeze.px < 2;
+  },
+
+  settle(run, dt) {
+    const s = state(run);
+    s.warnings = [];
+    for (const b of s.boulders) fall(b, dt);
+    s.boulders = s.boulders.filter((b) => b.y < H + 200);
   },
 
   stop() {
