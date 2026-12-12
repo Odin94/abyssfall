@@ -9,21 +9,21 @@ import type { EndingKind } from "./types.ts";
 
 // How long each closing sequence runs before the dive log appears.
 export const SEQUENCE: Record<EndingKind, number> = {
-  octopus: 4.8,
-  beast: 4.2,
-  air: 5.2,
-  ended: 0.8,
+  octopus: 3.6,
+  beast: 2.8,
+  air: 3,
+  ended: 0.6,
   win: 0,
 };
 // When each sequence plays its sound.
 const STINGS: Partial<Record<EndingKind, { at: number; name: Sting }>> = {
-  octopus: { at: 1.3, name: "ink" },
-  beast: { at: 0.5, name: "beast" },
+  octopus: { at: 0.8, name: "ink" },
+  beast: { at: 0.45, name: "beast" },
   air: { at: 0.05, name: "air" },
 };
-export const LOG_FADE = 0.6;
+export const LOG_FADE = 0.4;
 // Keys still held from the dive don't skip the closing scene straight away.
-const SKIP_GRACE = 0.6;
+const SKIP_GRACE = 0.4;
 
 export function sequenceOver() {
   const e = game.ending;

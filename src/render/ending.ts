@@ -36,11 +36,11 @@ function sequenceLine(k: number, at: number) {
   const line = kind && SEQUENCE_LINES[kind];
   if (!line || k < at) return;
   ctx.save();
-  ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE[kind] - 0.5)) / 0.5);
+  ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE[kind] - 0.35)) / 0.35);
   ctx.textAlign = "center";
   ctx.fillStyle = kind === "octopus" ? INK.octopus : INK.bone;
   ctx.font = `italic 400 40px ${BODY}`;
-  surfaceText(t(line), W / 2, kind === "octopus" ? H / 2 + 80 : H * 0.7, k - at, 0.04);
+  surfaceText(t(line), W / 2, kind === "octopus" ? H / 2 + 80 : H * 0.7, k - at, 0.016);
   ctx.restore();
 }
 
@@ -78,7 +78,7 @@ const INK_BLOOMS = [
 
 function drawOctopusEnding(k: number) {
   fill("rgba(0,4,12,0.72)");
-  const grasp = easeOut(clamp01((k - 0.5) / 0.7));
+  const grasp = easeOut(clamp01((k - 0.3) / 0.45));
   const bob = Math.sin(game.time * 1.4) * 10;
   drawOctopus(
     W / 2,
@@ -86,7 +86,7 @@ function drawOctopusEnding(k: number) {
     760 * (1 + 0.25 * grasp),
     game.time,
     Math.sin(game.time * 0.9) * 0.02,
-    `rgba(170,18,34,${0.5 + 0.2 * clamp01(k / 0.5)})`,
+    `rgba(170,18,34,${0.5 + 0.2 * clamp01(k / 0.3)})`,
   );
   const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.65);
   vignette.addColorStop(0, "rgba(80,0,12,0)");
@@ -95,10 +95,10 @@ function drawOctopusEnding(k: number) {
   ctx.fillRect(0, 0, W, H);
 
   // The diver is snatched up towards the octopus.
-  const snatch = clamp01((k - 0.55) / 0.6);
+  const snatch = clamp01((k - 0.35) / 0.4);
   if (snatch < 1) {
     ctx.save();
-    ctx.globalAlpha = clamp01(k / 0.25) * (1 - snatch);
+    ctx.globalAlpha = clamp01(k / 0.15) * (1 - snatch);
     drawSprite(
       IMG.diver,
       W / 2,
@@ -117,7 +117,7 @@ function drawOctopusEnding(k: number) {
     const reach = lerp(2400, 1180, grasp);
     for (const side of [-1, 1]) {
       ctx.save();
-      ctx.globalAlpha = 0.92 * clamp01((k - 0.45) / 0.2);
+      ctx.globalAlpha = 0.92 * clamp01((k - 0.25) / 0.15);
       ctx.translate(W / 2 + side * reach, 560 + Math.sin(game.time * 1.3 + side) * 12);
       ctx.rotate(side * (0.12 - grasp * 0.1) + Math.sin(game.time * 0.9 + side) * 0.02);
       if (side < 0) ctx.scale(-1, 1);
@@ -128,7 +128,7 @@ function drawOctopusEnding(k: number) {
 
   // Ink blooms over everything.
   for (const b of INK_BLOOMS) {
-    const grow = easeOut(clamp01((k - 1.3 - b.d) / 0.9));
+    const grow = easeOut(clamp01((k - 0.8 - b.d * 0.6) / 0.6));
     if (grow <= 0) continue;
     const r = grow * 1000 * b.r;
     const g = ctx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, r);
@@ -138,18 +138,18 @@ function drawOctopusEnding(k: number) {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
-  fill(`rgba(2,1,3,${clamp01((k - 2.2) / 0.5)})`);
+  fill(`rgba(2,1,3,${clamp01((k - 1.4) / 0.35)})`);
 
-  if (k > 2.6) {
+  if (k > 1.6) {
     ctx.save();
-    ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE.octopus - 0.5)) / 0.5);
+    ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE.octopus - 0.35)) / 0.35);
     ctx.textAlign = "center";
     ctx.fillStyle = INK.bone;
     ctx.font = `700 112px ${DISPLAY}`;
-    surfaceText(resultTitle(), W / 2, H / 2 - 10, k - 2.6, 0.06);
+    surfaceText(resultTitle(), W / 2, H / 2 - 10, k - 1.6, 0.035);
     ctx.restore();
   }
-  sequenceLine(k, 3.2);
+  sequenceLine(k, 1.85);
 }
 
 // ---------- the woken creature: into the maw, then the dark ----------
@@ -177,9 +177,9 @@ function drawBeastEnding(k: number) {
     return;
   }
   fill("#000");
-  const eyes = clamp01((k - 0.9) / 0.6) * (1 - clamp01((k - 3.5) / 0.6));
+  const eyes = clamp01((k - 0.65) / 0.35) * (1 - clamp01((k - 2.35) / 0.45));
   if (eyes > 0) {
-    const pulse = 0.8 + 0.2 * Math.sin(k * 2.4);
+    const pulse = 0.8 + 0.2 * Math.sin(k * 4);
     for (const e of BEAST_EYES) {
       const x = W / 2 + e.x;
       const y = 340 + e.y;
@@ -191,17 +191,18 @@ function drawBeastEnding(k: number) {
       ctx.fillRect(x - e.r * 3, y - e.r * 3, e.r * 6, e.r * 6);
     }
   }
-  sequenceLine(k, 1.5);
+  sequenceLine(k, 0.9);
 }
 
 // ---------- out of air: colour drains, three bubbles, the lamp goes out ----------
 
 function drawAirEnding(k: number, run: Run) {
-  const sink = k * 55;
+  const dur = SEQUENCE.air;
+  const fall = easeOut(clamp01(k / dur));
   const x = run.x;
-  const y = PLAYER_Y + sink;
-  drawSprite(IMG.diver, x, y, 120, 0.2 + k * 0.12, run.facing < 0);
-  const drain = clamp01(k / 1.2);
+  const y = PLAYER_Y + fall * 70;
+  drawSprite(IMG.diver, x, y, 120, 0.2 + fall * 0.35, run.facing < 0);
+  const drain = easeOut(clamp01(k / 0.6));
   ctx.save();
   ctx.globalCompositeOperation = "saturation";
   ctx.globalAlpha = drain;
@@ -210,11 +211,11 @@ function drawAirEnding(k: number, run: Run) {
   fill(`rgba(0,4,10,${0.35 * drain})`);
 
   for (let i = 0; i < 3; i++) {
-    const age = k - (0.7 + i * 0.6);
-    if (age <= 0 || age > 3) continue;
-    const bx = x + 14 + Math.sin(age * 3 + i) * 9;
-    const by = PLAYER_Y + 0.7 * 55 + i * 33 - 50 - age * 75;
-    ctx.strokeStyle = `rgba(220,240,255,${0.85 * (1 - age / 3)})`;
+    const age = k - (0.15 + i * 0.25);
+    if (age <= 0 || age > 1.4) continue;
+    const bx = x + 14 + Math.sin(age * 5 + i) * 8;
+    const by = PLAYER_Y + 10 - age * 150 - age * age * 40;
+    ctx.strokeStyle = `rgba(220,240,255,${0.85 * (1 - age / 1.4)})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(bx, by, [16, 12, 9][i], 0, Math.PI * 2);
@@ -222,7 +223,8 @@ function drawAirEnding(k: number, run: Run) {
   }
 
   // The headlamp's circle shrinks to a point, then goes out.
-  const close = easeOut(clamp01((k - 0.4) / 3.2));
+  const shut = clamp01((k - 0.1) / 1.4);
+  const close = shut * shut * (3 - 2 * shut);
   const r = lerp(1000, 14, close);
   const g = ctx.createRadialGradient(x, y - 20, r * 0.4, x, y - 20, r);
   g.addColorStop(0, "rgba(0,0,0,0)");
@@ -231,7 +233,7 @@ function drawAirEnding(k: number, run: Run) {
   ctx.fillRect(0, 0, W, H);
   if (close >= 1) {
     fill("#000");
-    const spark = 1 - clamp01((k - 3.7) / 0.7);
+    const spark = 1 - clamp01((k - 1.5) / 0.45);
     if (spark > 0) {
       ctx.fillStyle = `rgba(220,246,255,${spark})`;
       ctx.beginPath();
@@ -239,7 +241,7 @@ function drawAirEnding(k: number, run: Run) {
       ctx.fill();
     }
   }
-  sequenceLine(k, 2.6);
+  sequenceLine(k, 0.9);
 }
 
 // ---------- the dive log ----------
