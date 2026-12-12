@@ -488,7 +488,7 @@ export function updateOverlays() {
       (mode !== "intro" &&
         mode !== "play" &&
         !(ending && !sequenceOver()) &&
-        !(mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage !== "speech")));
+        !(mode === "quiz" && run?.quiz?.style === "swim" && run.quiz.stage === "question")));
   screen.hidden = !hasScreen;
   const quiz = run?.quiz;
   const key = hasScreen

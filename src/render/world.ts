@@ -101,8 +101,9 @@ export function drawBeastWorld() {
   if (b.eat >= 0) {
     // instant violent snap: overshoot past the diver, jitter, swell toward the camera
     const e = b.eat;
-    by = 380 + 60 - Math.min(1, e / 0.08) * 220 + (Math.random() - 0.5) * 40;
-    bx += (Math.random() - 0.5) * 40;
+    const jitter = game.paused ? 0 : 40;
+    by = 380 + 60 - Math.min(1, e / 0.08) * 220 + (Math.random() - 0.5) * jitter;
+    bx += (Math.random() - 0.5) * jitter;
     size = 760 + Math.min(1, e / 0.1) * 700;
     ctx.fillStyle = `rgba(120,0,0,${Math.min(0.6, e * 1.5)})`;
     ctx.fillRect(0, 0, W, H);

@@ -78,7 +78,8 @@ export function render() {
     const showBeast = run.beast && game.mode === "play";
     if (showBeast && !landscape.matches) drawBeastCam();
     // The swim quiz and the closing sequences are drawn on the stage on touch screens too.
-    if (game.mode === "quiz" && run.quiz?.style === "swim" && run.quiz.stage !== "speech") {
+    // On a phone the verdict would be too small on the stage, so it gets the card instead.
+    if (game.mode === "quiz" && run.quiz?.style === "swim" && run.quiz.stage === "question") {
       drawQuiz();
     }
     if (game.mode === "dead" || game.mode === "win") drawEnding();

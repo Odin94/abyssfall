@@ -288,7 +288,7 @@ export function drawPlayer() {
     drawPet(r.pet);
   }
   // bubbles trail
-  if (Math.random() < 0.15) {
+  if (!game.paused && Math.random() < 0.15) {
     game.particles.push({
       x: r.x,
       y: 340,

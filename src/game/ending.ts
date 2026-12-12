@@ -61,7 +61,11 @@ export function updateEnding(dt: number) {
   if (!sequenceOver()) {
     canvas.style.cursor = "default";
     const skip = hit("Escape") || hit("Enter") || hit("Space") || !!input.clickPos;
-    if (e.t > SKIP_GRACE && skip) e.t = SEQUENCE[e.kind];
+    if (e.t > SKIP_GRACE && skip) {
+      e.t = SEQUENCE[e.kind];
+      // A skipped scene doesn't play its sound late over the dive log.
+      e.stings = 1;
+    }
     return;
   }
   setDrone(game.mode === "dead");
