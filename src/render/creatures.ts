@@ -1,4 +1,5 @@
 import { ANIMAL_DEFS } from "../game/animals.ts";
+import type { AnglerFrame } from "../assets/sprite-sheets.ts";
 import type { Companion, Run } from "../game/types.ts";
 import {
   ANGLER_FRONT,
@@ -7,15 +8,18 @@ import {
   IMG,
   anglerFrames,
 } from "../assets/sprites.ts";
-import { BODY, MAZE_JELLY_SIZE, PLAYER_Y } from "../game/constants.ts";
+import { BODY, MAZE_JELLY_MAX, PLAYER_Y } from "../game/constants.ts";
 import { ctx, get2d, viewport } from "../platform/canvas.ts";
 import { intersectsViewport } from "./visibility.ts";
 import {
+  blendFrames,
   drawAnglerFrame,
   drawAnimal,
   drawRotatedSprite,
   drawShadow,
   drawSprite,
+  mirror,
+  mixImages,
 } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -40,7 +44,8 @@ function drawAnchor(x: number, y: number, s: number, t: number) {
   ctx.restore();
 }
 
-// Prepare one copy of each comb pose at the current canvas scale. Hundreds of maze
+// Prepare one copy of each comb pose at the current canvas scale, at the largest
+// maze jelly's size (smaller ones are drawn scaled down). Hundreds of maze
 // jellies can reuse those pixels instead of downsampling the original sheet per draw.
 interface MazeFrame {
   image: HTMLCanvasElement;
@@ -53,7 +58,7 @@ let mazeFrames: MazeFrame[] = [];
 function getMazeFrames() {
   const source = animalFrames.comb;
   if (!source?.length) return mazeFrames;
-  const width = Math.max(1, Math.ceil(MAZE_JELLY_SIZE * viewport.viewScale));
+  const width = Math.max(1, Math.ceil(MAZE_JELLY_MAX * viewport.viewScale));
   if (width !== mazeFrameWidth) {
     mazeFrameWidth = width;
     mazeFrames = source.map((frame) => {
@@ -67,9 +72,18 @@ function getMazeFrames() {
   return mazeFrames;
 }
 
+const CALM_GLOW = [0x78, 0xe9, 0xdf];
+const WARY_GLOW = [0xb8, 0xea, 0xff];
+
+function mixColor(from: number[], to: number[], amount: number, alpha = 1) {
+  const channel = (i: number) => Math.round(from[i] + (to[i] - from[i]) * amount);
+  return `rgba(${channel(0)},${channel(1)},${channel(2)},${alpha})`;
+}
+
 export function drawEntities() {
   const shakePadding = game.shake * 12;
   let currentMazeFrames: MazeFrame[] | undefined;
+  let currentMazeImages: HTMLCanvasElement[] | undefined;
   for (const e of game.entities) {
     if (e.type === "air") {
       ctx.strokeStyle = "rgba(210,245,255,0.9)";
@@ -99,12 +113,14 @@ export function drawEntities() {
     }
     if (e.type === "mazeJelly") {
       const frames = (currentMazeFrames ??= getMazeFrames());
-      const frame = frames[Math.floor(e.t * ANIMAL_DEFS.comb.fps) % frames.length];
+      const pose = e.t * ANIMAL_DEFS.comb.fps;
+      const frame = frames[Math.floor(pose) % frames.length];
       if (!frame) continue;
       const w = e.size;
       const h = (w * frame.height) / frame.width;
       if (!intersectsViewport(e.x, e.y, (w + h) / 2, shakePadding)) continue;
-      drawRotatedSprite(frame.image, e.x, e.y, w, h, Math.sin(e.t * 1.5) * 0.08);
+      const images = (currentMazeImages ??= frames.map((f) => f.image));
+      drawRotatedSprite(blendFrames(images, pose), e.x, e.y, w, h, Math.sin(e.t * 1.5) * 0.08);
     } else if (e.type === "anchor") {
       glow(e.x, e.y, 120, "rgba(200,220,240,0.25)");
       drawAnchor(e.x, e.y, e.size, e.t);
@@ -114,12 +130,13 @@ export function drawEntities() {
       if (animalFrames.comb?.length) {
         drawAnimal(
           animalFrames.comb,
-          Math.floor(e.t * ANIMAL_DEFS.comb.fps),
+          e.t * ANIMAL_DEFS.comb.fps,
           e.x,
           e.y,
           e.size * 1.15,
           Math.sin(e.t * 1.5) * 0.08,
           false,
+          true,
         );
       } else {
         drawSprite(IMG.jelly, e.x, e.y, e.size * (1 + Math.sin(e.t * 3) * 0.05));
@@ -130,25 +147,43 @@ export function drawEntities() {
       drawSprite(IMG.pearl, e.x, e.y, e.size * (1 + Math.sin(e.t * 4) * 0.08));
     } else if (e.type === "pet") {
       glow(e.x, e.y, 170, "rgba(255,190,100,0.32)");
-      const frame = ANGLER_FRONT[Math.floor(e.t * 6) % ANGLER_FRONT.length];
-      drawAnglerFrame(anglerFrames[frame], e.x, e.y, e.size * 1.2);
+      // Drift slowly between its two front poses rather than flicking between them.
+      const [first, second] = ANGLER_FRONT.map((index) => anglerFrames[index]);
+      const size = e.size * 1.2;
+      if (first && second) {
+        const mix = 0.5 - 0.5 * Math.cos(e.t * 1.6);
+        drawRotatedSprite(mixImages(first.image, second.image, mix), e.x, e.y, size, size, 0);
+      } else {
+        drawAnglerFrame(first, e.x, e.y, size);
+      }
     } else if (e.type === "friendly") {
-      const wobble = e.panicked ? Math.sin(e.t * 45) * 0.16 : Math.sin(e.t * 2 + e.phase) * 0.025;
-      const jitter = e.panicked ? Math.sin(e.t * 62) * 5 : e.cautious ? Math.sin(e.t * 18) * 2 : 0;
-      ctx.save();
-      ctx.shadowColor = e.panicked ? "#ffd17d" : e.cautious ? "#b8eaff" : "#78e9df";
-      ctx.shadowBlur = e.panicked ? 26 : e.cautious ? 18 : 10;
-      const sizeNow = e.size * (e.panicked ? 1 + Math.sin(e.t * 34) * 0.08 : 1);
       const def = ANIMAL_DEFS[e.species];
-      const frame = Math.floor(e.t * def.fps * (e.panicked ? 2 : 1));
+      // Ease into and out of the wary look so it doesn't flash as the diver nears.
+      const wary = Math.min(1, e.alert);
+      const wobble = e.panicked ? Math.sin(e.t * 45) * 0.16 : Math.sin(e.t * 2 + e.phase) * 0.025;
+      const jitter = e.panicked ? Math.sin(e.t * 62) * 5 : Math.sin(e.t * 18) * 2 * wary;
+      ctx.save();
+      // A see-through animal shows its glow through its body, so its calm glow is
+      // fainter; the wary glow is always full.
+      const calm = "glow" in def ? def.glow : 1;
+      ctx.shadowColor = e.panicked
+        ? "#ffd17d"
+        : mixColor(CALM_GLOW, WARY_GLOW, wary, calm + (1 - calm) * wary);
+      ctx.shadowBlur = e.panicked ? 26 : 10 + 8 * wary;
+      // e.size is the animal's longest side; tall sheets are drawn narrower.
+      const frame = animalFrames[e.species]?.[0];
+      const width = frame ? (e.size * frame.width) / Math.max(frame.width, frame.height) : e.size;
+      const height = frame ? (width * frame.height) / frame.width : e.size;
+      const blend = "blend" in def && def.blend;
       drawAnimal(
         animalFrames[e.species],
-        frame,
+        blend ? e.anim : Math.floor(e.anim),
         e.x + jitter,
         e.y,
-        sizeNow,
+        width * (e.panicked ? 1 + Math.sin(e.t * 34) * 0.08 : 1),
         wobble,
         def.faceRight ? e.dir < 0 : e.dir > 0,
+        blend,
       );
       ctx.restore();
       if (e.panicked && e.panicFlash > 0) {
@@ -158,15 +193,14 @@ export function drawEntities() {
         ctx.arc(e.x, e.y, e.rad + (1 - e.panicFlash / 0.55) * 45, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (e.cautious || e.panicked) {
+      if (e.panicked || wary > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = e.panicked ? 1 : wary;
         ctx.textAlign = "center";
         ctx.font = `800 ${e.panicked ? 36 : 28}px ${BODY}`;
         ctx.fillStyle = e.panicked ? "#ffd17d" : "#d8f5ff";
-        ctx.fillText(
-          e.panicked ? "!!" : "!",
-          e.x,
-          e.y - e.size * 0.43 - 20 + Math.sin(e.t * 8) * 4,
-        );
+        ctx.fillText(e.panicked ? "!!" : "!", e.x, e.y - height / 2 - 20 + Math.sin(e.t * 8) * 4);
+        ctx.restore();
       }
     }
   }
@@ -210,15 +244,28 @@ function drawPet(p: Companion) {
   const vx = -Math.sin(p.angle);
   const vy = Math.cos(p.angle);
   const turn = Math.atan2(vy, vx) / (2 * Math.PI) + 1;
-  const heading = Math.round(turn * ANGLER_HEADINGS.length) % ANGLER_HEADINGS.length;
-  const { index, flip } = ANGLER_HEADINGS[heading];
-  const frame = anglerFrames[index];
+  // Blend from the pose for one heading to the next as it circles, so it turns
+  // smoothly instead of snapping between poses.
+  const count = ANGLER_HEADINGS.length;
+  const position = (turn * count) % count;
+  const from = ANGLER_HEADINGS[Math.floor(position) % count];
+  const to = ANGLER_HEADINGS[(Math.floor(position) + 1) % count];
+  const mix = position - Math.floor(position);
   const size = 88 * (1 + Math.sin(p.angle) * 0.12);
-  drawAnglerFrame(frame, p.x, p.y, size, flip);
-  // Keep the gameplay light attached to the visible lure, including mirrored poses.
-  const lamp = frame?.lamp;
-  p.lampX = lamp ? p.x + lamp.x * size * (flip ? -1 : 1) : p.x;
-  p.lampY = lamp ? p.y + lamp.y * size : p.y - size * 0.3;
+  const a = anglerFrames[from.index];
+  const b = anglerFrames[to.index];
+  if (!a || !b) {
+    drawAnglerFrame(a, p.x, p.y, size, from.flip);
+    p.lampX = p.x;
+    p.lampY = p.y - size * 0.3;
+    return;
+  }
+  const pose = (frame: AnglerFrame, flip?: boolean) => (flip ? mirror(frame.image) : frame.image);
+  drawRotatedSprite(mixImages(pose(a, from.flip), pose(b, to.flip), mix), p.x, p.y, size, size, 0);
+  // Keep the gameplay light attached to the visible lure as it moves between poses.
+  const lampX = (frame: AnglerFrame, flip?: boolean) => frame.lamp.x * (flip ? -1 : 1);
+  p.lampX = p.x + (lampX(a, from.flip) * (1 - mix) + lampX(b, to.flip) * mix) * size;
+  p.lampY = p.y + (a.lamp.y * (1 - mix) + b.lamp.y * mix) * size;
 }
 
 export function drawBoss(b: NonNullable<Run["boss"]>) {

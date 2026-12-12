@@ -122,14 +122,14 @@ export const german: Readonly<Record<string, string>> = {
     "Das ist ein Anglerfisch. Er möchte dein Freund sein.",
   "This is an orca. It is the largest dolphin species.":
     "Das ist ein Orca. Orcas sind die größte Delfinart.",
-  "This is a leatherback sea turtle. It breathes air but often dives more than 1 km deep.":
-    "Das ist eine Lederschildkröte. Sie atmet Luft und taucht oft tiefer als einen Kilometer.",
+  "This is a leatherback sea turtle. It breathes air, yet it can dive more than 1 km deep.":
+    "Das ist eine Lederschildkröte. Sie atmet Luft und kann trotzdem tiefer als einen Kilometer tauchen.",
   "This is a sperm whale. It is the largest toothed predator.":
     "Das ist ein Pottwal, das größte Raubtier mit Zähnen.",
   "This is a gulper eel. Its whip-like tail glows pink.":
     "Das ist ein Pelikanaal. Sein peitschenartiger Schwanz leuchtet rosa.",
-  "This is a tripod fish. It actually uses its stilts to walk on the ocean floor.":
-    "Das ist ein Dreifußfisch. Er nutzt seine langen Flossenstrahlen, um über den Meeresboden zu laufen.",
+  "This is a tripod fish. It stands on its long fin rays on the ocean floor, facing the current, and waits for food to drift by.":
+    "Das ist ein Dreifußfisch. Er steht auf seinen langen Flossenstrahlen am Meeresboden, der Strömung zugewandt, und wartet, bis Futter vorbeitreibt.",
   "This is a dumbo octopus. It is very cute.": "Das ist ein Dumbo-Oktopus. Er ist sehr niedlich.",
   "This is a comb jelly. Comb jellies are predators that range in size from 1.5 mm to 1.5 m. They are not related to jellyfish.":
     "Das ist eine Rippenqualle. Rippenquallen sind Räuber und werden zwischen 1,5 mm und 1,5 m groß. Sie sind mit Nesseltieren nicht verwandt.",
@@ -156,8 +156,6 @@ export const german: Readonly<Record<string, string>> = {
   "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…":
     "Ich bin sehr mächtig und könnte dir helfen, deine Welt zu retten. Doch zuerst musst du zeigen, dass dir auch meine Welt etwas bedeutet.",
   "Otherwise, I will eat you.": "Sonst fresse ich dich.",
-  "So, little diver… answer my questions about the deep. Get them all right, and I will help you. Get one wrong, and you are dinner.":
-    "Also, kleiner Taucher … beantworte meine Fragen über die Tiefsee. Wenn du alle richtig beantwortest, helfe ich dir. Bei einer falschen Antwort bist du mein Abendessen.",
   "Press Enter or click to continue": "Drücke die Eingabetaste oder klicke, um fortzufahren",
   Continue: "Weiter",
   "QUESTION {number} / {total}": "FRAGE {number} / {total}",
@@ -186,8 +184,7 @@ export const german: Readonly<Record<string, string>> = {
   "The largest dolphin species": "Die größte Delfinart",
   "A small shark": "Ein kleiner Hai",
   "A type of seal": "Eine Robbenart",
-  "How deep does the leatherback sea turtle often dive?":
-    "Wie tief taucht die Lederschildkröte häufig?",
+  "How deep can the leatherback sea turtle dive?": "Wie tief kann die Lederschildkröte tauchen?",
   "More than 1 km": "Tiefer als 1 km",
   "Only 10 m": "Nur 10 m",
   "It cannot dive": "Sie kann nicht tauchen",
@@ -202,7 +199,7 @@ export const german: Readonly<Record<string, string>> = {
   Blue: "Blau",
   "What does the tripod fish use its stilts for?":
     "Wofür nutzt der Dreifußfisch seine langen Flossenstrahlen?",
-  "Walking on the ocean floor": "Zum Laufen auf dem Meeresboden",
+  "Standing on the ocean floor": "Zum Stehen auf dem Meeresboden",
   "Catching birds": "Zum Fangen von Vögeln",
   "Fighting sharks": "Zur Abwehr von Haien",
   "Which statement about comb jellies is true?": "Welche Aussage über Rippenquallen stimmt?",

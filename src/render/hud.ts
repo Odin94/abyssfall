@@ -162,7 +162,7 @@ export function drawHud() {
 function drawAnimalFact(r: Run) {
   if (!r.fact) return;
   const age = game.time - r.fact.t0;
-  const dur = 7;
+  const dur = r.fact.until - r.fact.t0;
   const { id } = r.fact;
   const fact = sightingText(id);
   const f = id === "anglerfish" ? (anglerFrames[0]?.image ?? IMG.angler) : animalFrames[id]?.[0];

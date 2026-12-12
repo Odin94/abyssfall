@@ -88,6 +88,7 @@ export function createRun(levels: MetaProgress["lv"]): Run {
     saidFirstDist: false,
     said50: false,
     seenAnimals: {},
+    animalCount: {},
     factQueue: [],
     fact: null,
     cause: "",

@@ -1,11 +1,34 @@
-import { ANIMAL_DEFS, ANIMAL_IDS, type AnimalId } from "./animals.ts";
+import { ANIMAL_DEFS, ANIMAL_IDS, swimSpeed, type AnimalId } from "./animals.ts";
 import type { PickupType, Run } from "./types.ts";
 import { DARK_GAME_DEPTH, H, MAZE_DEPTH, PX, W, WALL } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
 import { game, getRun } from "./state.ts";
 import { lerp } from "./math.ts";
 
-export function spawnEntity(forceFriendly = false) {
+// Every species should be met at least this often on a full dive.
+export const ANIMAL_QUOTA = 2;
+
+// The depth the diver will have reached when a spawn now has scrolled up to them,
+// so the right animals arrive at the right depth.
+export function arrivalDepth(run: Run) {
+  const travel = (H + 120 - 380) / (run.sink * PX);
+  return run.depth + run.sink * depthRateMul(run.depth) * travel;
+}
+
+// Species not yet met ANIMAL_QUOTA times whose depth range is about to run out
+// before the diver can meet them that often.
+export function animalRunningOut(run: Run) {
+  const pd = arrivalDepth(run);
+  const metresPerSecond = run.sink * depthRateMul(pd);
+  return ANIMAL_IDS.find((id) => {
+    const { min, max } = ANIMAL_DEFS[id];
+    const owed = ANIMAL_QUOTA - (run.animalCount[id] ?? 0);
+    // Allow about 3 s per appearance still owed.
+    return owed > 0 && pd >= min && pd <= max && (max - pd) / metresPerSecond < owed * 3;
+  });
+}
+
+export function spawnEntity(forceFriendly = false, forceSpecies?: AnimalId) {
   const run = getRun();
   const d = run.depth;
   const threat = run.dist / 100;
@@ -16,14 +39,18 @@ export function spawnEntity(forceFriendly = false) {
 
   // Peaceful wildlife is common in calm water, but grows scarce as the trench is disturbed.
   const friendlyChance = d > 60 ? 0.3 * (1 - threat * 0.6) : 0;
-  if (forceFriendly || roll < friendlyChance) {
-    // Plan ahead: pick species for the depth the diver will be at when this spawn
-    // scrolls up to them, so the right animals arrive at the right depth.
-    const travel = (H + 120 - 380) / (run.sink * PX);
-    const pd = d + run.sink * depthRateMul(d) * travel;
+  if (forceSpecies || forceFriendly || roll < friendlyChance) {
+    // Plan ahead: pick species for the depth the diver will be at on arrival.
+    const pd = arrivalDepth(run);
     // Only the Meshy animals (the ones with fun facts) appear.
     const pool = ANIMAL_IDS.filter((id) => pd >= ANIMAL_DEFS[id].min && pd <= ANIMAL_DEFS[id].max);
-    species = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "amphipod";
+    // Species not yet met often enough come first.
+    const owed = pool.filter((id) => (run.animalCount[id] ?? 0) < ANIMAL_QUOTA);
+    const choices = owed.length ? owed : pool;
+    species =
+      forceSpecies ??
+      (choices.length ? choices[Math.floor(Math.random() * choices.length)] : "amphipod");
+    run.animalCount[species] = (run.animalCount[species] ?? 0) + 1;
   } else {
     roll = (roll - friendlyChance) / (1 - friendlyChance);
     let jellyChance = 0;
@@ -51,7 +78,10 @@ export function spawnEntity(forceFriendly = false) {
   const dir = Math.random() < 0.5 ? -1 : 1;
   const y = H + 120;
   if (species) {
-    const size = ANIMAL_DEFS[species].size * (0.92 + Math.random() * 0.16);
+    const def = ANIMAL_DEFS[species];
+    const [small, large] = "sizes" in def ? def.sizes : [0.92, 1.08];
+    const size = def.size * (small + Math.random() * (large - small));
+    const [slow, fast] = "pace" in def ? def.pace : [1, 1];
     const half = size / 2 + 10;
     game.entities.push({
       type: "friendly",
@@ -61,24 +91,30 @@ export function spawnEntity(forceFriendly = false) {
       size,
       rad: size * (species === "comb" ? 0.4 : 0.2),
       t,
+      anim: t * def.fps,
       dir,
       cautious: false,
+      alert: 0,
       panicked: false,
       panicFlash: 0,
-      swim: 35 + Math.random() * 35,
+      // The species' own pace, give or take 15%.
+      swim: swimSpeed(def.speed) * (0.85 + Math.random() * 0.3),
+      pace: slow + Math.random() * (fast - slow),
       phase: Math.random() * Math.PI * 2,
     });
   } else if (type === "rock") {
     const size = 120 + Math.random() * 90;
     game.entities.push({ type, x, y, t, size, rad: size * 0.38, rot: Math.random() * 6 });
   } else if (type === "jelly") {
+    // Stinging comb jellies of every size, drawn 64 to 115 px wide.
+    const size = 56 + Math.random() * 44;
     game.entities.push({
       type,
       x,
       y,
       t,
-      size: 100,
-      rad: 36,
+      size,
+      rad: size * 0.36,
       hue: Math.random() < 0.5 ? "120,255,255" : "255,120,240",
     });
   } else {

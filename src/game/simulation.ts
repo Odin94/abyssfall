@@ -194,10 +194,15 @@ export function update(dt: number) {
   }
   if (game.run && game.mode !== "title" && game.mode !== "intro") {
     const run = game.run;
-    if (run.fact && game.time - run.fact.t0 >= 7) run.fact = null;
+    // A waiting introduction cuts the one on screen short (after at least 2.5 s), so
+    // each animal is introduced while it is still in view.
+    if (run.fact && run.factQueue.length) {
+      run.fact.until = Math.min(run.fact.until, Math.max(game.time + 0.5, run.fact.t0 + 2.5));
+    }
+    if (run.fact && game.time >= run.fact.until) run.fact = null;
     if (!run.fact) {
       const id = run.factQueue.shift();
-      if (id) run.fact = { id, t0: game.time };
+      if (id) run.fact = { id, t0: game.time, until: game.time + 7 };
     }
   }
   for (const k in input.pressed) {

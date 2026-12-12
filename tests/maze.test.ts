@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { H, MAZE_DEPTH, MAZE_JELLY_SIZE, PLAYER_Y, W } from "../src/game/constants.ts";
+import {
+  H,
+  MAZE_DEPTH,
+  MAZE_JELLY_MAX,
+  MAZE_JELLY_MIN,
+  PLAYER_Y,
+  W,
+} from "../src/game/constants.ts";
 import { startMaze, touchesMazeJelly, updateMaze } from "../src/game/maze.ts";
 import { createRun, game } from "../src/game/state.ts";
 
@@ -44,12 +51,26 @@ test("maze collision keeps the original circular reach and strict edge", () => {
     x: x + 40,
     y: PLAYER_Y + 40,
     rad: 26,
-    size: MAZE_JELLY_SIZE,
+    size: 84,
     t: 0,
   };
   assert.ok(touchesMazeJelly(jelly, x));
   assert.equal(touchesMazeJelly({ ...jelly, x: x + 42, y: PLAYER_Y + 42 }, x), false);
   assert.equal(touchesMazeJelly({ ...jelly, x, y: PLAYER_Y + 58 }, x), false);
+});
+
+test("the swarm mixes jellies of every size, each touched at its own reach", () => {
+  const run = createRun({});
+  run.depth = MAZE_DEPTH;
+  startMaze(run);
+  const maze = run.maze;
+  assert.ok(maze);
+  for (let i = 0; i < 6; i++) updateMaze(run, maze, 0.3, 300);
+  const jellies = game.entities.filter((entity) => entity.type === "mazeJelly");
+  const sizes = jellies.map(({ size }) => size);
+  assert.ok(sizes.every((size) => size >= MAZE_JELLY_MIN && size <= MAZE_JELLY_MAX));
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) > 20);
+  assert.ok(jellies.every(({ size, rad }) => Math.abs(rad - size * 0.31) < 1e-9));
 });
 
 test("entering the comb jelly swarm clears existing invincibility", () => {

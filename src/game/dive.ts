@@ -1,6 +1,7 @@
 import { t } from "../i18n/index.ts";
 import { playSfx, playVoice } from "../assets/audio.ts";
 import { held, hit } from "../platform/input.ts";
+import { ANIMAL_DEFS } from "./animals.ts";
 import { advanceBeast } from "./beast.ts";
 import { BOTTOM, DARK_GAME_DEPTH, H, MAZE_DEPTH, PLAYER_Y, PX, W } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
@@ -11,7 +12,13 @@ import { startDarkGame, startQuiz, updateDarkGame } from "./minigames.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { wallInset } from "./rules.ts";
 import { damage, die, disturb, openChoice } from "./run-events.ts";
-import { depthRateMul, inSafeLookahead, spawnEntity, spawnPickup } from "./spawning.ts";
+import {
+  animalRunningOut,
+  depthRateMul,
+  inSafeLookahead,
+  spawnEntity,
+  spawnPickup,
+} from "./spawning.ts";
 import { game, getRun } from "./state.ts";
 import type { Entity, Run } from "./types.ts";
 
@@ -173,6 +180,12 @@ export function updatePlay(dt: number) {
     }
     // Keep sea life around: always at least one (two in the shallows) animal on its way.
     r.lifeT -= dt;
+    // Every species should be met twice: one about to leave its depth range comes now.
+    const due = r.lifeT <= 0 && !safeLookahead ? animalRunningOut(r) : undefined;
+    if (due) {
+      spawnEntity(true, due);
+      r.lifeT = 1;
+    }
     if (r.lifeT <= 0 && !safeLookahead) {
       const want = r.depth < 600 ? 2 : 1;
       let have = 0;
@@ -223,6 +236,13 @@ export function updatePlay(dt: number) {
   updateEntities(r, dt, scroll);
 }
 
+// Queues the "new sighting" card the first time an animal is seen on a dive.
+function introduce(r: Run, id: Run["factQueue"][number]) {
+  if (r.seenAnimals[id]) return;
+  r.seenAnimals[id] = true;
+  r.factQueue.push(id);
+}
+
 function updateEntities(r: Run, dt: number, scroll: number) {
   const scrollStep = scroll * dt;
   for (const e of game.entities) {
@@ -230,6 +250,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
     if (e.type === "mazeJelly") {
       e.y -= scrollStep;
       if (touchesMazeJelly(e, r.x)) collide(e);
+      if (e.y < H - 80 && e.y > 0) introduce(r, "comb");
       continue;
     }
     e.y -= e.type === "rock" && e.darkRock ? e.vy * dt : scrollStep;
@@ -240,6 +261,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
       e.x += e.dir * 380 * dt;
       e.y -= 40 * dt;
     } else if (e.type === "friendly") {
+      e.anim += dt * ANIMAL_DEFS[e.species].fps * e.pace * (e.panicked ? 2 : 1);
       // Animals never turn around: they always swim the way they face (e.dir).
       if (e.panicked) {
         e.y -= 330 * dt;
@@ -263,10 +285,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
     const distSquared = (e.x - r.x) ** 2 + (e.y - PLAYER_Y) ** 2;
     if (e.type === "pet" && !e.spotted && e.y < H - 80) {
       e.spotted = true;
-      if (!r.seenAnimals.anglerfish) {
-        r.seenAnimals.anglerfish = true;
-        r.factQueue.push("anglerfish");
-      }
+      introduce(r, "anglerfish");
     }
     if (
       e.type === "friendly" &&
@@ -276,13 +295,17 @@ function updateEntities(r: Run, dt: number, scroll: number) {
       (e.lightFade ?? 1) > 0.3
     ) {
       e.spotted = true;
-      if (!r.seenAnimals[e.species]) {
-        r.seenAnimals[e.species] = true;
-        r.factQueue.push(e.species);
-      }
+      introduce(r, e.species);
+    }
+    // Stinging jellies and maze jellies are comb jellies too: the first one seen
+    // introduces them.
+    if (e.type === "jelly" && e.y < H - 80 && e.y > 0) {
+      introduce(r, "comb");
     }
     if (e.type === "friendly") {
-      e.cautious = !e.panicked && distSquared < (e.rad + 230) ** 2;
+      // A little extra room to calm down keeps it from flickering at the edge.
+      e.cautious = !e.panicked && distSquared < (e.rad + (e.cautious ? 260 : 230)) ** 2;
+      e.alert += ((e.cautious ? 1 : 0) - e.alert) * Math.min(1, dt * 6);
       if (!e.panicked && distSquared < (e.rad + 92) ** 2) {
         e.panicked = true;
         e.panicFlash = 0.55;

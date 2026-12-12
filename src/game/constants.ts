@@ -13,7 +13,9 @@ export const DARK_GAME_DEPTH = 1050;
 export const DARK_ROWS = 5;
 
 export const MAZE_DEPTH = 5000;
-export const MAZE_JELLY_SIZE = 84;
+// Maze jellies come in every size between these (drawn width, px).
+export const MAZE_JELLY_MIN = 64;
+export const MAZE_JELLY_MAX = 108;
 
 export const WATERLINE = 470;
 export const BOAT_X = W / 2 + 330;

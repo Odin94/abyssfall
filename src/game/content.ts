@@ -96,7 +96,7 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     ],
     [
       "leatherback",
-      "How deep does the leatherback sea turtle often dive?",
+      "How deep can the leatherback sea turtle dive?",
       "More than 1 km",
       "Only 10 m",
       "It cannot dive",
@@ -112,7 +112,7 @@ export const QUIZ_BANK: [AnimalId | "anglerfish" | `m${number}`, string, string,
     [
       "tripod",
       "What does the tripod fish use its stilts for?",
-      "Walking on the ocean floor",
+      "Standing on the ocean floor",
       "Catching birds",
       "Fighting sharks",
     ],
@@ -143,9 +143,8 @@ export const OCTO_SPEECH = [
   "But you came here in a brave effort to save your species from a threat you call “climate change.” I want to reward that bravery.",
   "I am very powerful, and I could help you save your world, but only if you prove that you also have an appreciation for my world…",
   "Otherwise, I will eat you.",
-  "So, little diver\u2026 answer my questions about the deep. Get them all right, and I will help you. Get one wrong, and you are dinner.",
 ];
-// Pages 0..3 are the transcription of the final voice line; skipping past page 3 cuts the audio.
+// The pages are the transcription of the final voice line; skipping past page 3 cuts the audio.
 export const OCTO_VOICE_LAST_PAGE = 3;
 
 export const RIDDLES = [

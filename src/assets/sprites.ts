@@ -1,6 +1,6 @@
 import { ANIMAL_DEFS, ANIMAL_IDS, type AnimalId } from "../game/animals.ts";
 import { loadImage } from "./urls.ts";
-import { sliceAnglerSheet, sliceAnimalSheet, type AnglerFrame } from "./sprite-sheets.ts";
+import { sliceAnglerSheet, sliceAnimalGrid, type AnglerFrame } from "./sprite-sheets.ts";
 
 export const IMG = {
   diver: loadImage("diver.webp"),
@@ -23,6 +23,7 @@ anglerSheet.addEventListener("load", () => {
 });
 
 // ---------- deep-sea animals ----------
+// Each sheet already holds the finished swim cycle (see the animal viewer).
 export const animalFrames: Partial<Record<AnimalId, HTMLCanvasElement[]>> = {};
 
 for (const id of ANIMAL_IDS) {
@@ -30,8 +31,7 @@ for (const id of ANIMAL_IDS) {
   const image = loadImage(def.src);
   image.addEventListener("load", () => {
     try {
-      const frames = sliceAnimalSheet(image, def);
-      animalFrames[id] = "sequence" in def ? def.sequence.map((index) => frames[index]) : frames;
+      animalFrames[id] = sliceAnimalGrid(image, def);
     } catch {
       animalFrames[id] = [];
     }

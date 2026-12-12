@@ -1,6 +1,6 @@
 import { t } from "../i18n/index.ts";
 import type { Maze, MazeJelly, Run } from "./types.ts";
-import { H, MAZE_JELLY_SIZE, PLAYER_Y, W } from "./constants.ts";
+import { H, MAZE_JELLY_MAX, MAZE_JELLY_MIN, PLAYER_Y, W } from "./constants.ts";
 import { burst, pop } from "./effects.ts";
 import { game } from "./state.ts";
 import { laneGeom } from "./rules.ts";
@@ -59,13 +59,15 @@ export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
       const open = gaps.some((g) => Math.abs(x - g) < (off > 0 ? 130 : MAZE_GAP / 2));
       if (open) continue;
       const jx = x + (Math.random() - 0.5) * 14;
+      // A swarm of every size, from young jellies to full-grown ones.
+      const size = MAZE_JELLY_MIN + Math.random() * (MAZE_JELLY_MAX - MAZE_JELLY_MIN);
       game.entities.push({
         type: "mazeJelly",
         x: jx,
         y: y + (Math.random() - 0.5) * 14,
         t: Math.random() * 6,
-        size: MAZE_JELLY_SIZE,
-        rad: 26,
+        size,
+        rad: size * 0.31,
       });
     }
     m.row++;

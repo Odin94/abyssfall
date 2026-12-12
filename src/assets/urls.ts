@@ -1,5 +1,9 @@
 const assetUrls = import.meta.glob<string>(
-  ["../../assets/*.{jpeg,mp3,png,webp}", "../../assets/new_assets/*.png"],
+  [
+    "../../assets/*.{jpeg,mp3,png,webp}",
+    "../../assets/new_assets/*.png",
+    "../../assets/animals/*.webp",
+  ],
   {
     eager: true,
     import: "default",
@@ -7,6 +11,7 @@ const assetUrls = import.meta.glob<string>(
   },
 );
 
+// Paths are relative to assets/.
 export function assetUrl(path: string): string | undefined {
   return assetUrls[`../../assets/${path}`];
 }

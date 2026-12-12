@@ -27,11 +27,75 @@ export function drawAnimal(
   w: number,
   rot: number,
   flip: boolean,
+  blend = false,
 ) {
-  const f = frames?.[frameIdx % frames.length];
-  if (!f) return;
+  if (!frames?.length) return;
+  const f = frames[Math.floor(frameIdx) % frames.length];
   const h = (w * f.height) / f.width;
-  drawRotatedSprite(f, x, y, w, h, rot, flip);
+  const image = blend ? blendFrames(frames, frameIdx) : f;
+  drawRotatedSprite(image, x, y, w, h, rot, flip);
+}
+
+const blendContexts = new Map<string, CanvasRenderingContext2D>();
+
+// Cross-fades from pose floor(frameIdx) to the next by the fraction of frameIdx.
+// Frames must share one size. Returns a scratch canvas that the next call reuses,
+// so draw it before blending again. Drawing the mix once means a caller's glow is
+// cast by a single silhouette.
+export function blendFrames(frames: CanvasImageSource[], frameIdx: number): CanvasImageSource {
+  const index = Math.floor(frameIdx);
+  const current = frames[index % frames.length] as HTMLCanvasElement;
+  return mixImages(current, frames[(index + 1) % frames.length], frameIdx - index);
+}
+
+// Cross-fades from one image to another of the same size, on the same scratch
+// canvases as blendFrames.
+export function mixImages(
+  current: HTMLCanvasElement,
+  next: CanvasImageSource,
+  mix: number,
+): CanvasImageSource {
+  if (mix < 0.02) return current;
+  if (mix > 0.98) return next;
+  const { width, height } = current;
+  const key = `${width}x${height}`;
+  let context = blendContexts.get(key);
+  if (!context) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    context = get2d(canvas);
+    blendContexts.set(key, context);
+  } else {
+    context.globalCompositeOperation = "source-over";
+    context.globalAlpha = 1;
+    context.clearRect(0, 0, width, height);
+  }
+  // Adding the weighted poses gives (1 - mix) * this + mix * next, so the shared
+  // body stays opaque while the old fin fades out as the new one fades in.
+  context.globalAlpha = 1 - mix;
+  context.drawImage(current, 0, 0);
+  context.globalCompositeOperation = "lighter";
+  context.globalAlpha = mix;
+  context.drawImage(next, 0, 0);
+  return context.canvas;
+}
+
+const mirrored = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
+// A left-right mirrored copy of an image, made once.
+export function mirror(image: HTMLCanvasElement) {
+  let copy = mirrored.get(image);
+  if (!copy) {
+    copy = document.createElement("canvas");
+    copy.width = image.width;
+    copy.height = image.height;
+    const context = get2d(copy);
+    context.scale(-1, 1);
+    context.drawImage(image, -image.width, 0);
+    mirrored.set(image, copy);
+  }
+  return copy;
 }
 
 export function drawAnglerFrame(

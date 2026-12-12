@@ -41,10 +41,16 @@ export type Entity = EntityBase &
     | {
         type: "friendly";
         species: AnimalId;
+        // Animation clock in frames. Speeding it up while panicked keeps the pose continuous.
+        anim: number;
         dir: number;
         phase: number;
         swim: number;
+        // How fast this one plays its swim cycle, relative to the sheet.
+        pace: number;
         cautious: boolean;
+        // Eases toward 1 while cautious and back to 0, so the wary look fades in and out.
+        alert: number;
         panicked: boolean;
         panicFlash: number;
         spotted?: boolean;
@@ -179,7 +185,10 @@ export interface Run {
   saidFirstDist: boolean;
   said50: boolean;
   seenAnimals: Partial<Record<Sighting, true>>;
+  // How often each species has appeared this dive.
+  animalCount: Partial<Record<AnimalId, number>>;
   factQueue: Sighting[];
-  fact: { id: Sighting; t0: number } | null;
+  // The sighting on screen, from t0 until `until` (cut short when another waits).
+  fact: { id: Sighting; t0: number; until: number } | null;
   cause: string;
 }
