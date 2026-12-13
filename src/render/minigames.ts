@@ -4,7 +4,7 @@ import { ctx } from "../platform/canvas.ts";
 import { game, getRun } from "../game/state.ts";
 import { t } from "../i18n/index.ts";
 import { panel, wrapText } from "./ui.ts";
-import { INK, fitFont, surfaceText } from "./text.ts";
+import { CAPTION_W, INK, fitFont, surfaceText, surfaceWrapped } from "./text.ts";
 
 const MAZE_TEXT_TIME = 3.5;
 
@@ -16,12 +16,12 @@ export function drawMazeText() {
   const age = MAZE_TEXT_TIME - m.textT;
   ctx.globalAlpha = Math.min(1, m.textT);
   ctx.textAlign = "center";
-  ctx.font = `56px ${DISPLAY}`;
+  fitFont(t("Comb Jelly Swarm"), "400", 56, DISPLAY, CAPTION_W);
   ctx.fillStyle = INK.bone;
   surfaceText(t("Comb Jelly Swarm"), W / 2, 200, age);
   ctx.font = `700 26px ${BODY}`;
   ctx.fillStyle = INK.narrator;
-  surfaceText(t(MAZE_INSTRUCTIONS), W / 2, 250, age - 0.5, 0.012);
+  surfaceWrapped(t(MAZE_INSTRUCTIONS), W / 2, 250, CAPTION_W, 34, age - 0.5, 0.012);
   ctx.restore();
 }
 
@@ -33,7 +33,7 @@ export function drawDarkGame() {
   ctx.save();
   ctx.globalAlpha = a;
   ctx.textAlign = "center";
-  fitFont(t(d.text), "400", 64, DISPLAY, W - 100);
+  fitFont(t(d.text), "400", 64, DISPLAY, CAPTION_W);
   // The guiding voice speaks in the octopus's colour, a quiet hint before the reveal.
   ctx.fillStyle = INK.octopus;
   surfaceText(t(d.text), W / 2, 315, game.time - d.textAt, 0.022);

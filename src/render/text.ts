@@ -15,6 +15,10 @@ export const INK = {
   safe: "#9df5cf",
 };
 
+// Width of the column that captions centred near the top may use. It keeps clear of the
+// depth readout on the left and the creature camera on the right.
+export const CAPTION_W = 880;
+
 const STAGGER = 0.028;
 const RISE = 10;
 const FADE = 0.38;

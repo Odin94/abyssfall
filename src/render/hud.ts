@@ -1,10 +1,11 @@
+import { captionShowing } from "../game/captions.ts";
 import { beastGap } from "../game/beast.ts";
 import type { Run } from "../game/types.ts";
 import { animalFrames, eelFrames, IMG, anglerFrames } from "../assets/sprites.ts";
 import { BODY, BOTTOM, DISPLAY, H, W } from "../game/constants.ts";
 import { MILESTONES, zoneAt } from "../game/content.ts";
 import { SCHEDULE, upcomingEvent } from "../game/schedule.ts";
-import { INK, fitFont, surfaceText, trackedText } from "./text.ts";
+import { INK, fitFont, surfaceText, trackedText, CAPTION_W } from "./text.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx, viewport } from "../platform/canvas.ts";
@@ -158,7 +159,7 @@ export function drawHud() {
 }
 
 function drawAnimalFact(r: Run) {
-  if (!r.fact) return;
+  if (!r.fact || captionShowing(r)) return;
   const age = game.time - r.fact.t0;
   const dur = r.fact.until - r.fact.t0;
   const { id } = r.fact;
@@ -322,7 +323,7 @@ export function drawNarration(n: NonNullable<Run["narration"]>) {
   ctx.textAlign = "center";
   ctx.fillStyle = INK.bone;
   const title = t(n.m.title) + " · " + milestoneDepth(n.m);
-  fitFont(title, "400", 64, DISPLAY, W - 120);
+  fitFont(title, "400", 64, DISPLAY, CAPTION_W);
   surfaceText(title, W / 2, bh - 60, age - 0.2);
   ctx.fillStyle = INK.narrator;
   n.m.facts.forEach((f, i) => {

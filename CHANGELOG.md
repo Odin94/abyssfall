@@ -5,6 +5,7 @@
 - Behind the closing scenes the trench keeps drifting and the music fades out, instead of the game freezing the moment you die.
 - The closing scenes no longer stutter in Firefox-based browsers such as Zen: they avoid effects those browsers draw slowly and stop drawing the dive once the screen has gone dark.
 - On screens wider than 16:9 the scene now runs to the window's edges instead of leaving black bars at the sides.
+- Milestone banners, event titles and instructions now stay clear of the depth readout and the creature camera, and new sighting cards wait until those captions are gone.
 - Esc pauses the dive at any point, with Resume and End dive (touch screens get a pause button).
 - New special event: the Trench Quake at 8,500 m, where the walls close in and boulders break loose.
 - A wrong quiz answer is now judged in place: the octopus flushes red and explains the right answer before ending the run. The quiz card has a new, calmer look without the header or question counter.

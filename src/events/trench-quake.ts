@@ -10,7 +10,7 @@ import type { Run } from "../game/types.ts";
 import { t } from "../i18n/index.ts";
 import { ctx } from "../platform/canvas.ts";
 import { drawSprite } from "../render/sprites.ts";
-import { INK, surfaceText } from "../render/text.ts";
+import { CAPTION_W, INK, fitFont, surfaceText, surfaceWrapped } from "../render/text.ts";
 import type { SpecialEvent } from "./types.ts";
 
 // Trench Quake: the plates grind, both walls close in and boulders break loose
@@ -200,11 +200,11 @@ export const trenchQuake: SpecialEvent = {
     ctx.globalAlpha = a;
     ctx.textAlign = "center";
     ctx.fillStyle = INK.bone;
-    ctx.font = `56px ${DISPLAY}`;
+    fitFont(t(TITLE), "400", 56, DISPLAY, CAPTION_W);
     surfaceText(t(TITLE), W / 2, 200, s.t);
     ctx.font = `700 26px ${BODY}`;
     ctx.fillStyle = INK.narrator;
-    surfaceText(t(INSTRUCTIONS), W / 2, 250, s.t - 0.5, 0.012);
+    surfaceWrapped(t(INSTRUCTIONS), W / 2, 250, CAPTION_W, 34, s.t - 0.5, 0.012);
     ctx.restore();
   },
 
