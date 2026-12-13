@@ -39,7 +39,7 @@ function makeOptions(q: string, correct: string, wrongs: string[], fact: string)
 const SWIM_START = { x: W / 2, y: 735 };
 const SWIM_SPEED = 2600;
 // How long the diver has to stay in an answer to choose it.
-export const SWIM_DWELL = 0.6;
+export const SWIM_DWELL = 1.2;
 
 export function startQuiz() {
   const run = getRun();

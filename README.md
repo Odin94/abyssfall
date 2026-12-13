@@ -24,7 +24,7 @@ final quiz, plus the self-contained events in `src/events`. To remove one of tho
 in `src/events/index.ts` and its file.
 
 Type `jelly` on the title screen for shortcuts straight into each event and to switch between the
-four final quiz styles. Practice runs return to the title afterwards and award no XP.
+two final quiz styles (Swim, the default, and Pool). Practice runs return to the title afterwards and award no XP.
 
 ## Audio credits
 

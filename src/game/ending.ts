@@ -2,7 +2,7 @@ import { playSting, setDrone, stopStings, type Sting } from "../assets/audio.ts"
 import { stopExtraEvents } from "../events/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
-import { LOG_AGAIN_BTN, LOG_TITLE_BTN } from "./layout.ts";
+import { LOG_BTN } from "./layout.ts";
 import { inRect } from "./math.ts";
 import { game } from "./state.ts";
 import type { EndingKind } from "./types.ts";
@@ -39,16 +39,6 @@ export function toTitle() {
   canvas.style.cursor = "default";
 }
 
-export function diveAgain() {
-  stopStings();
-  game.ending = null;
-  setDrone(false);
-  canvas.style.cursor = "default";
-  game.mode = "intro";
-  game.introT = 0;
-  game.splashed = false;
-}
-
 export function updateEnding(dt: number) {
   const e = game.ending;
   if (!e) return;
@@ -70,15 +60,10 @@ export function updateEnding(dt: number) {
   }
   setDrone(game.mode === "dead");
   if (e.t - SEQUENCE[e.kind] < 0.3) return;
-  // A practice run only offers the way back to the title, on the main button.
-  const practice = !!game.run?.practice;
-  const a = LOG_AGAIN_BTN;
-  const b = LOG_TITLE_BTN;
-  const overMain = inRect(input.mouse, a.x, a.y, a.w, a.h);
-  const overTitle = !practice && inRect(input.mouse, b.x, b.y, b.w, b.h);
-  canvas.style.cursor = overMain || overTitle ? "pointer" : "default";
-  const main = hit("Enter") || inRect(input.clickPos, a.x, a.y, a.w, a.h);
-  const title = hit("Escape") || (!practice && inRect(input.clickPos, b.x, b.y, b.w, b.h));
-  if (title || (main && practice)) toTitle();
-  else if (main) diveAgain();
+  const r = LOG_BTN;
+  const over = inRect(input.mouse, r.x, r.y, r.w, r.h);
+  canvas.style.cursor = over ? "pointer" : "default";
+  if (hit("Enter") || hit("Escape") || hit("Space") || inRect(input.clickPos, r.x, r.y, r.w, r.h)) {
+    toTitle();
+  }
 }

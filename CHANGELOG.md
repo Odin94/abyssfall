@@ -1,11 +1,14 @@
 # Changelog
 
 - Each way of dying now has its own short closing scene with quiet sound: the octopus inks you after a wrong answer, the woken creature swallows you, and running out of air fades the lamp to a single point.
-- The end screen is now a dive log with your depth on the trench gauge, the events you cleared, your record, and the XP you earned line by line. Dive again straight from it.
+- The end screen is now a dive log with your depth on the trench gauge, the events you cleared, your record, and the XP you earned line by line. It leads back to the title.
+- Behind the closing scenes the trench keeps drifting and the music fades out, instead of the game freezing the moment you die.
 - Esc pauses the dive at any point, with Resume and End dive (touch screens get a pause button).
-- New special events: False Lights at 2,600 m, where your anglerfish hides among lures, and the Trench Quake at 8,500 m, where the walls close in and boulders break loose.
+- New special event: the Trench Quake at 8,500 m, where the walls close in and boulders break loose.
 - A wrong quiz answer is now judged in place: the octopus flushes red and explains the right answer before ending the run. The quiz card has a new, calmer look without the header or question counter.
+- In the final quiz you now swim your diver into an answer and stay there to choose it. The classic list is still available from the `jelly` menu.
 - Text now surfaces letter by letter, and cards share one quieter style.
+- The game waits for its fonts before drawing, so text no longer changes typeface on first load.
 
 - Removed the lag in the comb jelly swarm by drawing its jellies far more efficiently.
 - New sighting cards now wait for the one on screen to finish instead of cutting it short.

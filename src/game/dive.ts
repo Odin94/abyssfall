@@ -223,17 +223,7 @@ export function updatePlay(dt: number) {
     r.pearlT = 18 + Math.random() * 10;
     spawnPickup("pearl");
   }
-  if (r.pet) {
-    r.pet.angle = (r.pet.angle + dt * 1.05 + Math.PI * 2) % (Math.PI * 2);
-    const orbitLimit = Math.max(65, wallInset(r.depth) + 72);
-    const targetX = Math.max(
-      orbitLimit,
-      Math.min(W - orbitLimit, r.x + Math.cos(r.pet.angle) * 105),
-    );
-    const targetY = PLAYER_Y + Math.sin(r.pet.angle) * 55;
-    r.pet.x += (targetX - r.pet.x) * Math.min(1, dt * 4.2);
-    r.pet.y += (targetY - r.pet.y) * Math.min(1, dt * 4.2);
-  }
+  orbitPet(r, dt);
 
   // boss
   if (bossOn) {
@@ -241,6 +231,75 @@ export function updatePlay(dt: number) {
   }
 
   updateEntities(r, dt, scroll);
+}
+
+function orbitPet(r: Run, dt: number) {
+  if (!r.pet) return;
+  r.pet.angle = (r.pet.angle + dt * 1.05 + Math.PI * 2) % (Math.PI * 2);
+  const orbitLimit = Math.max(65, wallInset(r.depth) + 72);
+  const targetX = Math.max(orbitLimit, Math.min(W - orbitLimit, r.x + Math.cos(r.pet.angle) * 105));
+  const targetY = PLAYER_Y + Math.sin(r.pet.angle) * 55;
+  r.pet.x += (targetX - r.pet.x) * Math.min(1, dt * 4.2);
+  r.pet.y += (targetY - r.pet.y) * Math.min(1, dt * 4.2);
+}
+
+function keepOnScreen() {
+  retain(
+    game.entities,
+    (e) => !e.dead && e.y > -300 && e.y < H + 500 && e.x > -400 && e.x < W + 400,
+  );
+}
+
+// Behind a closing scene the trench keeps moving and coasts to a stop, so the dive
+// doesn't look frozen. Nothing can touch the diver any more.
+export function driftWorld(dt: number, since: number) {
+  const r = getRun();
+  const sinkMs = r.boss || r.atBottom ? 0 : r.sink;
+  const scroll = sinkMs * PX * Math.exp(-since * 1.6);
+  r.wallOff += scroll * dt;
+  r.vx *= Math.pow(0.02, dt);
+  const inset = Math.max(0, wallInset(r.depth));
+  r.x = Math.max(inset + 40, Math.min(W - inset - 40, r.x + r.vx * dt));
+  orbitPet(r, dt);
+  for (const e of game.entities) moveEntity(e, r, dt, scroll * dt);
+  keepOnScreen();
+}
+
+function moveEntity(e: Entity, r: Run, dt: number, scrollStep: number) {
+  e.t += dt;
+  if (e.type === "mazeJelly") {
+    e.y -= scrollStep;
+    return;
+  }
+  e.y -= e.type === "rock" && e.darkRock ? e.vy * dt : scrollStep;
+  if (e.type === "jelly") {
+    e.x += Math.sin(e.t * 1.3) * 40 * dt;
+    e.y += Math.sin(e.t * 2) * 30 * dt - 20 * dt;
+  } else if (e.type === "eel") {
+    e.x += e.dir * 460 * dt;
+    e.y -= 40 * dt;
+  } else if (e.type === "friendly") {
+    e.anim += dt * ANIMAL_DEFS[e.species].fps * e.pace * (e.panicked ? 2 : 1);
+    // Animals never turn around: they always swim the way they face (e.dir).
+    if (e.panicked) {
+      e.y -= 330 * dt;
+      e.x += e.dir * 260 * dt;
+      e.panicFlash = Math.max(0, e.panicFlash - dt);
+    } else {
+      e.x += e.dir * e.swim * (e.cautious ? 2 : 1) * dt;
+      e.y += Math.sin(e.t * 1.7 + e.phase) * 22 * dt;
+    }
+  } else if (e.type === "pet" || e.type === "anchor") {
+    // Homes in on the diver so it can't be dodged.
+    const dx = r.x - e.x;
+    e.x += Math.sign(dx) * Math.min(Math.abs(dx), 1100 * dt);
+    if (e.y < PLAYER_Y) e.y = PLAYER_Y;
+  } else if (e.type === "boltLight") {
+    e.y += e.vy * dt;
+    e.x += e.vx * dt;
+  } else {
+    e.y += Math.sin(e.t * 2) * 15 * dt;
+  }
 }
 
 // Queues the "new sighting" card the first time an animal is seen on a dive.
@@ -253,41 +312,11 @@ function introduce(r: Run, id: Run["factQueue"][number]) {
 function updateEntities(r: Run, dt: number, scroll: number) {
   const scrollStep = scroll * dt;
   for (const e of game.entities) {
-    e.t += dt;
+    moveEntity(e, r, dt, scrollStep);
     if (e.type === "mazeJelly") {
-      e.y -= scrollStep;
       if (touchesMazeJelly(e, r.x)) collide(e);
       if (e.y < H - 80 && e.y > 0) introduce(r, "comb");
       continue;
-    }
-    e.y -= e.type === "rock" && e.darkRock ? e.vy * dt : scrollStep;
-    if (e.type === "jelly") {
-      e.x += Math.sin(e.t * 1.3) * 40 * dt;
-      e.y += Math.sin(e.t * 2) * 30 * dt - 20 * dt;
-    } else if (e.type === "eel") {
-      e.x += e.dir * 460 * dt;
-      e.y -= 40 * dt;
-    } else if (e.type === "friendly") {
-      e.anim += dt * ANIMAL_DEFS[e.species].fps * e.pace * (e.panicked ? 2 : 1);
-      // Animals never turn around: they always swim the way they face (e.dir).
-      if (e.panicked) {
-        e.y -= 330 * dt;
-        e.x += e.dir * 260 * dt;
-        e.panicFlash = Math.max(0, e.panicFlash - dt);
-      } else {
-        e.x += e.dir * e.swim * (e.cautious ? 2 : 1) * dt;
-        e.y += Math.sin(e.t * 1.7 + e.phase) * 22 * dt;
-      }
-    } else if (e.type === "pet" || e.type === "anchor") {
-      // Homes in on the diver so it can't be dodged.
-      const dx = r.x - e.x;
-      e.x += Math.sign(dx) * Math.min(Math.abs(dx), 1100 * dt);
-      if (e.y < PLAYER_Y) e.y = PLAYER_Y;
-    } else if (e.type === "boltLight") {
-      e.y += e.vy * dt;
-      e.x += e.vx * dt;
-    } else {
-      e.y += Math.sin(e.t * 2) * 15 * dt;
     }
     const distSquared = (e.x - r.x) ** 2 + (e.y - PLAYER_Y) ** 2;
     if (e.type === "pet" && !e.spotted && e.y < H - 80) {
@@ -329,10 +358,7 @@ function updateEntities(r: Run, dt: number, scroll: number) {
       disturb((4 + r.dist * 0.04) * dt);
     }
   }
-  retain(
-    game.entities,
-    (e) => !e.dead && e.y > -300 && e.y < H + 500 && e.x > -400 && e.x < W + 400,
-  );
+  keepOnScreen();
 }
 
 function collide(e: Entity) {

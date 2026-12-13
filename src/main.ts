@@ -17,4 +17,14 @@ function frame(now: number) {
   render();
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+
+// Web fonts load lazily on first use, so the first frames would show a fallback face and
+// cache its letter widths. Wait for them before drawing anything.
+const FONTS = ["700 20px Cinzel", "400 20px Lora", "700 20px Lora", "italic 400 20px Lora"];
+const FONT_WAIT_MS = 2500;
+Promise.race([
+  Promise.all(FONTS.map((font) => document.fonts.load(font))),
+  new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
+])
+  .catch(() => undefined)
+  .then(() => requestAnimationFrame(frame));

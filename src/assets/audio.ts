@@ -2,7 +2,10 @@ import { assetUrl } from "./urls.ts";
 
 const music = new Audio(assetUrl("abyss-music.mp3"));
 music.loop = true;
-music.volume = 0.5;
+const MUSIC_VOLUME = 0.5;
+const MUSIC_FADE_MS = 900;
+music.volume = MUSIC_VOLUME;
+let musicFade = 0;
 const sfx = {
   dash: new Audio(assetUrl("dash.mp3")),
   hit: new Audio(assetUrl("hit.mp3")),
@@ -69,19 +72,37 @@ export function setAudioPaused(on: boolean) {
   syncAudio();
 }
 
-// Stops the music, the voice and every sound effect, and keeps them quiet.
+function stopMusicFade() {
+  clearInterval(musicFade);
+  musicFade = 0;
+  music.volume = MUSIC_VOLUME;
+}
+
+// Keeps everything quiet until the next dive. The music fades out and a sound effect
+// already playing (the hit that ended the dive) finishes, so the end doesn't cut off.
 export function silenceAudio() {
   silenced = true;
-  music.pause();
   stopVoice();
-  for (const sound of Object.values(sfx)) sound.pause();
   for (const sound of Object.values(stings)) sound.pause();
+  stopMusicFade();
+  if (music.paused) return;
+  const start = performance.now();
+  musicFade = window.setInterval(() => {
+    const k = (performance.now() - start) / MUSIC_FADE_MS;
+    if (k >= 1 || !silenced) {
+      if (silenced) music.pause();
+      stopMusicFade();
+      return;
+    }
+    music.volume = MUSIC_VOLUME * (1 - k) ** 2;
+  }, 30);
 }
 
 // Lets sound play again (a new dive), and restarts the music if it was playing.
 export function allowAudio() {
   if (!silenced) return;
   silenced = false;
+  stopMusicFade();
   if (audioUnlocked) unlockAudio();
 }
 
@@ -182,10 +203,10 @@ function syncAudio() {
   if (canPlayAudio()) {
     if (audioUnlocked) unlockAudio();
     resumeVoice();
-  } else {
+  } else if (!canHear() || !musicFade) {
     music.pause();
     currentVoice?.audio.pause();
-    for (const sound of Object.values(sfx)) sound.pause();
+    if (!canHear()) for (const sound of Object.values(sfx)) sound.pause();
   }
   if (!canHear()) {
     drone.pause();

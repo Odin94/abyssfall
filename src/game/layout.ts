@@ -1,4 +1,4 @@
-import { BOAT_W, BOAT_X, H, JUMP_END, JUMP_START, W, WATERLINE } from "./constants.ts";
+import { BOAT_W, BOAT_X, JUMP_END, JUMP_START, W, WATERLINE } from "./constants.ts";
 import { game } from "./state.ts";
 import { META_DEFS } from "./progression.ts";
 import type { QuizStyle } from "./types.ts";
@@ -13,8 +13,8 @@ export function choiceRect(i: number) {
 export const DIVE_BTN = { x: W / 2 - 260, y: 935, w: 520, h: 100 };
 
 // Dive log, pause and title cheat menu buttons.
-export const LOG_AGAIN_BTN = { x: 700, y: 930, w: 400, h: 84 };
-export const LOG_TITLE_BTN = { x: 1130, y: 930, w: 300, h: 84 };
+// The dive log places its button under its last line, so its y is set while drawing.
+export const LOG_BTN = { x: 700, y: 900, w: 380, h: 68 };
 export const PAUSE_RESUME_BTN = { x: W / 2 - 320, y: 600, w: 300, h: 84 };
 export const PAUSE_END_BTN = { x: W / 2 + 20, y: 600, w: 300, h: 84 };
 export function eventMenuRect(i: number) {
@@ -32,12 +32,8 @@ export const RESET_NO = { x: W / 2 + 40, y: 600, w: 240, h: 80 };
 export function quizRect(i: number, style: QuizStyle = "pool") {
   const col = i - 1;
   switch (style) {
-    case "pearls":
-      return { x: W / 2 + col * 480 - 215, y: 690, w: 430, h: 270 };
-    case "subtitles":
-      return { x: W / 2 + col * 470 - 220, y: H - 168, w: 440, h: 80 };
     case "swim":
-      return { x: W / 2 + col * 560 - 210, y: 880, w: 420, h: 110 };
+      return { x: W / 2 + col * 600 - 280, y: 850, w: 560, h: 180 };
     default:
       return { x: W / 2 - 450, y: 690 + i * 96, w: 900, h: 80 };
   }

@@ -1,10 +1,9 @@
 import type { Run } from "../game/types.ts";
-import { falseLights } from "./false-lights.ts";
 import { trenchQuake } from "./trench-quake.ts";
 import type { SpecialEvent } from "./types.ts";
 
 // Extra special events. To drop one, delete its line here and its file.
-export const EXTRA_EVENTS: SpecialEvent[] = [falseLights, trenchQuake];
+export const EXTRA_EVENTS: SpecialEvent[] = [trenchQuake];
 
 export function activeExtra(run: Run) {
   return run.activeEvent ? EXTRA_EVENTS.find((e) => e.id === run.activeEvent) : undefined;

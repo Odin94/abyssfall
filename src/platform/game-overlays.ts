@@ -4,7 +4,7 @@ import { beastGap } from "../game/beast.ts";
 import { activeExtra } from "../events/index.ts";
 import { BOTTOM, CHALLENGE_AIR_LOSS } from "../game/constants.ts";
 import { MILESTONES, TITANIC_POWERS, ZONES, zoneAt } from "../game/content.ts";
-import { diveAgain, sequenceOver, toTitle } from "../game/ending.ts";
+import { sequenceOver, toTitle } from "../game/ending.ts";
 import { PRACTICE, startPractice } from "../game/practice.ts";
 import { SCHEDULE, upcomingEvent } from "../game/schedule.ts";
 import { QUIZ_STYLES, QUIZ_STYLE_NAMES, setQuizStyle, settings } from "../game/settings.ts";
@@ -290,14 +290,7 @@ function resultScreen() {
     element("p", "result-sightings", sightingsLine(run)),
   );
   const actions = element("div", "panel-actions");
-  if (run.practice) {
-    actions.append(button(t("Back to title"), "game-action primary-action", toTitle));
-  } else {
-    actions.append(
-      button(t("Dive again"), "game-action primary-action", diveAgain),
-      button(t("Title"), "game-action", toTitle),
-    );
-  }
+  actions.append(button(t("Back to title"), "game-action primary-action", toTitle));
   content.append(actions);
   return content;
 }

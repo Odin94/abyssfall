@@ -5,7 +5,7 @@ import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
 import { BOTTOM, INTRO_END, JUMP_END, W, WATERLINE } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
-import { updatePlay } from "./dive.ts";
+import { driftWorld, updatePlay } from "./dive.ts";
 import { burst, pop } from "./effects.ts";
 import { toTitle, updateEnding } from "./ending.ts";
 import {
@@ -266,7 +266,10 @@ export function update(dt: number) {
     updateQuiz(dt);
     canvas.style.cursor = "default";
   } else if (game.mode === "dead" || game.mode === "win") {
-    if (game.run) settleExtraEvents(game.run, dt);
+    if (game.run && game.mode === "dead" && game.ending && game.ending.kind !== "octopus") {
+      driftWorld(dt, game.ending.t);
+      settleExtraEvents(game.run, dt);
+    }
     updateEnding(dt);
   }
   if (game.run && game.mode !== "title" && game.mode !== "intro") {

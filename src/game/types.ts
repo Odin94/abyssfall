@@ -135,7 +135,7 @@ export interface Maze {
 
 export type Sighting = AnimalId | "anglerfish" | "eel";
 
-export type QuizStyle = "pool" | "pearls" | "subtitles" | "swim";
+export type QuizStyle = "swim" | "pool";
 
 export interface QuizQuestion {
   q: string;

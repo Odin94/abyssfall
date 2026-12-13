@@ -35,20 +35,27 @@ const PLATE_FILL: Record<AnswerState, string> = {
   dim: "50,34,80",
 };
 
-// An answer plate: a pill that fades out to the right, with a hairline along its top.
-function plate(r: { x: number; y: number; w: number; h: number }, state: AnswerState) {
+// An answer plate. Left-aligned answers fade out to the right; centred ones are filled evenly.
+function plate(
+  r: { x: number; y: number; w: number; h: number },
+  state: AnswerState,
+  even = false,
+) {
   const rgb = PLATE_FILL[state];
   const strong = state === "idle" || state === "dim" ? 0.55 : 0.85;
-  const g = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
-  g.addColorStop(0, `rgba(${rgb},${strong})`);
-  g.addColorStop(0.7, `rgba(${rgb},${strong * 0.4})`);
-  g.addColorStop(1, `rgba(${rgb},0.05)`);
-  ctx.fillStyle = g;
+  const radius = Math.min(r.h / 2, 40);
+  if (even) {
+    ctx.fillStyle = `rgba(${rgb},${strong * 0.7})`;
+  } else {
+    const g = ctx.createLinearGradient(r.x, 0, r.x + r.w, 0);
+    g.addColorStop(0, `rgba(${rgb},${strong})`);
+    g.addColorStop(0.7, `rgba(${rgb},${strong * 0.4})`);
+    g.addColorStop(1, `rgba(${rgb},0.05)`);
+    ctx.fillStyle = g;
+  }
   ctx.beginPath();
-  ctx.roundRect(r.x, r.y, r.w, r.h, r.h / 2);
+  ctx.roundRect(r.x, r.y, r.w, r.h, radius);
   ctx.fill();
-  ctx.fillStyle = "rgba(220,200,255,0.22)";
-  ctx.fillRect(r.x + r.h / 2, r.y, r.w * 0.6, 1);
   if (state === "wrong") {
     // Ink bleeding out of the wrong answer.
     const bx = r.x + r.w * 0.78;
@@ -59,7 +66,7 @@ function plate(r: { x: number; y: number; w: number; h: number }, state: AnswerS
     ink.addColorStop(1, "rgba(8,0,4,0)");
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(r.x, r.y, r.w, r.h, r.h / 2);
+    ctx.roundRect(r.x, r.y, r.w, r.h, radius);
     ctx.clip();
     ctx.fillStyle = ink;
     ctx.fillRect(r.x, r.y - r.h, r.w, r.h * 3);
@@ -172,94 +179,6 @@ function drawPool(q: Quiz) {
   if (q.stage === "answer") drawHint(q, 1010);
 }
 
-function drawPearls(q: Quiz) {
-  darkPool(W / 2, 830, 900, 320);
-  if (q.stage === "speech") {
-    drawSpeech(q, 720);
-    drawHint(q, 1000);
-    return;
-  }
-  drawQuestion(q, 632);
-  q.questions[q.qi].opts.forEach((o, i) => {
-    const r = quizRect(i, "pearls");
-    const state = answerState(q, i);
-    const cx = r.x + r.w / 2;
-    const lift = state === "hover" || (state === "right" && q.stage !== "answer") ? 14 : 0;
-    ctx.save();
-    if (state === "dim") ctx.globalAlpha *= 0.35;
-    if (state === "wrong") ctx.globalAlpha *= 0.55;
-    drawSprite(IMG.pearl, cx, r.y + 70 - lift + Math.sin(game.time * 2 + i) * 4, 116 + lift);
-    ctx.globalAlpha = state === "dim" ? 0.35 : 1;
-    ctx.textAlign = "center";
-    ctx.fillStyle = INK.faint;
-    ctx.font = `700 20px ${DISPLAY}`;
-    ctx.fillText(String(i + 1), cx, r.y + 160);
-    ctx.fillStyle =
-      state === "right" ? INK.safe : state === "wrong" ? INK.danger : textColor(state);
-    ctx.font = `700 32px ${BODY}`;
-    wrapLines(t(o), r.w - 30).forEach((l, k) => ctx.fillText(l, cx, r.y + 204 + k * 38));
-    if (state === "hover") {
-      ctx.fillStyle = "rgba(220,200,255,0.5)";
-      ctx.fillRect(cx - 40, r.y + 220 + 6, 80, 2);
-    }
-    ctx.restore();
-  });
-  if (q.stage === "answer") drawHint(q, 1030);
-}
-
-function drawSubtitles(q: Quiz) {
-  const top = 130;
-  const bottom = 330;
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, W, top);
-  ctx.fillRect(0, H - bottom, W, bottom);
-  ctx.textAlign = "center";
-  if (q.stage === "speech") {
-    ctx.fillStyle = INK.octopus;
-    ctx.font = `italic 400 42px ${BODY}`;
-    surfaceWrapped(quizDialogue(q), W / 2, H - 240, 1500, 54, q.t, 0.035);
-    drawHint(q, 82);
-    return;
-  }
-  if (q.stage === "answer") {
-    drawVerdict(q, H - 236, 1600);
-    drawHint(q, 82);
-  } else {
-    ctx.fillStyle = INK.bone;
-    ctx.font = `italic 400 44px ${BODY}`;
-    surfaceWrapped(t(q.questions[q.qi].q), W / 2, H - 250, 1600, 54, q.t * 2.5, 0.012);
-  }
-  q.questions[q.qi].opts.forEach((o, i) => {
-    const r = quizRect(i, "subtitles");
-    const state = answerState(q, i);
-    const cy = r.y + r.h / 2;
-    ctx.save();
-    if (state === "dim") ctx.globalAlpha *= 0.35;
-    ctx.font = `700 34px ${BODY}`;
-    const label = t(o);
-    const width = Math.min(ctx.measureText(label).width, r.w - 70);
-    const left = r.x + r.w / 2 - (width + 56) / 2;
-    ctx.strokeStyle = state === "idle" ? INK.faint : textColor(state);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(left + 18, cy, 18, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = INK.muted;
-    ctx.font = `700 18px ${DISPLAY}`;
-    ctx.textAlign = "center";
-    ctx.fillText(String(i + 1), left + 18, cy + 6);
-    ctx.fillStyle =
-      state === "right" ? INK.safe : state === "wrong" ? INK.danger : textColor(state);
-    ctx.font = `700 34px ${BODY}`;
-    ctx.textAlign = "left";
-    ctx.fillText(label, left + 56, cy + 12, r.w - 70);
-    if (state !== "idle" && state !== "dim") {
-      ctx.fillRect(left + 56, cy + 24, width, 2);
-    }
-    ctx.restore();
-  });
-}
-
 function drawSwim(q: Quiz) {
   darkPool(W / 2, 830, 960, 360);
   if (q.stage === "speech") {
@@ -273,19 +192,31 @@ function drawSwim(q: Quiz) {
     const state = answerState(q, i);
     ctx.save();
     if (state === "dim") ctx.globalAlpha *= 0.35;
-    plate(r, state);
+    plate(r, state, true);
     ctx.fillStyle = textColor(state);
-    ctx.font = `700 32px ${BODY}`;
     ctx.textAlign = "center";
-    wrapLines(t(o), r.w - 50)
-      .slice(0, 2)
-      .forEach((l, k, lines) =>
-        ctx.fillText(l, r.x + r.w / 2, r.y + r.h / 2 + 11 + (k - (lines.length - 1) / 2) * 38),
-      );
+    let size = 34;
+    ctx.font = `700 ${size}px ${BODY}`;
+    let lines = wrapLines(t(o), r.w - 70);
+    while (lines.length > 3 && size > 24) {
+      size -= 2;
+      ctx.font = `700 ${size}px ${BODY}`;
+      lines = wrapLines(t(o), r.w - 70);
+    }
+    const lead = size * 1.2;
+    lines.forEach((l, k) =>
+      ctx.fillText(
+        l,
+        r.x + r.w / 2,
+        r.y + r.h / 2 + size * 0.34 + (k - (lines.length - 1) / 2) * lead,
+      ),
+    );
     const fill = clamp01(q.dwell[i] / SWIM_DWELL);
     if (fill > 0 && q.picked < 0) {
-      ctx.fillStyle = "rgba(230,220,255,0.8)";
-      ctx.fillRect(r.x + r.h / 2, r.y + r.h - 3, (r.w - r.h) * fill, 3);
+      ctx.fillStyle = "rgba(230,220,255,0.85)";
+      ctx.beginPath();
+      ctx.roundRect(r.x + 40, r.y + r.h - 18, (r.w - 80) * fill, 4, 2);
+      ctx.fill();
     }
     ctx.restore();
   });
@@ -337,9 +268,7 @@ export function drawQuiz() {
     ctx.fillRect(0, 0, W, H);
   }
   ctx.save();
-  if (q.style === "pearls") drawPearls(q);
-  else if (q.style === "subtitles") drawSubtitles(q);
-  else if (q.style === "swim") drawSwim(q);
+  if (q.style === "swim") drawSwim(q);
   else drawPool(q);
   ctx.restore();
 }

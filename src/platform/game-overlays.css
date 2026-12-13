@@ -1024,68 +1024,32 @@
   color: #9df5cf;
 }
 
-/* Touch takes on the alternative quiz styles in a simpler form. */
-.quiz-pearls .quiz-answers {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-}
+/* Sideways, the swim quiz answers fill the bottom of the stage, so the arrows move into the margins beside it. */
+@media (orientation: landscape) {
+  #game-container[data-touch][data-mode="quiz"] .touch-directions {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
 
-.quiz-pearls .quiz-plate {
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 4px;
-  border: 0;
-  background: none;
-  font-size: 14px;
-  text-align: center;
-}
+  #game-container[data-touch][data-mode="quiz"] .touch-control {
+    min-width: 64px;
+  }
 
-.quiz-pearls .quiz-plate .quiz-key {
-  width: 46px;
-  height: 46px;
-}
+  #game-container[data-touch][data-mode="quiz"] .touch-control:nth-child(1) {
+    grid-area: 1 / 1;
+  }
 
-.quiz-pearls .quiz-plate.correct {
-  color: #9df5cf;
-}
+  #game-container[data-touch][data-mode="quiz"] .touch-control:nth-child(2) {
+    grid-area: 2 / 1;
+  }
 
-.quiz-pearls .quiz-plate.incorrect {
-  color: #ff5a68;
-}
+  #game-container[data-touch][data-mode="quiz"] .touch-control:nth-child(3) {
+    grid-area: 1 / 3;
+  }
 
-.quiz-pearls .quiz-plate.incorrect .quiz-key {
-  opacity: 0.55;
-}
-
-.touch-quiz.quiz-subtitles {
-  background: #000;
-}
-
-.quiz-subtitles .quiz-question {
-  font-style: italic;
-  font-weight: 400;
-}
-
-.quiz-subtitles .quiz-plate {
-  justify-content: center;
-  border: 0;
-  background: none;
-}
-
-.quiz-subtitles .quiz-plate .quiz-key {
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid rgb(200 220 240 / 0.38);
-  background: none;
-  color: rgb(200 220 240 / 0.7);
-}
-
-.quiz-subtitles .quiz-plate.correct {
-  color: #9df5cf;
-  text-decoration: underline;
-}
-
-.quiz-subtitles .quiz-plate.incorrect {
-  color: #ff5a68;
-  text-decoration: underline;
+  #game-container[data-touch][data-mode="quiz"] .touch-control:nth-child(4) {
+    grid-area: 2 / 3;
+  }
 }

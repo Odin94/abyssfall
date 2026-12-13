@@ -2,7 +2,7 @@ import { IMG } from "../assets/sprites.ts";
 import { BODY, BOTTOM, DISPLAY, H, PLAYER_Y, W } from "../game/constants.ts";
 import { ZONES } from "../game/content.ts";
 import { LOG_FADE, SEQUENCE } from "../game/ending.ts";
-import { LOG_AGAIN_BTN, LOG_TITLE_BTN } from "../game/layout.ts";
+import { LOG_BTN } from "../game/layout.ts";
 import { clamp01, inRect, lerp } from "../game/math.ts";
 import { SCHEDULE } from "../game/schedule.ts";
 import { game, getRun } from "../game/state.ts";
@@ -321,26 +321,43 @@ function drawGauge(run: Run) {
   ctx.fill();
 }
 
-function button(
-  r: { x: number; y: number; w: number; h: number },
-  label: string,
-  primary: boolean,
-) {
-  const over = inRect(input.mouse, r.x, r.y, r.w, r.h);
+let buttonHover = 0;
+
+// A quiet outlined button with the key that also triggers it, set like a keycap.
+function logButton(y: number, label: string, key: string, alpha: number) {
+  const r = LOG_BTN;
+  ctx.font = `700 22px ${DISPLAY}`;
+  const labelW = ctx.measureText(label).width + label.length * 4;
+  ctx.font = `700 15px ${BODY}`;
+  const keyW = ctx.measureText(key).width + key.length * 2 + 24;
+  r.y = y;
+  r.w = 36 + labelW + 22 + keyW + 18;
+  const over = alpha > 0.5 && inRect(input.mouse, r.x, r.y, r.w, r.h);
+  buttonHover += ((over ? 1 : 0) - buttonHover) * 0.25;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
   ctx.beginPath();
-  ctx.roundRect(r.x, r.y, r.w, r.h, r.h / 2);
-  if (primary) {
-    ctx.fillStyle = over ? "#f2fbfd" : "#cfeaf1";
-    ctx.fill();
-  } else {
-    ctx.strokeStyle = over ? "rgba(220,235,245,0.7)" : "rgba(200,225,240,0.3)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  }
-  ctx.fillStyle = primary ? "#061520" : "rgba(214,232,244,0.85)";
-  ctx.font = `700 24px ${DISPLAY}`;
+  ctx.roundRect(r.x, r.y, r.w, r.h, 6);
+  ctx.fillStyle = `rgba(234,242,255,${0.04 + 0.08 * buttonHover})`;
+  ctx.fill();
+  ctx.strokeStyle = `rgba(234,242,255,${0.28 + 0.4 * buttonHover})`;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.textAlign = "left";
+  ctx.fillStyle = INK.bone;
+  ctx.font = `700 22px ${DISPLAY}`;
+  trackedText(label, r.x + 36, r.y + r.h / 2 + 8, 4);
+  const kx = r.x + r.w - 18 - keyW;
+  ctx.beginPath();
+  ctx.roundRect(kx, r.y + r.h / 2 - 15, keyW, 30, 4);
+  ctx.strokeStyle = "rgba(234,242,255,0.3)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = INK.muted;
+  ctx.font = `700 15px ${BODY}`;
   ctx.textAlign = "center";
-  trackedText(label, r.x + r.w / 2, r.y + r.h / 2 + 9, 3);
+  trackedText(key, kx + keyW / 2, r.y + r.h / 2 + 5, 2);
+  ctx.restore();
 }
 
 function drawDiveLog(run: Run, age: number) {
@@ -414,15 +431,7 @@ function drawDiveLog(run: Run, age: number) {
   ctx.fillText(sightingsLine(run), x, y + 72);
   ctx.restore();
 
-  ctx.save();
-  ctx.globalAlpha *= clamp01((age - 0.6) / 0.4);
-  if (run.practice) {
-    button(LOG_AGAIN_BTN, t("BACK TO TITLE · ENTER"), true);
-  } else {
-    button(LOG_AGAIN_BTN, t("DIVE AGAIN · ENTER"), true);
-    button(LOG_TITLE_BTN, t("TITLE · ESC"), false);
-  }
-  ctx.restore();
+  logButton(y + 130, t("BACK TO TITLE"), t("ENTER"), clamp01((age - 0.6) / 0.4));
 }
 
 export function drawEnding() {

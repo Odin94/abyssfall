@@ -1,15 +1,13 @@
 import type { QuizStyle } from "./types.ts";
 
-const storageKey = "abyssal-quiz-style";
-export const QUIZ_STYLES: QuizStyle[] = ["pool", "pearls", "subtitles", "swim"];
+const storageKey = "abyssal-quiz-style-v2";
+export const QUIZ_STYLES: QuizStyle[] = ["swim", "pool"];
 export const QUIZ_STYLE_NAMES: Record<QuizStyle, string> = {
-  pool: "Pool",
-  pearls: "Pearls",
-  subtitles: "Subtitles",
   swim: "Swim",
+  pool: "Pool",
 };
 
-export const settings: { quizStyle: QuizStyle } = { quizStyle: "pool" };
+export const settings: { quizStyle: QuizStyle } = { quizStyle: "swim" };
 
 try {
   const saved = localStorage.getItem(storageKey);
