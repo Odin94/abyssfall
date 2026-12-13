@@ -23,7 +23,7 @@ import {
 } from "./content.ts";
 import { burst, pop } from "./effects.ts";
 import { quizRect } from "./layout.ts";
-import { inRect, shuffle } from "./math.ts";
+import { clamp01, inRect, lerp, shuffle } from "./math.ts";
 import { laneGeom } from "./rules.ts";
 import { damage, die, finishRun } from "./run-events.ts";
 import { spawnPickup } from "./spawning.ts";
@@ -38,13 +38,14 @@ function makeOptions(q: string, correct: string, wrongs: string[], fact: string)
 
 const SWIM_START = { x: W / 2, y: 735 };
 const SWIM_SPEED = 2600;
+const ANSWER_TIME = 0.9;
 // How long the diver has to stay in an answer to choose it.
 export const SWIM_DWELL = 1.2;
 
 export function startQuiz() {
   const run = getRun();
-  const seen = run.seenAnimals;
-  const pool = QUIZ_BANK.filter(([src]) => src.startsWith("m") || src in seen);
+  const seen = new Map(Object.entries(run.seenAnimals));
+  const pool = QUIZ_BANK.filter(([src]) => src.startsWith("m") || seen.get(src) === "introduced");
   const animalQs = shuffle(pool.filter(([src]) => src[0] !== "m")).slice(0, 3);
   const depthQs = shuffle(pool.filter(([src]) => src[0] === "m"));
   const chosen = shuffle([...animalQs, ...depthQs.slice(0, 5 - animalQs.length)]);
@@ -76,6 +77,11 @@ function pickAnswer(q: Quiz, i: number) {
   q.picked = i;
   q.pt = 0;
   if (i === q.questions[q.qi].c) {
+    if (q.style === "swim") {
+      q.returnFrom = { x: q.diver.x, y: q.diver.y };
+      q.diver.vx = 0;
+      q.diver.vy = 0;
+    }
     burst(r.x + r.w / 2, r.y + r.h / 2, "160,255,210", 30, 400);
     playSfx("dash");
   } else {
@@ -115,6 +121,22 @@ function proceed(q: Quiz) {
   return (input.touch || q.t > 0.4) && (hit("Enter") || hit("Space") || !!input.clickPos);
 }
 
+export function swimReturnProgress(q: Quiz) {
+  return clamp01((q.pt - 0.1) / (ANSWER_TIME - 0.1));
+}
+
+function returnToCenter(q: Quiz) {
+  const from = q.returnFrom;
+  if (!from) return;
+  const t = swimReturnProgress(q);
+  const glide = t * t * (3 - 2 * t);
+  const rise = 1 - (1 - glide) ** 2;
+  const d = q.diver;
+  if (t > 0) d.facing = Math.sign(SWIM_START.x - from.x) || d.facing;
+  d.x = lerp(from.x, SWIM_START.x, glide);
+  d.y = lerp(from.y, SWIM_START.y, rise);
+}
+
 export function updateQuiz(dt: number) {
   const run = getRun();
   const q = run.quiz;
@@ -136,7 +158,8 @@ export function updateQuiz(dt: number) {
   const cur = q.questions[q.qi];
   if (q.picked >= 0) {
     q.pt += dt;
-    if (q.pt > 0.9) {
+    returnToCenter(q);
+    if (q.pt >= ANSWER_TIME) {
       if (q.picked !== cur.c) {
         q.stage = "answer";
         q.t = 0;
@@ -147,7 +170,7 @@ export function updateQuiz(dt: number) {
       q.pt = 0;
       q.t = 0;
       q.dwell = [0, 0, 0];
-      q.diver = { ...SWIM_START, vx: 0, vy: 0, facing: q.diver.facing };
+      q.returnFrom = undefined;
       if (q.qi >= q.questions.length) {
         run.bonusXp += 500;
         game.mode = "win";
@@ -262,7 +285,6 @@ const ARROW_KEYS: Arrow[] = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 // oxlint-disable-next-line no-unused-vars -- Retain the Rosebud challenge entry point for future use.
 function startChallenge(def: ChallengeDef) {
   const run = getRun();
-  game.entities = game.entities.filter((e) => e.type === "pearl" || e.type === "air");
   burst(W / 2, H / 2, "150,220,255", 30, 400);
   if (def.type === "boss") {
     run.boss = { title: def.title, t: 20, max: 20, x: W / 2, shotT: 1 };

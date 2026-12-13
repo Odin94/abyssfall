@@ -175,7 +175,7 @@ export function updatePlay(dt: number) {
   if (game.mode !== "play") return;
 
   // spawns
-  const safeLookahead = !r.dark && !narr && !r.atBottom && inSafeLookahead(r);
+  const safeLookahead = !!r.practice || (!r.dark && !narr && !r.atBottom && inSafeLookahead(r));
   if (!narr && !bossOn && !r.dark && !r.maze && !r.activeEvent && !r.atBottom) {
     r.spawnT -= dt;
     if (r.spawnT <= 0) {
@@ -208,6 +208,7 @@ export function updatePlay(dt: number) {
   }
   const pickupsOk =
     !r.dark &&
+    !r.maze &&
     !r.activeEvent &&
     !narr &&
     !r.atBottom &&
@@ -304,45 +305,15 @@ function moveEntity(e: Entity, r: Run, dt: number, scrollStep: number) {
   }
 }
 
-// Queues the "new sighting" card the first time an animal is seen on a dive.
-function introduce(r: Run, id: Run["factQueue"][number]) {
-  if (r.seenAnimals[id]) return;
-  r.seenAnimals[id] = true;
-  r.factQueue.push(id);
-}
-
 function updateEntities(r: Run, dt: number, scroll: number) {
   const scrollStep = scroll * dt;
   for (const e of game.entities) {
     moveEntity(e, r, dt, scrollStep);
     if (e.type === "mazeJelly") {
       if (touchesMazeJelly(e, r.x)) collide(e);
-      if (e.y < H - 80 && e.y > 0) introduce(r, "comb");
       continue;
     }
     const distSquared = (e.x - r.x) ** 2 + (e.y - PLAYER_Y) ** 2;
-    if (e.type === "pet" && !e.spotted && e.y < H - 80) {
-      e.spotted = true;
-      introduce(r, "anglerfish");
-    }
-    if (
-      e.type === "friendly" &&
-      !e.spotted &&
-      e.y < H - 80 &&
-      e.y > 0 &&
-      (e.lightFade ?? 1) > 0.3
-    ) {
-      e.spotted = true;
-      introduce(r, e.species);
-    }
-    // Stinging jellies and maze jellies are comb jellies too: the first one seen
-    // introduces them.
-    if (e.type === "eel" && e.x > 0 && e.x < W && e.y < H - 80 && e.y > 0) {
-      introduce(r, "eel");
-    }
-    if (e.type === "jelly" && e.y < H - 80 && e.y > 0) {
-      introduce(r, "comb");
-    }
     if (e.type === "friendly") {
       // A little extra room to calm down keeps it from flickering at the edge.
       e.cautious = !e.panicked && distSquared < (e.rad + (e.cautious ? 260 : 230)) ** 2;

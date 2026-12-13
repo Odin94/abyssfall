@@ -1,5 +1,6 @@
-import { W, WALL } from "./constants.ts";
-import type { Run } from "./types.ts";
+import { clamp01 } from "./math.ts";
+import { PLAYER_Y, W, WALL } from "./constants.ts";
+import type { Entity, Run } from "./types.ts";
 
 export function laneGeom(depth: number) {
   const inset = Math.max(0, wallInset(depth));
@@ -26,4 +27,20 @@ export function wallReveal(depth: number) {
 }
 export function wallInset(depth: number) {
   return -90 + (WALL + 90) * wallReveal(depth) + wallSqueeze.px;
+}
+
+export function entityLightFade(e: Entity, run: Run) {
+  const deep = clamp01((run.depth - 400) / 1000);
+  if (deep === 0 || e.type === "boltLight" || e.type === "pet" || e.type === "anchor") return 1;
+  const reach = effLight(run) * 0.45;
+  const floor = e.type === "mazeJelly" ? 0.75 : e.type === "jelly" ? 0.12 : 0;
+  const dx = e.x - run.x;
+  const dy = e.y - PLAYER_Y;
+  const limit = reach + 160 * (1 - floor);
+  // Beyond this distance the entity is already at its minimum brightness.
+  const near =
+    Math.abs(dx) >= limit || Math.abs(dy) >= limit
+      ? floor
+      : clamp01(1 - (Math.hypot(dx, dy) - reach) / 160);
+  return 1 - deep * (1 - Math.max(floor, near));
 }

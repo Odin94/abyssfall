@@ -2,7 +2,7 @@ import { IMG } from "../assets/sprites.ts";
 import { BODY, DISPLAY, H, W } from "../game/constants.ts";
 import { quizRect } from "../game/layout.ts";
 import { clamp01, inRect } from "../game/math.ts";
-import { SWIM_DWELL } from "../game/minigames.ts";
+import { SWIM_DWELL, swimReturnProgress } from "../game/minigames.ts";
 import { game, getRun } from "../game/state.ts";
 import type { Quiz } from "../game/types.ts";
 import { t } from "../i18n/index.ts";
@@ -222,7 +222,10 @@ function drawSwim(q: Quiz) {
     ctx.restore();
   });
   const d = q.diver;
-  drawSprite(IMG.diver, d.x, d.y, 120, d.vx / 3000 + Math.sin(game.time * 2) * 0.05, d.facing < 0);
+  const tilt = q.returnFrom
+    ? -d.facing * 0.5 * Math.sin(Math.PI * swimReturnProgress(q))
+    : d.vx / 3000;
+  drawSprite(IMG.diver, d.x, d.y, 120, tilt + Math.sin(game.time * 2) * 0.05, d.facing < 0);
   if (q.stage === "answer") {
     drawVerdict(q, 772);
     drawHint(q, 1062);

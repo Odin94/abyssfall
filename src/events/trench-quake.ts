@@ -96,7 +96,6 @@ export const trenchQuake: SpecialEvent = {
   depth: 8500,
 
   start(run) {
-    game.entities = game.entities.filter((e) => e.type === "pet" || e.type === "friendly");
     run.eventState[ID] = { t: 0, spawned: 0, next: 3, warnings: [], boulders: [] } satisfies State;
     game.shake = 1;
   },

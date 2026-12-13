@@ -22,7 +22,6 @@ export const MAZE_INSTRUCTIONS =
 export function startMaze(run: Run) {
   run.inv = 0;
   run.hurt = 0;
-  game.entities = game.entities.filter((e) => e.type === "pet");
   const { inset } = laneGeom(run.depth);
   run.maze = {
     row: 0,
@@ -32,7 +31,6 @@ export function startMaze(run: Run) {
     textT: 3.5,
     t: 0,
   };
-  pop(W / 2, 300, t("A swarm of comb jellies! Find the channel — don’t touch them!"), "#e6c8ff");
 }
 export function updateMaze(run: Run, m: Maze, dt: number, scroll: number) {
   m.textT -= dt;

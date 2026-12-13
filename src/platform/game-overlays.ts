@@ -79,9 +79,13 @@ const notice = element("div", "touch-notice");
 const noticeTitle = element("strong", "notice-title");
 const noticeText = element("span", "");
 notice.append(noticeTitle, noticeText);
+const sighting = element("div", "touch-notice touch-sighting");
+const sightingTitle = element("strong", "notice-title");
+const sightingDetail = element("span", "");
+sighting.append(sightingTitle, sightingDetail);
 const controls = createTouchControls();
 const touchFooter = element("div", "touch-footer");
-touchFooter.append(controls.dock, notice);
+touchFooter.append(controls.dock, notice, sighting);
 gameContainer.append(languageButton, pauseButton, screen, readout, touchFooter);
 
 function titleScreen() {
@@ -144,6 +148,11 @@ function resetScreen() {
 function choiceScreen() {
   const run = getRun();
   const content = panel(t("A Pearl of the Deep"), "touch-choice");
+  if (run.fact) {
+    const fact = element("p", "touch-sighting");
+    fact.append(element("strong", "notice-title", t("NEW SIGHTING")), sightingText(run.fact.id));
+    content.append(fact);
+  }
   const list = element("div", "choice-list");
   run.choices.forEach((power, i) => {
     const relic = TITANIC_POWERS.includes(power);
@@ -416,12 +425,16 @@ function updateReadout() {
       title: t(run.boss.title),
       seconds: Math.ceil(run.boss.t),
     });
-  } else if (run.fact) {
-    heading = t("NEW SIGHTING");
-    detail = sightingText(run.fact.id);
-  } else if (run.depth < 150) {
+  } else if (run.depth < 150 && !run.fact) {
     detail = t("Hold an arrow to steer. Tap Dash for a burst of speed.");
   }
+  sighting.hidden = !run.fact;
+  if (run.fact) {
+    setText(sightingTitle, t("NEW SIGHTING"));
+    setText(sightingDetail, sightingText(run.fact.id));
+  }
+  notice.classList.toggle("with-sighting", !!run.fact);
+  notice.classList.toggle("event-notice", !!run.activeEvent);
   notice.hidden = !heading && !detail;
   setText(noticeTitle, heading);
   setText(noticeText, detail);
@@ -472,6 +485,7 @@ export function updateOverlays() {
     controls.updateDash(run.dashT, run.dashCd);
   } else {
     notice.hidden = true;
+    sighting.hidden = true;
   }
 
   const ending = mode === "dead" || mode === "win";

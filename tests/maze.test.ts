@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { beforeEach } from "node:test";
 import {
   H,
   MAZE_DEPTH,
@@ -12,6 +12,24 @@ import {
 import { ANIMAL_SHEETS } from "../src/game/animal-sheets.ts";
 import { startMaze, touchesMazeJelly, updateMaze } from "../src/game/maze.ts";
 import { createRun, game } from "../src/game/state.ts";
+
+beforeEach(() => {
+  game.entities = [];
+});
+
+test("the swarm leaves existing enemies and pickups in the water", () => {
+  const run = createRun({});
+  const body = { x: 700, y: 520, size: 90, t: 1, rad: 36 };
+  game.entities.push(
+    { ...body, type: "eel", dir: 1 },
+    { ...body, type: "jelly", hue: "120,255,255" },
+    { ...body, type: "rock", rot: 1 },
+    { ...body, type: "air" },
+  );
+  const original = game.entities.slice();
+  startMaze(run);
+  assert.deepEqual(game.entities, original);
+});
 
 test("the maze generates both branches and stays active until the last jellies pass", (t) => {
   t.mock.method(Math, "random", () => 0.5);

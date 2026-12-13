@@ -1,6 +1,6 @@
 import { ANIMAL_DEFS, ANIMAL_IDS, swimSpeed, type AnimalId } from "./animals.ts";
 import type { PickupType, Run } from "./types.ts";
-import { DARK_GAME_DEPTH, H, MAZE_DEPTH, PX, W, WALL } from "./constants.ts";
+import { H, PX, W, WALL } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
 import { game, getRun } from "./state.ts";
 import { lerp } from "./math.ts";
@@ -148,19 +148,6 @@ export function depthRateMul(d: number) {
 export function inSafeLookahead(r: Run) {
   const crossSeconds = (H + 120 + 300) / (r.sink * PX); // time for a spawn to leave the top
   const metresPerSecond = r.sink * depthRateMul(r.depth);
-  if (
-    !r.darkDone &&
-    (r.dark || (DARK_GAME_DEPTH - r.depth) / metresPerSecond < crossSeconds + 0.3)
-  ) {
-    return true;
-  }
-  if (
-    r.darkDone &&
-    !r.mazeDone &&
-    (r.maze || (MAZE_DEPTH - r.depth) / metresPerSecond < crossSeconds + 0.3)
-  ) {
-    return true;
-  }
   if (r.msIndex >= MILESTONES.length) {
     return false;
   }

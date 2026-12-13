@@ -1,6 +1,6 @@
 import { H, PLAYER_Y, W } from "../game/constants.ts";
 import { clamp01 } from "../game/math.ts";
-import { effLight } from "../game/rules.ts";
+import { effLight, entityLightFade } from "../game/rules.ts";
 import { game, getRun } from "../game/state.ts";
 import type { Entity } from "../game/types.ts";
 import { ctx, get2d } from "../platform/canvas.ts";
@@ -92,20 +92,6 @@ function cutEntityLight(e: Entity) {
   cutLight(x, e.y, radius * (0.3 + 0.7 * fade), strength * fade);
 }
 
-function entityLightFade(e: Entity, playerX: number, reach: number, deep: number) {
-  if (deep === 0 || e.type === "boltLight" || e.type === "pet" || e.type === "anchor") return 1;
-  const floor = e.type === "mazeJelly" ? 0.75 : e.type === "jelly" ? 0.12 : 0;
-  const dx = e.x - playerX;
-  const dy = e.y - PLAYER_Y;
-  const limit = reach + 160 * (1 - floor);
-  // Beyond this distance the entity is already at its minimum brightness.
-  const near =
-    Math.abs(dx) >= limit || Math.abs(dy) >= limit
-      ? floor
-      : clamp01(1 - (Math.hypot(dx, dy) - reach) / 160);
-  return 1 - deep * (1 - Math.max(floor, near));
-}
-
 export function drawDarkness() {
   const run = getRun();
   const depth = run.depth;
@@ -137,11 +123,9 @@ export function drawDarkness() {
     cutLight(lampX, lampY, 205, 0.78);
   }
 
-  const deep = clamp01((depth - 400) / 1000);
-  const reach = light * 0.45;
   for (const e of game.entities) {
     // Sightings and hit cues use the same fade as the renderer, including at the screen edge.
-    e.lightFade = entityLightFade(e, run.x, reach, deep);
+    e.lightFade = entityLightFade(e, run);
     cutEntityLight(e);
   }
   if (run.boss) cutLight(run.boss.x, 870, 420, 0.9);

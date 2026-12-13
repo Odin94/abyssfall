@@ -1,5 +1,10 @@
 # Changelog
 
+- After a correct swim-quiz answer, the diver glides back to the center for the next question.
+- Comb jellies shimmer with brighter rainbow bands.
+- Sighting cards stay visible beside event instructions and milestone captions. New cards wait until the animal is in view.
+- Long pearl upgrade descriptions now leave room for the keyboard shortcut and click prompt.
+- Existing enemies and pickups stay in the water as a special event starts. Regular enemy spawns pause until it ends.
 - Background music now loops smoothly without a gap or click between repeats.
 - Each way of dying now has its own short closing scene with quiet sound: the octopus inks you after a wrong answer, the woken creature swallows you, and running out of air fades the lamp to a single point.
 - The end screen is now a dive log with your depth on the trench gauge, the events you cleared, your record, and the XP you earned line by line. It leads back to the title.

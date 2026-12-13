@@ -525,7 +525,7 @@
     grid-template-rows: minmax(0, 1fr) 2px;
     align-items: center;
     gap: 2px 12px;
-    padding: 3px 0;
+    padding: 3px 54px 3px 0;
     border: 0;
     border-radius: 0;
     background: none;
@@ -661,6 +661,58 @@
 
   #game-container .touch-control {
     min-height: 62px;
+  }
+}
+
+#game-container[data-touch][data-mode="play"] .touch-notice.with-sighting {
+  position: absolute;
+  inset: auto 50% calc(50% + min(28.125vw, 25dvh) + 10px) auto;
+  transform: translateX(50%);
+  width: min(90vw, 540px);
+  padding: 6px 10px;
+  background: #071827ee;
+}
+
+.touch-sighting .notice-title {
+  color: var(--gold);
+}
+
+@media (orientation: portrait) and (max-height: 700px) {
+  #game-container[data-touch][data-mode="play"] {
+    --stage-height: min(56.25vw, max(120px, 100dvh - 350px));
+  }
+
+  .touch-readout {
+    gap: 3px;
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .readout-depth {
+    font-size: 18px;
+  }
+
+  #game-container[data-touch][data-mode="play"] .touch-notice,
+  #game-container[data-touch][data-mode="play"] .touch-notice.with-sighting {
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  #game-container[data-touch][data-mode="play"] .touch-notice.with-sighting {
+    inset: calc(var(--safe-top) + 102px) 50% auto auto;
+  }
+}
+
+@media (orientation: landscape) {
+  #game-container[data-touch][data-mode="play"] .touch-notice.with-sighting {
+    inset: calc(50px + env(safe-area-inset-top)) 50% auto auto;
+    width: min(78vw, 540px);
+    grid-area: auto;
+  }
+
+  #game-container[data-touch][data-mode="play"] .touch-notice.with-sighting.event-notice {
+    inset: auto 50% calc(66px + env(safe-area-inset-bottom)) auto;
   }
 }
 

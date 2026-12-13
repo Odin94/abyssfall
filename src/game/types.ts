@@ -38,7 +38,7 @@ export type Entity = EntityBase &
     | { type: "jelly"; hue: "120,255,255" | "255,120,240" }
     | { type: "eel"; dir: number }
     | { type: "boltLight"; vx: number; vy: number }
-    | { type: PickupType; spotted?: boolean }
+    | { type: PickupType }
     | MazeJelly
     | {
         type: "friendly";
@@ -55,7 +55,6 @@ export type Entity = EntityBase &
         alert: number;
         panicked: boolean;
         panicFlash: number;
-        spotted?: boolean;
       }
   );
 
@@ -155,6 +154,7 @@ export interface Quiz {
   pt: number;
   // Swim style: the diver steers into an answer and holds there to choose it.
   diver: { x: number; y: number; vx: number; vy: number; facing: number };
+  returnFrom?: Point;
   dwell: number[];
 }
 
@@ -212,11 +212,9 @@ export interface Run {
   said8000: boolean;
   saidFirstDist: boolean;
   said50: boolean;
-  seenAnimals: Partial<Record<Sighting, true>>;
+  seenAnimals: Partial<Record<Sighting, "seen" | "introduced">>;
   // How often each species has appeared this dive.
   animalCount: Partial<Record<AnimalId, number>>;
-  factQueue: Sighting[];
-  // The sighting on screen, from t0 until `until`; the next waits in factQueue.
   fact: { id: Sighting; t0: number; until: number } | null;
   cause: string;
   // The record before this dive, for the dive log.

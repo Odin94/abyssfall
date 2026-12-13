@@ -6,7 +6,13 @@ import { drawChallenge, drawDarkGame, drawMazeText } from "./minigames.ts";
 import { drawQuiz } from "./quiz.ts";
 import { drawChoice } from "./screens.ts";
 import { drawDarkness } from "./lighting.ts";
-import { drawBeastCam, drawHud, drawLetterboxBeastCam, drawNarration } from "./hud.ts";
+import {
+  drawAnimalFact,
+  drawBeastCam,
+  drawHud,
+  drawLetterboxBeastCam,
+  drawNarration,
+} from "./hud.ts";
 import { drawIntro, drawTitle } from "./surface.ts";
 import { drawParticles } from "./effects.ts";
 import { input } from "../platform/input.ts";
@@ -127,12 +133,12 @@ function renderStage() {
     if (showBeast && landscape.matches) drawLetterboxBeastCam();
     return;
   }
-  if (run.narration) {
-    drawNarration(run.narration);
+  if (game.mode === "play") {
+    if (run.narration) drawNarration(run.narration);
+    drawDarkGame();
+    drawMazeText();
+    extra?.drawText?.(run);
   }
-  drawDarkGame();
-  drawMazeText();
-  extra?.drawText?.(run);
   const hudT = Math.min(1, Math.max(0, ((run.age || 0) - 0.6) / 2.5));
   ctx.globalAlpha = hudT * hudT * (3 - 2 * hudT);
   drawHud();
@@ -148,6 +154,7 @@ function renderStage() {
   } else if (game.mode === "dead" || game.mode === "win") {
     drawEnding();
   }
+  if (!game.paused && (game.mode === "play" || game.mode === "choice")) drawAnimalFact(run);
   if (game.paused) drawPause();
   ctx.restore();
   ctx.restore();

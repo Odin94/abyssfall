@@ -1,4 +1,5 @@
 import { allowAudio, playSfx, playVoice, setAudioPaused, setDrone } from "../assets/audio.ts";
+import { sightingReady } from "../assets/sprites.ts";
 import { settleExtraEvents, stopExtraEvents } from "../events/index.ts";
 import { t } from "../i18n/index.ts";
 import { canvas } from "../platform/canvas.ts";
@@ -29,7 +30,7 @@ import { createRun, game, getRun } from "./state.ts";
 import { PRACTICE, startPractice, updatePractice } from "./practice.ts";
 import { QUIZ_STYLES, setQuizStyle } from "./settings.ts";
 import { die } from "./run-events.ts";
-import { captionShowing } from "./captions.ts";
+import { updateSightings } from "./sightings.ts";
 import type { Mode } from "./types.ts";
 
 function newRun() {
@@ -273,18 +274,6 @@ export function update(dt: number) {
     }
     updateEnding(dt);
   }
-  if (game.run && game.mode !== "title" && game.mode !== "intro") {
-    const run = game.run;
-    if (run.fact && game.time >= run.fact.until) run.fact = null;
-    // A sighting card waits until captions near the top are gone, then shows in full.
-    if (run.fact && captionShowing(run)) {
-      run.fact.t0 = game.time;
-      run.fact.until = game.time + 7;
-    }
-    if (!run.fact && !captionShowing(run)) {
-      const id = run.factQueue.shift();
-      if (id) run.fact = { id, t0: game.time, until: game.time + 7 };
-    }
-  }
+  if (game.run && game.mode === "play") updateSightings(game.run, game.entities, sightingReady);
   clearInput();
 }

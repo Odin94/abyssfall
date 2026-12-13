@@ -19,7 +19,8 @@ import { glow } from "./lighting.ts";
 import { input } from "../platform/input.ts";
 import { t } from "../i18n/index.ts";
 import { diary, mission, recordText } from "./copy.ts";
-import { wrapText } from "./ui.ts";
+import { fitFont } from "./text.ts";
+import { wrapLines, wrapText } from "./ui.ts";
 
 export function drawChoice() {
   const run = getRun();
@@ -61,7 +62,7 @@ export function drawChoice() {
   ctx.shadowBlur = 30;
   ctx.fillStyle = "#ffe9a0";
   ctx.font = `68px ${DISPLAY}`;
-  ctx.fillText(t("A Pearl of the Deep"), 0, 0);
+  ctx.fillText(t("A Pearl of the Deep"), 0, 0, 800);
   ctx.shadowBlur = 0;
   ctx.font = `800 26px ${BODY}`;
   ctx.fillStyle = "#cde";
@@ -149,11 +150,13 @@ export function drawChoice() {
       ctx.fillText(t("✦ TITANIC RELIC ✦"), 0, y + 190);
     }
     ctx.fillStyle = titanic ? "#ffe2a0" : "#eafcff";
-    ctx.font = `36px ${DISPLAY}`;
-    wrapText(t(p.name), 0, y + 235, r.w - 40, 40);
+    fitFont(t(p.name), "400", 36, DISPLAY, r.w - 40);
+    ctx.fillText(t(p.name), 0, y + 235);
     ctx.font = `800 24px ${BODY}`;
     ctx.fillStyle = "#a8cfe0";
-    wrapText(t(p.desc), 0, y + 300, r.w - 60, 32);
+    const lines = wrapLines(t(p.desc), r.w - 60);
+    const firstLine = y + 304 - (lines.length - 1) * 15;
+    lines.forEach((line, index) => ctx.fillText(line, 0, firstLine + index * 30));
     ctx.font = `800 20px ${BODY}`;
     ctx.fillStyle = `rgba(${accent},${0.5 + h * 0.5})`;
     ctx.fillText(h > 0.5 ? t("CLICK TO TAKE") : `[${i + 1}]`, 0, y + r.h - 22);

@@ -1,4 +1,3 @@
-import { captionShowing } from "../game/captions.ts";
 import { beastGap } from "../game/beast.ts";
 import type { Run } from "../game/types.ts";
 import { animalFrames, eelFrames, IMG, anglerFrames } from "../assets/sprites.ts";
@@ -152,15 +151,19 @@ export function drawHud() {
       H - 60,
     );
   }
-  drawAnimalFact(r);
   if (r.beast) {
-    drawBeastCam();
+    const showingFact = !!r.fact && (game.mode === "play" || game.mode === "choice");
+    const below = showingFact || r.activeEvent;
+    drawBeastCam(
+      showingFact && r.activeEvent ? 100 : W - 520,
+      below ? H - 190 - BEAST_CAM_HEIGHT : 40,
+    );
   }
 }
 
-function drawAnimalFact(r: Run) {
-  if (!r.fact || captionShowing(r)) return;
-  const age = game.time - r.fact.t0;
+export function drawAnimalFact(r: Run) {
+  if (!r.fact) return;
+  const age = r.age - r.fact.t0;
   const dur = r.fact.until - r.fact.t0;
   const { id } = r.fact;
   const fact = sightingText(id);
@@ -171,34 +174,33 @@ function drawAnimalFact(r: Run) {
         ? eelFrames[0]
         : animalFrames[id]?.[0];
   const a = Math.min(1, age / 0.4, (dur - age) / 0.5);
-  const S = 1.5;
-  const pw = 560,
-    ph = 180;
-  const px = (W - 70) / S - pw,
-    py = 24 / S;
+  const px = (W + CAPTION_W) / 2 + 20;
+  const pw = W - 70 - px;
+  const textX = px + 122;
   ctx.save();
-  ctx.scale(S, S);
+  ctx.font = `400 22px ${BODY}`;
+  const lines = wrapLines(fact, pw - 140);
+  const ph = Math.max(156, 66 + lines.length * 28);
+  const py = r.activeEvent && game.mode === "play" ? H - 190 - ph : 24;
   ctx.globalAlpha = Math.max(0, a);
   panel(px, py, pw, ph, "255,217,138");
   if (f?.width) {
-    const box = 150;
-    const s = Math.min(box / f.width, box / f.height);
+    const s = Math.min(98 / f.width, (ph - 30) / f.height);
     ctx.drawImage(
       f,
-      px + 16 + (box - f.width * s) / 2,
-      py + 15 + (box - f.height * s) / 2,
+      px + 61 - (f.width * s) / 2,
+      py + (ph - f.height * s) / 2,
       f.width * s,
       f.height * s,
     );
   }
   ctx.textAlign = "left";
   ctx.fillStyle = INK.reward;
-  ctx.font = `700 14px ${DISPLAY}`;
-  trackedText(t("NEW SIGHTING"), px + 184, py + 34, 3);
+  ctx.font = `700 18px ${DISPLAY}`;
+  trackedText(t("NEW SIGHTING"), textX, py + 34, 3);
   ctx.fillStyle = "rgba(230,248,255,0.95)";
-  ctx.font = `400 20px ${BODY}`;
-  const lines = wrapLines(fact, pw - 204);
-  lines.forEach((l, i) => ctx.fillText(l, px + 184, py + 64 + i * 26));
+  ctx.font = `400 22px ${BODY}`;
+  lines.forEach((l, i) => ctx.fillText(l, textX, py + 68 + i * 28));
   ctx.restore();
 }
 
