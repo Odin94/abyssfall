@@ -1,10 +1,9 @@
+import { prepareMusicLoop } from "./music-loop.ts";
 import { assetUrl } from "./urls.ts";
 
-const music = new Audio(assetUrl("abyss-music.mp3"));
-music.loop = true;
 const MUSIC_VOLUME = 0.5;
 const MUSIC_FADE_MS = 900;
-music.volume = MUSIC_VOLUME;
+let music: { context: AudioContext; volume: AudioParam } | undefined;
 let musicFade = 0;
 const sfx = {
   dash: new Audio(assetUrl("dash.mp3")),
@@ -25,7 +24,6 @@ const drone = new Audio(assetUrl("dive_log_drone.mp3"));
 drone.loop = true;
 drone.volume = 0.35;
 let droneWanted = false;
-let audioUnlocked = false;
 // Set once a dive is lost: nothing plays until the next dive starts.
 let silenced = false;
 let paused = false;
@@ -75,7 +73,6 @@ export function setAudioPaused(on: boolean) {
 function stopMusicFade() {
   clearInterval(musicFade);
   musicFade = 0;
-  music.volume = MUSIC_VOLUME;
 }
 
 // Keeps everything quiet until the next dive. The music fades out and a sound effect
@@ -85,16 +82,18 @@ export function silenceAudio() {
   stopVoice();
   for (const sound of Object.values(stings)) sound.pause();
   stopMusicFade();
-  if (music.paused) return;
+  if (!music || !canHear()) return;
+  const { context, volume } = music;
   const start = performance.now();
   musicFade = window.setInterval(() => {
     const k = (performance.now() - start) / MUSIC_FADE_MS;
-    if (k >= 1 || !silenced) {
-      if (silenced) music.pause();
+    if (k >= 1) {
+      volume.value = 0;
+      void context.suspend();
       stopMusicFade();
       return;
     }
-    music.volume = MUSIC_VOLUME * (1 - k) ** 2;
+    volume.value = MUSIC_VOLUME * (1 - k) ** 2;
   }, 30);
 }
 
@@ -103,13 +102,42 @@ export function allowAudio() {
   if (!silenced) return;
   silenced = false;
   stopMusicFade();
-  if (audioUnlocked) unlockAudio();
+  if (music) {
+    music.volume.value = MUSIC_VOLUME;
+    unlockAudio();
+  }
+}
+
+async function startMusic(context: AudioContext, gain: GainNode, url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load background music");
+  const buffer = await context.decodeAudioData(await response.arrayBuffer());
+  const { loopStart, loopEnd } = prepareMusicLoop(buffer);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = loopStart;
+  source.loopEnd = loopEnd;
+  source.connect(gain);
+  source.start();
 }
 
 export function unlockAudio() {
   if (!canPlayAudio()) return;
-  audioUnlocked = true;
-  if (music.paused) music.play().catch(() => {});
+  if (!music) {
+    const url = assetUrl("abyss-music.mp3");
+    if (!url) return;
+    const context = new AudioContext();
+    const gain = context.createGain();
+    gain.gain.value = MUSIC_VOLUME;
+    gain.connect(context.destination);
+    music = { context, volume: gain.gain };
+    startMusic(context, gain, url).catch(() => {
+      music = undefined;
+      void context.close();
+    });
+  }
+  void music.context.resume();
 }
 
 export function playSfx(name: keyof typeof sfx) {
@@ -201,10 +229,10 @@ function resumeVoice() {
 
 function syncAudio() {
   if (canPlayAudio()) {
-    if (audioUnlocked) unlockAudio();
+    if (music) unlockAudio();
     resumeVoice();
   } else if (!canHear() || !musicFade) {
-    music.pause();
+    void music?.context.suspend();
     currentVoice?.audio.pause();
     if (!canHear()) for (const sound of Object.values(sfx)) sound.pause();
   }

@@ -1,5 +1,6 @@
 # Changelog
 
+- Background music now loops smoothly without a gap or click between repeats.
 - Each way of dying now has its own short closing scene with quiet sound: the octopus inks you after a wrong answer, the woken creature swallows you, and running out of air fades the lamp to a single point.
 - The end screen is now a dive log with your depth on the trench gauge, the events you cleared, your record, and the XP you earned line by line. It leads back to the title.
 - Behind the closing scenes the trench keeps drifting and the music fades out, instead of the game freezing the moment you die.
