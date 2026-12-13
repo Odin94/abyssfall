@@ -182,6 +182,8 @@ export interface Run {
   dist: number;
   distMul: number;
   inv: number;
+  // Seconds left of the blinking after a hit. A dash's brief grace doesn't blink.
+  hurt: number;
   spawnT: number;
   airT: number;
   pearlT: number;

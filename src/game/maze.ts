@@ -21,6 +21,7 @@ export const MAZE_INSTRUCTIONS =
 
 export function startMaze(run: Run) {
   run.inv = 0;
+  run.hurt = 0;
   game.entities = game.entities.filter((e) => e.type === "pet");
   const { inset } = laneGeom(run.depth);
   run.maze = {

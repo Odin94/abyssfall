@@ -66,6 +66,7 @@ export function createRun(levels: MetaProgress["lv"], prevBest = 0): Run {
     dist: 0,
     distMul: 1 - (levels.calm ?? 0) * 0.12,
     inv: 0,
+    hurt: 0,
     spawnT: 1,
     airT: 4,
     pearlT: 12,

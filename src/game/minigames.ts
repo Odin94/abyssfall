@@ -288,6 +288,7 @@ function endChallenge(success: boolean) {
     burst(run.x, PLAYER_Y, "160,255,210", 30);
   } else {
     run.inv = 0;
+    run.hurt = 0;
     damage(CHALLENGE_AIR_LOSS, "failed a trial of the deep");
   }
 }

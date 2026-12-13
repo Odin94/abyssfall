@@ -47,7 +47,7 @@ const ENDING_TITLES: Record<EndingKind, string> = {
 export const SEQUENCE_LINES: Partial<Record<EndingKind, string>> = {
   octopus: "“I asked for devotion. You brought guesses.”",
   beast: "Something was waiting at the bottom.",
-  air: "Your last breath rose without you.",
+  air: "You ran out of air and drowned.",
 };
 
 function endingKind(): EndingKind {

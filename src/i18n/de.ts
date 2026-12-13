@@ -301,7 +301,7 @@ export const german: Readonly<Record<string, string>> = {
   "“I asked for devotion. You brought guesses.”":
     "„Ich verlangte Hingabe. Du brachtest Vermutungen.“",
   "Something was waiting at the bottom.": "Am Grund hat etwas gewartet.",
-  "Your last breath rose without you.": "Dein letzter Atemzug stieg ohne dich auf.",
+  "You ran out of air and drowned.": "Dir ging die Luft aus und du bist ertrunken.",
   "You showed appreciation for the deep. The octopus will help save your world.":
     "Du hast gezeigt, dass dir die Tiefsee wichtig ist. Der Oktopus hilft dir, deine Welt zu retten.",
   "You reached the floor of the world, and failed its keeper on question {number}.":

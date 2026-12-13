@@ -21,6 +21,7 @@ export function damage(amount: number, cause: string, seen = true) {
   const loss = Math.round(amount * run.hitMul);
   run.air -= loss;
   run.inv = 1.5;
+  run.hurt = 1.5;
   game.flash = 0.4;
   game.shake = 0.4;
   playSfx("hit");

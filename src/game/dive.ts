@@ -80,6 +80,7 @@ export function updatePlay(dt: number) {
   }
   r.age += dt;
   r.inv -= dt;
+  r.hurt = Math.max(0, r.hurt - dt);
 
   // sinking
   const sinkMs = bossOn || r.atBottom ? 0 : r.sink;
@@ -119,6 +120,7 @@ export function updatePlay(dt: number) {
   if (r.beast && advanceBeast(r.beast, r.depth, dt)) {
     r.beast.eat = 0;
     r.inv = 0;
+    r.hurt = 0;
     game.shake = 2.5;
     game.flash = 1;
     playSfx("chomp");
@@ -405,6 +407,7 @@ function collide(e: Entity) {
     const lost = Math.round(r.air / 2);
     r.air -= lost;
     r.inv = 1.2;
+    r.hurt = 1.2;
     pop(e.x, e.y - 40, t("{amount} air", { amount: -lost }), "#ff9a9a");
   } else if (e.type === "jelly" || e.type === "mazeJelly") {
     e.dead = true;

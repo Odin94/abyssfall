@@ -274,7 +274,7 @@ export function drawPlayer() {
     return; // swallowed
   }
   if (hideDiverForEnding() || (game.mode === "quiz" && r.quiz?.style === "swim")) return;
-  if (r.inv > 0 && r.dashing <= 0 && Math.floor(game.time * 12) % 2 === 0) {
+  if (r.hurt > 0 && Math.floor(game.time * 12) % 2 === 0) {
     return;
   }
   drawShadow(r.x, 420, 110);
