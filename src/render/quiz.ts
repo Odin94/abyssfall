@@ -9,6 +9,7 @@ import { t } from "../i18n/index.ts";
 import { ctx } from "../platform/canvas.ts";
 import { input } from "../platform/input.ts";
 import { quizDialogue } from "./copy.ts";
+import { redVignette } from "./ending.ts";
 import { drawOctopus, drawSprite } from "./sprites.ts";
 import { INK, surfaceText, surfaceWrapped, trackedText } from "./text.ts";
 import { darkPool, wrapLines } from "./ui.ts";
@@ -252,21 +253,8 @@ export function drawQuiz() {
   const bob = Math.sin(game.time * 1.4) * 10;
   // Angered, the octopus flushes red, the way real octopuses change colour.
   const flush = q.stage === "answer" ? clamp01(q.t / 0.5) : 0;
-  drawOctopus(
-    W / 2,
-    330 + bob,
-    760,
-    game.time,
-    Math.sin(game.time * 0.9) * 0.02,
-    flush > 0 ? `rgba(170,18,34,${0.5 * flush})` : "",
-  );
-  if (flush > 0) {
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.65);
-    g.addColorStop(0, "rgba(80,0,12,0)");
-    g.addColorStop(1, `rgba(80,0,12,${0.5 * flush})`);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-  }
+  drawOctopus(W / 2, 330 + bob, 760, game.time, Math.sin(game.time * 0.9) * 0.02, 0.5 * flush);
+  redVignette(0.5 * flush);
   ctx.save();
   if (q.style === "swim") drawSwim(q);
   else drawPool(q);

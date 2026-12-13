@@ -3,6 +3,8 @@
 - Each way of dying now has its own short closing scene with quiet sound: the octopus inks you after a wrong answer, the woken creature swallows you, and running out of air fades the lamp to a single point.
 - The end screen is now a dive log with your depth on the trench gauge, the events you cleared, your record, and the XP you earned line by line. It leads back to the title.
 - Behind the closing scenes the trench keeps drifting and the music fades out, instead of the game freezing the moment you die.
+- The closing scenes no longer stutter in Firefox-based browsers such as Zen: they avoid effects those browsers draw slowly and stop drawing the dive once the screen has gone dark.
+- On screens wider than 16:9 the scene now runs to the window's edges instead of leaving black bars at the sides.
 - Esc pauses the dive at any point, with Resume and End dive (touch screens get a pause button).
 - New special event: the Trench Quake at 8,500 m, where the walls close in and boulders break loose.
 - A wrong quiz answer is now judged in place: the octopus flushes red and explains the right answer before ending the run. The quiz card has a new, calmer look without the header or question counter.

@@ -12,11 +12,45 @@ import { drawParticles } from "./effects.ts";
 import { input } from "../platform/input.ts";
 import { game, getRun } from "../game/state.ts";
 import { activeExtra } from "../events/index.ts";
-import { drawEnding } from "./ending.ts";
+import { drawEnding, endingCoversStage, stageFilter } from "./ending.ts";
 import { drawPause } from "./pause.ts";
 import { drawEventMenu } from "./event-menu.ts";
 
+const edge = document.createElement("canvas");
+const edgeCtx = edge.getContext("2d");
+
+// The stage keeps its 16:9 shape, so a wider window leaves bars beside it. On desktop its
+// outermost pixel columns are stretched across them, so the scene runs to the window's edge.
+// Touch screens keep the bars for their controls and the creature camera.
+function fillSideBars() {
+  const bar = Math.floor(viewport.offX);
+  if (bar <= 0 || !edgeCtx || input.touch) return;
+  const h = canvas.height;
+  const stageW = Math.round(W * viewport.viewScale);
+  if (edge.width !== 2 || edge.height !== h) {
+    edge.width = 2;
+    edge.height = h;
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  edgeCtx.drawImage(canvas, bar + 1, 0, 1, h, 0, 0, 1, h);
+  edgeCtx.drawImage(canvas, bar + stageW - 2, 0, 1, h, 1, 0, 1, h);
+  ctx.drawImage(edge, 0, 0, 1, h, 0, 0, bar + 1, h);
+  ctx.drawImage(edge, 1, 0, 1, h, bar + stageW - 1, 0, canvas.width - bar - stageW + 1, h);
+}
+
+let appliedFilter = "";
+
 export function render() {
+  const filter = stageFilter();
+  if (filter !== appliedFilter) {
+    appliedFilter = filter;
+    canvas.style.filter = filter;
+  }
+  renderStage();
+  fillSideBars();
+}
+
+function renderStage() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = input.touch ? "#061120" : "#000";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -47,6 +81,12 @@ export function render() {
     drawParticles();
     ctx.restore();
     if (game.paused && !input.touch) drawPause();
+    ctx.restore();
+    return;
+  }
+  // Once a closing scene has gone dark, the dive behind it is hidden anyway.
+  if (endingCoversStage()) {
+    drawEnding();
     ctx.restore();
     return;
   }

@@ -20,7 +20,7 @@ import {
   resultTitle,
   sightingsLine,
 } from "./copy.ts";
-import { drawOctopus, drawSprite } from "./sprites.ts";
+import { drawOctopus, drawSprite, redOctopus } from "./sprites.ts";
 import { INK, fitFont, surfaceText, surfaceWrapped, trackedText } from "./text.ts";
 
 const easeOut = (k: number) => 1 - (1 - k) ** 3;
@@ -29,6 +29,102 @@ const easeIn = (k: number) => k * k * k;
 function fill(color: string) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, W, H);
+}
+
+// Full-screen gradients are slow to fill every frame in some browsers (Firefox draws
+// canvases on the CPU), so the soft shapes are drawn once into small canvases and scaled.
+function softStamp(size: number, paint: (g: CanvasRenderingContext2D, size: number) => void) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  if (g) paint(g, size);
+  return c;
+}
+
+// Clear inside H * 0.3 of the centre, fully red at W * 0.65, past the corners of the stage.
+const VIGNETTE_R = W * 0.65;
+const RED_VIGNETTE = softStamp(256, (g, n) => {
+  const grad = g.createRadialGradient(
+    n / 2,
+    n / 2,
+    (n / 2) * ((H * 0.3) / VIGNETTE_R),
+    n / 2,
+    n / 2,
+    n / 2,
+  );
+  grad.addColorStop(0, "rgba(80,0,12,0)");
+  grad.addColorStop(1, "rgba(80,0,12,1)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, n, n);
+});
+
+// The octopus's red flush around the edges of the screen.
+export function redVignette(alpha: number) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.drawImage(
+    RED_VIGNETTE,
+    W / 2 - VIGNETTE_R,
+    H / 2 - VIGNETTE_R,
+    VIGNETTE_R * 2,
+    VIGNETTE_R * 2,
+  );
+  ctx.restore();
+}
+
+const INK_BLOT = softStamp(256, (g, n) => {
+  const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+  grad.addColorStop(0, "rgba(2,1,3,1)");
+  grad.addColorStop(0.6, "rgba(2,1,3,0.85)");
+  grad.addColorStop(1, "rgba(2,1,3,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, n, n);
+});
+
+// A dark disc with a soft edge and a clear centre, for the headlamp closing in.
+const LAMP_HOLE = softStamp(512, (g, n) => {
+  const grad = g.createRadialGradient(n / 2, n / 2, n * 0.2, n / 2, n / 2, n / 2);
+  grad.addColorStop(0, "rgba(0,0,0,0)");
+  grad.addColorStop(1, "rgba(0,0,0,1)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, n, n);
+});
+
+function lampHole(x: number, y: number, r: number) {
+  ctx.drawImage(LAMP_HOLE, x - r, y - r, r * 2, r * 2);
+  // The surrounding black overlaps the stamp's own black rim, so no seam shows.
+  const rim = Math.min(4, r * 0.1);
+  ctx.fillStyle = "#000";
+  const top = Math.max(0, y - r + rim);
+  const bottom = Math.min(H, y + r - rim);
+  ctx.fillRect(0, 0, W, top);
+  ctx.fillRect(0, bottom, W, H - bottom);
+  ctx.fillRect(0, 0, Math.max(0, x - r + rim), H);
+  ctx.fillRect(x + r - rim, 0, Math.max(0, W - x - r + rim), H);
+}
+
+// When each closing scene has gone fully dark, so the dive behind it needn't be drawn.
+const AIR_DARK = 1.5;
+const OCTOPUS_DARK = 1.75;
+const BEAST_DARK = 0.5;
+
+export function endingCoversStage() {
+  const e = game.ending;
+  if (!e || game.mode !== "dead") return false;
+  if (e.t >= SEQUENCE[e.kind]) return true;
+  if (e.kind === "air") return e.t >= AIR_DARK;
+  if (e.kind === "octopus") return e.t >= OCTOPUS_DARK;
+  if (e.kind === "beast") return e.t >= BEAST_DARK;
+  return false;
+}
+
+// The out-of-air scene drains the colour from the stage with a CSS filter on the canvas,
+// which the browser applies far more cheaply than a canvas blend over every pixel.
+export function stageFilter() {
+  const e = game.ending;
+  if (game.mode !== "dead" || e?.kind !== "air" || e.t >= AIR_DARK) return "";
+  return `grayscale(${easeOut(clamp01(e.t / 0.6)).toFixed(2)})`;
 }
 
 function sequenceLine(k: number, at: number) {
@@ -46,26 +142,6 @@ function sequenceLine(k: number, at: number) {
 
 // ---------- the octopus: flush, grasp, ink ----------
 
-let redOctopus: HTMLCanvasElement | null = null;
-function tintedOctopus() {
-  const im = IMG.octopus;
-  if (!redOctopus && im.complete && im.naturalWidth) {
-    redOctopus = document.createElement("canvas");
-    redOctopus.width = im.naturalWidth;
-    redOctopus.height = im.naturalHeight;
-    const g = redOctopus.getContext("2d");
-    if (g) {
-      g.drawImage(im, 0, 0);
-      g.globalCompositeOperation = "color";
-      g.fillStyle = "rgb(150,14,32)";
-      g.fillRect(0, 0, im.naturalWidth, im.naturalHeight);
-      g.globalCompositeOperation = "destination-in";
-      g.drawImage(im, 0, 0);
-    }
-  }
-  return redOctopus;
-}
-
 const INK_BLOOMS = [
   { x: 0.5, y: 0.58, d: 0, r: 1.15 },
   { x: 0.2, y: 0.4, d: 0.25, r: 0.9 },
@@ -77,6 +153,21 @@ const INK_BLOOMS = [
 ];
 
 function drawOctopusEnding(k: number) {
+  if (k < OCTOPUS_DARK) drawOctopusGrasp(k);
+  else fill("#020103");
+  if (k > 1.6) {
+    ctx.save();
+    ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE.octopus - 0.35)) / 0.35);
+    ctx.textAlign = "center";
+    ctx.fillStyle = INK.bone;
+    ctx.font = `700 112px ${DISPLAY}`;
+    surfaceText(resultTitle(), W / 2, H / 2 - 10, k - 1.6, 0.035);
+    ctx.restore();
+  }
+  sequenceLine(k, 1.85);
+}
+
+function drawOctopusGrasp(k: number) {
   fill("rgba(0,4,12,0.72)");
   const grasp = easeOut(clamp01((k - 0.3) / 0.45));
   const bob = Math.sin(game.time * 1.4) * 10;
@@ -86,13 +177,9 @@ function drawOctopusEnding(k: number) {
     760 * (1 + 0.25 * grasp),
     game.time,
     Math.sin(game.time * 0.9) * 0.02,
-    `rgba(170,18,34,${0.5 + 0.2 * clamp01(k / 0.3)})`,
+    0.5 + 0.2 * clamp01(k / 0.3),
   );
-  const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.65);
-  vignette.addColorStop(0, "rgba(80,0,12,0)");
-  vignette.addColorStop(1, "rgba(80,0,12,0.55)");
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, W, H);
+  redVignette(0.55);
 
   // The diver is snatched up towards the octopus.
   const snatch = clamp01((k - 0.35) / 0.4);
@@ -110,7 +197,7 @@ function drawOctopusEnding(k: number) {
   }
 
   // Arms whip in from both edges.
-  const arms = tintedOctopus();
+  const arms = redOctopus();
   if (arms) {
     const w = 2300;
     const h = (w * arms.height) / arms.width;
@@ -131,25 +218,9 @@ function drawOctopusEnding(k: number) {
     const grow = easeOut(clamp01((k - 0.8 - b.d * 0.6) / 0.6));
     if (grow <= 0) continue;
     const r = grow * 1000 * b.r;
-    const g = ctx.createRadialGradient(b.x * W, b.y * H, 0, b.x * W, b.y * H, r);
-    g.addColorStop(0, "rgba(2,1,3,1)");
-    g.addColorStop(0.6, "rgba(2,1,3,0.85)");
-    g.addColorStop(1, "rgba(2,1,3,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(INK_BLOT, b.x * W - r, b.y * H - r, r * 2, r * 2);
   }
   fill(`rgba(2,1,3,${clamp01((k - 1.4) / 0.35)})`);
-
-  if (k > 1.6) {
-    ctx.save();
-    ctx.globalAlpha *= 1 - clamp01((k - (SEQUENCE.octopus - 0.35)) / 0.35);
-    ctx.textAlign = "center";
-    ctx.fillStyle = INK.bone;
-    ctx.font = `700 112px ${DISPLAY}`;
-    surfaceText(resultTitle(), W / 2, H / 2 - 10, k - 1.6, 0.035);
-    ctx.restore();
-  }
-  sequenceLine(k, 1.85);
 }
 
 // ---------- the woken creature: into the maw, then the dark ----------
@@ -203,11 +274,6 @@ function drawAirEnding(k: number, run: Run) {
   const y = PLAYER_Y + fall * 70;
   drawSprite(IMG.diver, x, y, 120, 0.2 + fall * 0.35, run.facing < 0);
   const drain = easeOut(clamp01(k / 0.6));
-  ctx.save();
-  ctx.globalCompositeOperation = "saturation";
-  ctx.globalAlpha = drain;
-  fill("#808080");
-  ctx.restore();
   fill(`rgba(0,4,10,${0.35 * drain})`);
 
   for (let i = 0; i < 3; i++) {
@@ -226,11 +292,7 @@ function drawAirEnding(k: number, run: Run) {
   const shut = clamp01((k - 0.1) / 1.4);
   const close = shut * shut * (3 - 2 * shut);
   const r = lerp(1000, 14, close);
-  const g = ctx.createRadialGradient(x, y - 20, r * 0.4, x, y - 20, r);
-  g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,1)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  lampHole(x, y - 20, r);
   if (close >= 1) {
     fill("#000");
     const spark = 1 - clamp01((k - 1.5) / 0.45);

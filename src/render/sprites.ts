@@ -146,10 +146,31 @@ export function drawSprite(
 // then in thin horizontal strips nudged sideways, so the arms bend rather than slide.
 const OCTOPUS_HEAD = { x: 0.58, y: 0.27 };
 const octopusWarp = document.createElement("canvas");
-const octopusTinted = document.createElement("canvas");
-// `tint` washes the octopus in a colour (its red flush when angered) without
-// changing how it moves.
-export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0, tint = "") {
+let redOctopusImage: HTMLCanvasElement | null = null;
+
+// The octopus picture flushed red, the way an angry octopus changes colour. Only the hue
+// changes, so its shadows stay dark. Made once, since colour blends are slow per frame.
+export function redOctopus() {
+  const im = IMG.octopus;
+  if (!redOctopusImage && im.complete && im.naturalWidth) {
+    const c = document.createElement("canvas");
+    c.width = im.naturalWidth;
+    c.height = im.naturalHeight;
+    const g = c.getContext("2d");
+    if (!g) return null;
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = "color";
+    g.fillStyle = "rgb(165,16,33)";
+    g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(im, 0, 0);
+    redOctopusImage = c;
+  }
+  return redOctopusImage;
+}
+
+// `flush` (0 to 1) blends in the red octopus without changing how it moves.
+export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0, flush = 0) {
   const im = IMG.octopus;
   if (!im.complete || !im.naturalWidth) {
     drawSprite(im, x, y, w, rot);
@@ -169,43 +190,31 @@ export function drawOctopus(x: number, y: number, w: number, t: number, rot = 0,
   // Up and down: columns further from the head sway more, each a little later.
   const strip = 6;
   const sx = im.naturalWidth / w;
-  for (let px = 0; px < w; px += strip) {
-    const u = (px + strip / 2) / w - OCTOPUS_HEAD.x;
-    const reach = Math.min(1, Math.abs(u) / 0.42);
-    const dy = Math.sin(t * 1.25 - Math.abs(u) * 7 + (u < 0 ? 0 : 1.7)) * h * 0.035 * reach ** 1.4;
-    g.drawImage(
-      im,
-      px * sx,
-      0,
-      (strip + 1) * sx,
-      im.naturalHeight,
-      pad + px,
-      pad + dy,
-      strip + 1,
-      h,
-    );
-  }
-  let source: HTMLCanvasElement = octopusWarp;
-  if (tint) {
-    // Shift the hue only, so its dark shadow stays dark, then keep its own outline.
-    if (octopusTinted.width !== octopusWarp.width || octopusTinted.height !== octopusWarp.height) {
-      octopusTinted.width = octopusWarp.width;
-      octopusTinted.height = octopusWarp.height;
-    }
-    const tg = octopusTinted.getContext("2d");
-    if (tg) {
-      tg.globalCompositeOperation = "source-over";
-      tg.clearRect(0, 0, octopusTinted.width, octopusTinted.height);
-      tg.drawImage(octopusWarp, 0, 0);
-      tg.globalCompositeOperation = "color";
-      tg.fillStyle = tint;
-      tg.fillRect(0, 0, octopusTinted.width, octopusTinted.height);
-      tg.globalCompositeOperation = "destination-in";
-      tg.drawImage(octopusWarp, 0, 0);
-      tg.globalCompositeOperation = "source-over";
-      source = octopusTinted;
+  const red = flush > 0 ? redOctopus() : null;
+  const layers: [CanvasImageSource, number][] = [[im, 1]];
+  if (red) layers.push([red, Math.min(1, flush)]);
+  for (const [picture, alpha] of layers) {
+    g.globalAlpha = alpha;
+    for (let px = 0; px < w; px += strip) {
+      const u = (px + strip / 2) / w - OCTOPUS_HEAD.x;
+      const reach = Math.min(1, Math.abs(u) / 0.42);
+      const dy =
+        Math.sin(t * 1.25 - Math.abs(u) * 7 + (u < 0 ? 0 : 1.7)) * h * 0.035 * reach ** 1.4;
+      g.drawImage(
+        picture,
+        px * sx,
+        0,
+        (strip + 1) * sx,
+        im.naturalHeight,
+        pad + px,
+        pad + dy,
+        strip + 1,
+        h,
+      );
     }
   }
+  g.globalAlpha = 1;
+  const source = octopusWarp;
   // Sideways: rows further below or above the head sway more.
   ctx.save();
   ctx.translate(x, y);
