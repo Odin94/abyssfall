@@ -12,12 +12,15 @@ import { startDarkGame, startQuiz, updateDarkGame } from "./minigames.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { wallInset } from "./rules.ts";
 import { damage, die, disturb, openChoice } from "./run-events.ts";
+import { upcomingEvent } from "./schedule.ts";
 import { updateExtraEvents } from "../events/index.ts";
 import {
   animalRunningOut,
   depthRateMul,
   inSafeLookahead,
+  remainingSpawnDistance,
   spawnEntity,
+  spawnInterval,
   spawnPickup,
 } from "./spawning.ts";
 import { game, getRun } from "./state.ts";
@@ -175,13 +178,21 @@ export function updatePlay(dt: number) {
   if (game.mode !== "play") return;
 
   // spawns
-  const safeLookahead = !!r.practice || (!r.dark && !narr && !r.atBottom && inSafeLookahead(r));
-  if (!narr && !bossOn && !r.dark && !r.maze && !r.activeEvent && !r.atBottom) {
+  const safeLookahead =
+    !!r.practice || !!r.narration || (!r.dark && !narr && !r.atBottom && inSafeLookahead(r));
+  const spawnDistance = remainingSpawnDistance(r.depth, upcomingEvent(r)?.depth);
+  if (
+    !narr &&
+    !bossOn &&
+    !r.dark &&
+    !r.maze &&
+    !r.activeEvent &&
+    !r.atBottom &&
+    spawnDistance > 0
+  ) {
     r.spawnT -= dt;
     if (r.spawnT <= 0) {
-      const threat = r.dist / 100;
-      const rate = (1.6 + r.depth / 2500) * (1 + 1.2 * threat ** 1.3);
-      r.spawnT = 0.6 / rate;
+      r.spawnT = spawnInterval(r, spawnDistance);
       if (!safeLookahead) {
         spawnEntity();
       }

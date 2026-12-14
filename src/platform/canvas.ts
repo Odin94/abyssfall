@@ -15,12 +15,40 @@ export const canvas = document.createElement("canvas");
 gameContainer.appendChild(canvas);
 export const ctx = get2d(canvas, { alpha: false });
 
+const DIVE_PIXEL_BUDGET = 1600 * 900;
+let limited = false;
+let canReduce = false;
+let frames = 0;
+let slowFrames = 0;
+
+export function updateRenderScale(dt: number, title: boolean) {
+  if (title) {
+    frames = slowFrames = 0;
+    if (limited) {
+      limited = false;
+      resize();
+    }
+    return;
+  }
+  if (!canReduce) return;
+  if (dt > 0.021) slowFrames++;
+  if (++frames < 45) return;
+  if (slowFrames >= 9) {
+    limited = true;
+    resize();
+  }
+  frames = slowFrames = 0;
+}
+
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cw = canvas.clientWidth;
   const ch = canvas.clientHeight;
-  canvas.width = cw * dpr;
-  canvas.height = ch * dpr;
+  const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const reducedDpr = Math.max(1, Math.sqrt(DIVE_PIXEL_BUDGET / (cw * ch)));
+  canReduce = !limited && reducedDpr < nativeDpr;
+  const dpr = limited ? Math.min(nativeDpr, reducedDpr) : nativeDpr;
+  canvas.width = Math.round(cw * dpr);
+  canvas.height = Math.round(ch * dpr);
   const s = Math.min(cw / W, ch / H);
   viewport.viewScale = s * dpr;
   viewport.offX = ((cw - W * s) / 2) * dpr;

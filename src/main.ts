@@ -1,6 +1,8 @@
 import { render } from "./render/render.ts";
 import { updateOverlays } from "./platform/game-overlays.ts";
 import { update } from "./game/simulation.ts";
+import { game } from "./game/state.ts";
+import { updateRenderScale } from "./platform/canvas.ts";
 import "@fontsource/cinzel/latin-700.css";
 import "@fontsource/lora/latin-400.css";
 import "@fontsource/lora/latin-700.css";
@@ -13,6 +15,9 @@ function frame(now: number) {
   const dt = last === undefined ? 0 : Math.min(0.05, (now - last) / 1000);
   last = now;
   update(dt);
+  if (game.mode === "title" || (game.mode === "play" && !game.paused)) {
+    updateRenderScale(dt, game.mode === "title");
+  }
   updateOverlays();
   render();
   requestAnimationFrame(frame);

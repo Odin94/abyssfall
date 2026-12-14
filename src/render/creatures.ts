@@ -122,6 +122,11 @@ export function drawEntities() {
   mazePoses.clear();
   mazeBlendsUsed = 0;
   for (const e of game.entities) {
+    if (
+      e.type !== "mazeJelly" &&
+      !intersectsViewport(e.x, e.y, Math.max(e.size * 1.15, 240), shakePadding)
+    )
+      continue;
     if (e.type === "air") {
       ctx.strokeStyle = "rgba(210,245,255,0.9)";
       ctx.lineWidth = 3;
@@ -197,8 +202,10 @@ export function drawEntities() {
       // A faint cold-blue shimmer behind it, wavering now and then, hints that it is
       // electric; its outline stays crisp.
       const flicker = 0.1 + 0.06 * Math.abs(Math.sin(e.t * 9) * Math.sin(e.t * 3.1));
-      glow(e.x, e.y, e.size * 0.45, `rgba(140,200,255,${flicker})`);
       ctx.save();
+      ctx.globalAlpha = flicker;
+      glow(e.x, e.y, e.size * 0.45, "rgb(140,200,255)");
+      ctx.globalAlpha = 1;
       // Its sheet is drawn larger than it was made, so scale it as cleanly as possible.
       ctx.imageSmoothingQuality = "high";
       drawAnimal(eelFrames, (e.t * frames) / beat, e.x, e.y, e.size, 0, e.dir < 0, true);

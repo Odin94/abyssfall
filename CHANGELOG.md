@@ -1,5 +1,7 @@
 # Changelog
 
+- Deep dives run more smoothly with electric eels and the anglerfish companion on screen.
+- Regular enemies now have time to swim past before each special event, leaving at least half a screen of clear water even at top speed.
 - Letters stay in place as captions finish appearing, and sighting cards slide below the cinematic bars.
 - After a correct swim-quiz answer, the diver glides back to the center for the next question.
 - Comb jellies shimmer with brighter rainbow bands.

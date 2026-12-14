@@ -15,6 +15,8 @@ const dctx = get2d(dark);
 // Scale one soft mask for every light. Destination-out still combines overlapping lights
 // the same way as drawing the radial gradients individually.
 const lightStamp = makeRadialStamp("#000", true);
+const beamMask = makePetBeam(true);
+const beamLight = makePetBeam(false);
 const glowStamps = new Map<string, HTMLCanvasElement>();
 
 function makeRadialStamp(color: string, light = false) {
@@ -119,7 +121,8 @@ export function drawDarkness() {
   cutLight(run.x, PLAYER_Y, light * (1 + Math.sin(game.time * 3) * 0.03), 1);
   cutLight(run.x + run.facing * 150, 400, light * 0.9, run.dark ? 0.15 : 0.6);
   if (pet) {
-    cutPetBeam(lampX, lampY);
+    dctx.globalAlpha = 1;
+    dctx.drawImage(beamMask.stamp, lampX / 2 - beamMask.stamp.width / 2, lampY / 2 - beamMask.pad);
     cutLight(lampX, lampY, 205, 0.78);
   }
 
@@ -137,11 +140,12 @@ export function drawDarkness() {
   }
   ctx.drawImage(dark, 0, 0, W, H);
 
-  if (pet) drawPetBeam(lampX, lampY);
-
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
-  if (pet) glow(lampX, lampY, 60, "rgba(255,200,110,0.45)");
+  if (pet) {
+    ctx.drawImage(beamLight.stamp, lampX - beamLight.stamp.width / 2, lampY - beamLight.pad);
+    glow(lampX, lampY, 60, "rgba(255,200,110,0.45)");
+  }
   for (const e of game.entities) {
     switch (e.type) {
       case "jelly":
@@ -176,42 +180,37 @@ export function glow(x: number, y: number, radius: number, color: string) {
   ctx.drawImage(stamp, x - radius, y - radius, radius * 2, radius * 2);
 }
 
-function cutPetBeam(x: number, y: number) {
-  const gradient = dctx.createLinearGradient(x / 2, y / 2, x / 2, (y + 540) / 2);
-  gradient.addColorStop(0, "rgba(0,0,0,0.68)");
-  gradient.addColorStop(0.34, "rgba(0,0,0,0.42)");
-  gradient.addColorStop(1, "rgba(0,0,0,0)");
-  dctx.save();
-  dctx.globalAlpha = 0.9;
-  dctx.shadowColor = "rgba(0,0,0,0.8)";
-  dctx.shadowBlur = 38;
-  dctx.fillStyle = gradient;
-  dctx.beginPath();
-  dctx.moveTo(x / 2 - 18, y / 2);
-  dctx.lineTo(x / 2 + 18, y / 2);
-  dctx.lineTo(x / 2 + 210, (y + 540) / 2);
-  dctx.lineTo(x / 2 - 210, (y + 540) / 2);
-  dctx.closePath();
-  dctx.fill();
-  dctx.restore();
-}
-
-function drawPetBeam(x: number, y: number) {
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  const beam = ctx.createLinearGradient(x, y, x, y + 540);
-  beam.addColorStop(0, "rgba(255,205,115,0.28)");
-  beam.addColorStop(0.32, "rgba(255,185,100,0.13)");
-  beam.addColorStop(1, "rgba(255,170,90,0)");
-  ctx.fillStyle = beam;
-  ctx.shadowColor = "rgba(255,190,100,0.35)";
-  ctx.shadowBlur = 52;
-  ctx.beginPath();
-  ctx.moveTo(x - 18, y);
-  ctx.lineTo(x + 18, y);
-  ctx.lineTo(x + 210, y + 540);
-  ctx.lineTo(x - 210, y + 540);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+function makePetBeam(mask: boolean) {
+  const height = mask ? 270 : 540;
+  const blur = mask ? 38 : 52;
+  const pad = blur * 2;
+  const stamp = document.createElement("canvas");
+  stamp.width = 2 * (210 + pad);
+  stamp.height = height + 2 * pad;
+  const g = get2d(stamp);
+  g.translate(stamp.width / 2, pad);
+  const beam = g.createLinearGradient(0, 0, 0, height);
+  if (mask) {
+    beam.addColorStop(0, "rgba(0,0,0,0.68)");
+    beam.addColorStop(0.34, "rgba(0,0,0,0.42)");
+    beam.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalAlpha = 0.9;
+    g.shadowColor = "rgba(0,0,0,0.8)";
+  } else {
+    beam.addColorStop(0, "rgba(255,205,115,0.28)");
+    beam.addColorStop(0.32, "rgba(255,185,100,0.13)");
+    beam.addColorStop(1, "rgba(255,170,90,0)");
+    g.globalCompositeOperation = "lighter";
+    g.shadowColor = "rgba(255,190,100,0.35)";
+  }
+  g.shadowBlur = blur;
+  g.fillStyle = beam;
+  g.beginPath();
+  g.moveTo(-18, 0);
+  g.lineTo(18, 0);
+  g.lineTo(210, height);
+  g.lineTo(-210, height);
+  g.closePath();
+  g.fill();
+  return { stamp, pad };
 }

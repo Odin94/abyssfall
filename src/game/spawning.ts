@@ -3,7 +3,7 @@ import type { PickupType, Run } from "./types.ts";
 import { H, PX, W, WALL } from "./constants.ts";
 import { MILESTONES } from "./content.ts";
 import { game, getRun } from "./state.ts";
-import { lerp } from "./math.ts";
+import { clamp01, lerp } from "./math.ts";
 
 // Every species should be met at least this often on a full dive.
 export const ANIMAL_QUOTA = 2;
@@ -130,17 +130,39 @@ export function spawnEntity(forceFriendly = false, forceSpecies?: AnimalId) {
   }
 }
 
+const RAMP_START = 3000;
+const RAMP_END = 6000;
+const SHALLOW_RATE = 0.25;
+const DEEP_RATE = 2.5;
+const RATE_SLOPE = (DEEP_RATE - SHALLOW_RATE) / (RAMP_END - RAMP_START);
+
 // Depth-counter speed multiplier. The screen always scrolls at the same pixel speed;
 // only the metres-per-second readout changes. Early zones are dense, so metres tick
 // slowly there; the huge deep zones tick faster.
 export function depthRateMul(d: number) {
-  if (d < 3000) {
-    return 0.25;
-  }
-  if (d < 6000) {
-    return lerp(0.25, 2.5, (d - 3000) / 3000);
-  }
-  return 2.5;
+  return lerp(SHALLOW_RATE, DEEP_RATE, clamp01((d - RAMP_START) / (RAMP_END - RAMP_START)));
+}
+
+function scrollAtDepth(depth: number) {
+  const shallow = Math.min(depth, RAMP_START) / SHALLOW_RATE;
+  const ramp = Math.log(depthRateMul(depth) / SHALLOW_RATE) / RATE_SLOPE;
+  const deep = Math.max(0, depth - RAMP_END) / DEEP_RATE;
+  return PX * (shallow + ramp + deep);
+}
+
+export function remainingSpawnDistance(depth: number, eventDepth: number | undefined) {
+  if (eventDepth === undefined) return Infinity;
+  const spawnToExit = H + 300;
+  return scrollAtDepth(eventDepth) - scrollAtDepth(depth) - spawnToExit - H / 2;
+}
+
+export function spawnInterval(run: Run, remaining: number) {
+  const threat = run.dist / 100;
+  const rate = (1.6 + run.depth / 2500) * (1 + 1.2 * threat ** 1.3);
+  const interval = 0.6 / rate;
+  if (remaining > H) return interval;
+  const maxSpacing = H / 15;
+  return Math.min(interval, maxSpacing / (run.sink * PX));
 }
 
 // RULE: zone banners must NEVER delete on-screen objects. Instead, stop spawning early
