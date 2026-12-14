@@ -23,23 +23,26 @@ const STAGGER = 0.028;
 const RISE = 10;
 const FADE = 0.38;
 
-const advances = new Map<string, number[]>();
+const layouts = new Map<string, { letters: { ch: string; x: number }[]; width: number }>();
 
 // Where each letter starts, measured once per font and text.
-function letterOffsets(text: string) {
+function letterLayout(text: string) {
   const key = ctx.font + "\u0000" + text;
-  let offsets = advances.get(key);
-  if (!offsets) {
-    offsets = [];
+  let layout = layouts.get(key);
+  if (!layout) {
+    const letters = [];
     let prefix = "";
+    let width = 0;
     for (const ch of text) {
-      offsets.push(ctx.measureText(prefix).width);
       prefix += ch;
+      width = ctx.measureText(prefix).width;
+      letters.push({ ch, x: width - ctx.measureText(ch).width });
     }
-    if (advances.size > 400) advances.clear();
-    advances.set(key, offsets);
+    layout = { letters, width };
+    if (layouts.size > 400) layouts.clear();
+    layouts.set(key, layout);
   }
-  return offsets;
+  return layout;
 }
 
 // How long a line takes to surface completely.
@@ -57,25 +60,19 @@ export function surfaceText(
   stagger = STAGGER,
   firstLetter = 0,
 ) {
-  const chars = [...text];
-  if (age >= (firstLetter + chars.length) * stagger + FADE) {
-    ctx.fillText(text, x, y);
-    return;
-  }
   if (age <= firstLetter * stagger) return;
-  const width = ctx.measureText(text).width;
+  const { letters, width } = letterLayout(text);
   const align = ctx.textAlign;
   const left =
     align === "center" ? x - width / 2 : align === "right" || align === "end" ? x - width : x;
-  const offsets = letterOffsets(text);
   const base = ctx.globalAlpha;
   ctx.textAlign = "left";
-  chars.forEach((ch, i) => {
+  letters.forEach(({ ch, x: offset }, i) => {
     const k = clamp01((age - (firstLetter + i) * stagger) / FADE);
     if (k <= 0 || ch === " ") return;
     const e = 1 - (1 - k) ** 3;
     ctx.globalAlpha = base * e;
-    ctx.fillText(ch, left + offsets[i], y + (1 - e) * RISE);
+    ctx.fillText(ch, left + offset, y + (1 - e) * RISE);
   });
   ctx.globalAlpha = base;
   ctx.textAlign = align;

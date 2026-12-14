@@ -181,7 +181,8 @@ export function drawAnimalFact(r: Run) {
   ctx.font = `400 22px ${BODY}`;
   const lines = wrapLines(fact, pw - 140);
   const ph = Math.max(156, 66 + lines.length * 28);
-  const py = r.activeEvent && game.mode === "play" ? H - 190 - ph : 24;
+  const barHeight = r.narration && game.mode === "play" ? cinematicBars(r.narration.t).height : 0;
+  const py = r.activeEvent && game.mode === "play" ? H - 190 - ph : barHeight + 24;
   ctx.globalAlpha = Math.max(0, a);
   panel(px, py, pw, ph, "255,217,138");
   if (f?.width) {
@@ -314,14 +315,18 @@ export function drawBeastCam(x = W - 520, y = 40, labels = true) {
   }
 }
 
+function cinematicBars(remaining: number) {
+  const age = 7 - remaining;
+  const opacity = Math.max(0, Math.min(1, age / 0.8, remaining / 0.8));
+  return { age, opacity, height: 170 * (1 - (1 - opacity) ** 3) };
+}
+
 export function drawNarration(n: NonNullable<Run["narration"]>) {
-  const age = 7 - n.t;
-  const ease = Math.min(1, age / 0.8, n.t / 0.8);
-  const bh = 170 * (1 - (1 - Math.max(0, ease)) ** 3);
+  const { age, opacity, height: bh } = cinematicBars(n.t);
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, W, bh);
   ctx.fillRect(0, H - bh, W, bh);
-  ctx.globalAlpha = Math.max(0, ease);
+  ctx.globalAlpha = opacity;
   ctx.textAlign = "center";
   ctx.fillStyle = INK.bone;
   const title = t(n.m.title) + " · " + milestoneDepth(n.m);

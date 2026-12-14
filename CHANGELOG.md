@@ -1,5 +1,6 @@
 # Changelog
 
+- Letters stay in place as captions finish appearing, and sighting cards slide below the cinematic bars.
 - After a correct swim-quiz answer, the diver glides back to the center for the next question.
 - Comb jellies shimmer with brighter rainbow bands.
 - Sighting cards stay visible beside event instructions and milestone captions. New cards wait until the animal is in view.
