@@ -1,5 +1,6 @@
 # Changelog
 
+- The darkness trial has new voice lines, and now ends with a spoken closing line shown on screen.
 - Deep dives run more smoothly with electric eels and the anglerfish companion on screen.
 - Regular enemies now have time to swim past before each special event, leaving at least half a screen of clear water even at top speed.
 - Letters stay in place as captions finish appearing, and sighting cards slide below the cinematic bars.

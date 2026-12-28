@@ -13,6 +13,7 @@ import {
 import {
   CUTEST_FACT,
   CUTEST_QUESTION,
+  DARK_END_LINE,
   DARK_LANE_CALLS,
   DARK_LANE_VOICES,
   OCTO_SPEECH,
@@ -273,10 +274,12 @@ export function updateDarkGame(dt: number) {
     d.row >= DARK_ROWS &&
     !game.entities.some((e) => e.type === "rock" && e.darkRock && e.y > 150)
   ) {
-    d.endT = 1.6;
-    d.text = "You made it! Now… look for the little light.";
-    d.textT = 3;
+    // Long enough for the closing line to finish before the little light appears.
+    d.endT = 5;
+    d.text = DARK_END_LINE;
+    d.textT = 5;
     d.textAt = game.time;
+    playVoice("darkness_mini_end");
   }
 }
 

@@ -155,6 +155,7 @@ const VOICE_FILES = [
   "center",
   "darkness_mini_little_right",
   "darkness_mini_big_right",
+  "darkness_mini_end",
   "failed_instruction",
   "50_disturbance",
   "100_disturbance",

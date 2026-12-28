@@ -110,8 +110,8 @@ export const german: Readonly<Record<string, string>> = {
   "Center right!": "Halb rechts!",
   "All the way right!": "Ganz nach rechts!",
   "Stay in the center!": "Bleib in der Mitte!",
-  "You made it! Now… look for the little light.":
-    "Du hast es geschafft! Such jetzt nach dem kleinen Licht.",
+  "See? You can definitely trust me. I want what’s best for you.":
+    "Siehst du? Du kannst mir voll und ganz vertrauen. Ich will nur dein Bestes.",
   "A tiny light flickers below…": "Unter dir flackert ein kleines Licht …",
   "{title} — survive {seconds} s": "{title} · Überlebe {seconds} s",
   "{title} — survive!": "{title} · Überlebe!",

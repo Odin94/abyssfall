@@ -33,10 +33,17 @@ export function drawDarkGame() {
   ctx.save();
   ctx.globalAlpha = a;
   ctx.textAlign = "center";
-  fitFont(t(d.text), "400", 64, DISPLAY, CAPTION_W);
   // The guiding voice speaks in the octopus's colour, a quiet hint before the reveal.
   ctx.fillStyle = INK.octopus;
-  surfaceText(t(d.text), W / 2, 315, game.time - d.textAt, 0.022);
+  const age = game.time - d.textAt;
+  if (d.endT >= 0) {
+    // The closing line is too long for one row at a readable size.
+    ctx.font = `400 40px ${DISPLAY}`;
+    surfaceWrapped(t(d.text), W / 2, 225, CAPTION_W, 52, age, 0.022);
+  } else {
+    fitFont(t(d.text), "400", 64, DISPLAY, CAPTION_W);
+    surfaceText(t(d.text), W / 2, 315, age, 0.022);
+  }
   ctx.restore();
 }
 

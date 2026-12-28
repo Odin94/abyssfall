@@ -4,6 +4,7 @@ import { ANIMAL_DEFS } from "../src/game/animals.ts";
 import {
   CUTEST_FACT,
   CUTEST_QUESTION,
+  DARK_END_LINE,
   DARK_LANE_CALLS,
   MILESTONES,
   OCTO_SPEECH,
@@ -33,6 +34,7 @@ test("German covers the game content used in the dive and the final quiz", () =>
     CUTEST_FACT,
     ...RIDDLES.flatMap(({ q, a }) => [q, ...a]),
     ...OCTO_SPEECH,
+    DARK_END_LINE,
     ...DARK_LANE_CALLS,
   ];
   for (const message of messages) {
