@@ -2,6 +2,8 @@
 
 Abyssal Descent is a browser roguelite set in the Mariana Trench.
 
+[Play Abyssal Descent in your browser](https://abyssal-descent.odin-matthias.de/)
+
 ## Develop locally
 
 Use Node.js 24 and pnpm 11.
