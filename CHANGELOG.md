@@ -1,5 +1,6 @@
 # Changelog
 
+- The octopus now speaks its opening line before the final quiz, and the voice reacts when you grab the old anchor.
 - Darkness trial captions now match the opening and missed cues. The voice finishes its reaction before giving the next direction.
 - Dives keep working when the browser blocks saves. Progress then lasts until you reload.
 - The darkness trial has new voice lines, and now ends with a spoken closing line shown on screen.
