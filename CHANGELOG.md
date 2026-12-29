@@ -1,5 +1,7 @@
 # Changelog
 
+- Darkness trial captions now match the opening and missed cues. The voice finishes its reaction before giving the next direction.
+- Dives keep working when the browser blocks saves. Progress then lasts until you reload.
 - The darkness trial has new voice lines, and now ends with a spoken closing line shown on screen.
 - Deep dives run more smoothly with electric eels and the anglerfish companion on screen.
 - Regular enemies now have time to swim past before each special event, leaving at least half a screen of clear water even at top speed.

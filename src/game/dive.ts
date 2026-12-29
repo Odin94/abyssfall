@@ -1,5 +1,5 @@
 import { t } from "../i18n/index.ts";
-import { playSfx, playVoice } from "../assets/audio.ts";
+import { playSfx, playVoice, stopVoice } from "../assets/audio.ts";
 import { held, hit } from "../platform/input.ts";
 import { ANIMAL_DEFS } from "./animals.ts";
 import { advanceBeast } from "./beast.ts";
@@ -8,7 +8,8 @@ import { MILESTONES } from "./content.ts";
 import { burst, pop } from "./effects.ts";
 import { retain } from "./math.ts";
 import { startMaze, touchesMazeJelly, updateMaze } from "./maze.ts";
-import { startDarkGame, startQuiz, updateDarkGame } from "./minigames.ts";
+import { startDarkGame, missedDarkLane, updateDarkGame } from "./darkness.ts";
+import { startQuiz } from "./minigames.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { wallInset } from "./rules.ts";
 import { damage, die, disturb, openChoice } from "./run-events.ts";
@@ -167,10 +168,10 @@ export function updatePlay(dt: number) {
 
   // darkness minigame
   if (!narr && !bossOn && !r.dark && !r.darkDone && r.depth >= DARK_GAME_DEPTH) {
-    startDarkGame();
+    startDarkGame(playVoice);
   }
   if (r.dark) {
-    updateDarkGame(dt);
+    updateDarkGame(dt, playVoice, stopVoice);
   }
 
   // extra special events (src/events)
@@ -385,7 +386,7 @@ function collide(e: Entity) {
     game.flash = 0.5;
     game.shake = 0.5;
     playSfx("hit");
-    playVoice("failed_instruction");
+    if (r.dark) missedDarkLane(r.dark, playVoice);
     const lost = Math.round(r.air / 2);
     r.air -= lost;
     r.inv = 1.2;

@@ -19,7 +19,11 @@ try {
   // ignore
 }
 export function saveMeta() {
-  localStorage.setItem("abyssal-meta", JSON.stringify(progression.meta));
+  try {
+    localStorage.setItem("abyssal-meta", JSON.stringify(progression.meta));
+  } catch {
+    // Embedded games may only be able to keep progress in memory.
+  }
 }
 export function lvl(id: (typeof META_DEFS)[number]["id"]) {
   return progression.meta.lv[id] || 0;

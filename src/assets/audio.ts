@@ -192,18 +192,10 @@ export function stopVoice() {
 }
 
 export function playVoice(name: Voice, onEnd?: () => void) {
-  if (!canPlayAudio()) {
-    onEnd?.();
-    return;
-  }
-  const startLine = voices.darkness_mini_start;
-  if (startLine && currentVoice?.audio === startLine && !startLine.paused && !startLine.ended) {
-    return; // The minigame waits for the darkness intro to finish.
-  }
+  // A new cue supersedes a paused one even if the window is still unfocused.
   stopVoice();
-
   const audio = voices[name];
-  if (!audio) {
+  if (!audio || !canPlayAudio()) {
     onEnd?.();
     return;
   }

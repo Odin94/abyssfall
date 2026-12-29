@@ -118,9 +118,8 @@ export interface DarkGame {
   textT: number;
   // When the current text appeared, so it can surface letter by letter.
   textAt: number;
-  endT: number;
-  intro: boolean;
-  introMax: number;
+  closing: boolean;
+  voiceWait: number;
 }
 
 export interface Maze {

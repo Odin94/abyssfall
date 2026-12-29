@@ -1,21 +1,10 @@
 import { t } from "../i18n/index.ts";
-import { playFinalVoice, playSfx, playVoice, stopVoice } from "../assets/audio.ts";
+import { playFinalVoice, playSfx, stopVoice } from "../assets/audio.ts";
 import { held, hit, input } from "../platform/input.ts";
-import {
-  CHALLENGE_AIR_LOSS,
-  DARK_REACT_TIME,
-  DARK_ROWS,
-  H,
-  PLAYER_Y,
-  W,
-  WALL,
-} from "./constants.ts";
+import { CHALLENGE_AIR_LOSS, H, PLAYER_Y, W, WALL } from "./constants.ts";
 import {
   CUTEST_FACT,
   CUTEST_QUESTION,
-  DARK_END_LINE,
-  DARK_LANE_CALLS,
-  DARK_LANE_VOICES,
   OCTO_SPEECH,
   OCTO_VOICE_LAST_PAGE,
   QUIZ_BANK,
@@ -25,9 +14,7 @@ import {
 import { burst, pop } from "./effects.ts";
 import { quizRect } from "./layout.ts";
 import { clamp01, inRect, lerp, shuffle } from "./math.ts";
-import { laneGeom } from "./rules.ts";
 import { damage, die, finishRun } from "./run-events.ts";
-import { spawnPickup } from "./spawning.ts";
 import { settings } from "./settings.ts";
 import { game, getRun } from "./state.ts";
 import type { Arrow, ChallengeDef, Quiz } from "./types.ts";
@@ -192,94 +179,6 @@ export function updateQuiz(dt: number) {
       pickAnswer(q, i);
       return;
     }
-  }
-}
-
-export function startDarkGame() {
-  const run = getRun();
-  const d = {
-    row: 0,
-    t: 0.6,
-    lastSafe: 2,
-    text: "In this darkness, the voice will guide you.",
-    textT: 3,
-    textAt: game.time,
-    endT: -1,
-    intro: true,
-    introMax: 20,
-  };
-  run.dark = d;
-  // The minigame waits until the intro voice line has finished.
-  playVoice("darkness_mini_start", () => {
-    d.intro = false;
-  });
-}
-export function updateDarkGame(dt: number) {
-  const run = getRun();
-  const d = run.dark;
-  if (!d) return;
-  if (d.intro) {
-    d.introMax -= dt;
-    d.textT = Math.max(d.textT, 0.6);
-    if (d.introMax > 0) return;
-    d.intro = false;
-  }
-  d.textT -= dt;
-  if (d.endT >= 0) {
-    d.endT -= dt;
-    if (d.endT <= 0) {
-      run.dark = null;
-      run.darkDone = true;
-      spawnPickup("pet");
-      pop(W / 2, 330, t("A tiny light flickers below…"), "#ffe2a0");
-    }
-    return;
-  }
-  d.t -= dt;
-  if (d.t <= 0 && d.row < DARK_ROWS) {
-    let safe;
-    do {
-      safe = Math.floor(Math.random() * 5);
-    } while (safe === d.lastSafe && Math.random() < 0.8);
-    const { inset, lw } = laneGeom(run.depth);
-    // Dark rocks rise at a fixed speed so the reaction time (~2.7 s) is the same at any sink speed.
-    const y = H + 120;
-    const vy = (y - PLAYER_Y) / DARK_REACT_TIME;
-    for (let i = 0; i < 5; i++) {
-      if (i === safe) continue;
-      const size = lw * 1.25;
-      game.entities.push({
-        type: "rock",
-        darkRock: true,
-        vy,
-        x: inset + lw * (i + 0.5),
-        y,
-        t: 0,
-        size,
-        rad: size * 0.38,
-        rot: Math.random() * 6,
-      });
-    }
-    let call = DARK_LANE_CALLS[safe];
-    if (safe === 2 && d.lastSafe === 2) call = "Stay in the center!";
-    d.lastSafe = safe;
-    d.text = call;
-    d.textT = 2.6;
-    d.textAt = game.time;
-    playVoice(DARK_LANE_VOICES[safe]);
-    d.row++;
-    d.t = 3.2;
-  }
-  if (
-    d.row >= DARK_ROWS &&
-    !game.entities.some((e) => e.type === "rock" && e.darkRock && e.y > 150)
-  ) {
-    // Long enough for the closing line to finish before the little light appears.
-    d.endT = 5;
-    d.text = DARK_END_LINE;
-    d.textT = 5;
-    d.textAt = game.time;
-    playVoice("darkness_mini_end");
   }
 }
 

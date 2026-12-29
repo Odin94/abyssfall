@@ -5,6 +5,8 @@ import {
   CUTEST_FACT,
   CUTEST_QUESTION,
   DARK_END_LINE,
+  DARK_INTRO_LINE,
+  DARK_MISS_LINE,
   DARK_LANE_CALLS,
   MILESTONES,
   OCTO_SPEECH,
@@ -35,6 +37,8 @@ test("German covers the game content used in the dive and the final quiz", () =>
     ...RIDDLES.flatMap(({ q, a }) => [q, ...a]),
     ...OCTO_SPEECH,
     DARK_END_LINE,
+    DARK_INTRO_LINE,
+    DARK_MISS_LINE,
     ...DARK_LANE_CALLS,
   ];
   for (const message of messages) {

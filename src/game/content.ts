@@ -285,7 +285,9 @@ export const TITANIC_POWERS: Power[] = [
   },
 ];
 
-// Spoken by darkness_mini_end once the last rocks have passed.
+export const DARK_INTRO_LINE =
+  "I hope you’re the type that believes whatever strangers tell them to do.";
+export const DARK_MISS_LINE = "Why do I even bother?";
 export const DARK_END_LINE = "See? You can definitely trust me. I want what’s best for you.";
 export const DARK_LANE_CALLS = [
   "All the way left!",

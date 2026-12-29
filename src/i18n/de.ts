@@ -103,7 +103,9 @@ export const german: Readonly<Record<string, string>> = {
   "A swarm of comb jellies! Find the channel — don’t touch them!":
     "Ein Rippenquallenschwarm! Finde die Lücke und weiche den Quallen aus!",
   "You slipped through the swarm!": "Du hast den Schwarm durchquert!",
-  "In this darkness, the voice will guide you.": "In dieser Dunkelheit führt dich die Stimme.",
+  "I hope you’re the type that believes whatever strangers tell them to do.":
+    "Ich hoffe, du gehörst zu denen, die alles glauben, was Fremde ihnen sagen.",
+  "Why do I even bother?": "Warum gebe ich mir überhaupt Mühe?",
   "All the way left!": "Ganz nach links!",
   "Center left!": "Halb links!",
   "Center!": "In die Mitte!",

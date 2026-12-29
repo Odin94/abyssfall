@@ -3,6 +3,7 @@ import { playSfx, playVoice, silenceAudio } from "../assets/audio.ts";
 import { wakeBeast } from "./beast.ts";
 import { PLAYER_Y, W } from "./constants.ts";
 import { POWERS, TITANIC_POWERS } from "./content.ts";
+import { missedDarkLane } from "./darkness.ts";
 import { burst, pop } from "./effects.ts";
 import { progression, saveMeta } from "./progression.ts";
 import { game, getRun } from "./state.ts";
@@ -14,7 +15,7 @@ export function damage(amount: number, cause: string, seen = true) {
     return;
   }
   if (run.dark) {
-    playVoice("failed_instruction");
+    missedDarkLane(run.dark, playVoice);
   } else {
     playVoice(seen ? "hit_light" : "hit_dark");
   }
