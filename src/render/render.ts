@@ -21,6 +21,7 @@ import { activeExtra } from "../events/index.ts";
 import { drawEnding, endingCoversStage, stageFilter } from "./ending.ts";
 import { drawPause } from "./pause.ts";
 import { drawEventMenu } from "./event-menu.ts";
+import { shakeTransform } from "./visibility.ts";
 
 const edge = document.createElement("canvas");
 const edgeCtx = edge.getContext("2d");
@@ -56,6 +57,12 @@ export function render() {
   fillSideBars();
 }
 
+function shakeCamera() {
+  if (game.shake <= 0 || game.paused) return;
+  const { scale, x, y } = shakeTransform(game.shake);
+  ctx.transform(scale, 0, 0, scale, x, y);
+}
+
 function renderStage() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = input.touch ? "#061120" : "#000";
@@ -73,12 +80,7 @@ function renderStage() {
     return;
   }
   if (game.mode === "intro") {
-    if (game.shake > 0 && !game.paused) {
-      ctx.translate(
-        (Math.random() - 0.5) * 24 * game.shake,
-        (Math.random() - 0.5) * 24 * game.shake,
-      );
-    }
+    shakeCamera();
     drawIntro();
     ctx.save();
     const t = Math.min(1, Math.max(0, (game.introT - JUMP_END) / (INTRO_END - JUMP_END)));
@@ -97,9 +99,7 @@ function renderStage() {
     return;
   }
   ctx.save();
-  if (game.shake > 0 && !game.paused) {
-    ctx.translate((Math.random() - 0.5) * 24 * game.shake, (Math.random() - 0.5) * 24 * game.shake);
-  }
+  shakeCamera();
   const run = getRun();
   const extra = activeExtra(run);
   drawWorld();
@@ -119,8 +119,8 @@ function renderStage() {
     ctx.fillStyle = `rgba(255,40,40,${game.flash * 0.5})`;
     ctx.fillRect(0, 0, W, H);
   }
+  ctx.restore();
   if (input.touch) {
-    ctx.restore();
     const showBeast = run.beast && game.mode === "play";
     if (showBeast && !landscape.matches) drawBeastCam();
     // The swim quiz and the closing sequences are drawn on the stage on touch screens too.
@@ -156,6 +156,5 @@ function renderStage() {
   }
   if (!game.paused && (game.mode === "play" || game.mode === "choice")) drawAnimalFact(run);
   if (game.paused) drawPause();
-  ctx.restore();
   ctx.restore();
 }

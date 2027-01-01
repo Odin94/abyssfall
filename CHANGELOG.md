@@ -1,5 +1,6 @@
 # Changelog
 
+- Fixed black flashes at the edges of the screen when the diver hits the water or the camera shakes during a dive.
 - The octopus now speaks its opening line before the final quiz, and the voice reacts when you grab the old anchor.
 - Darkness trial captions now match the opening and missed cues. The voice finishes its reaction before giving the next direction.
 - Dives keep working when the browser blocks saves. Progress then lasts until you reload.
