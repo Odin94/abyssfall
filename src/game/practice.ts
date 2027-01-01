@@ -50,7 +50,6 @@ export function startPractice(id: PracticeId) {
   run.msIndex = next < 0 ? MILESTONES.length : next;
   for (const e of SCHEDULE) if (e.id !== id) markDone(run, e.id);
   run.titanic = run.depth >= 3800;
-  run.said5000 = id !== "maze" && run.depth >= 5000;
   run.said8000 = run.depth >= 8000;
   if (entry.depth > DARK_GAME_DEPTH) run.pet = { x: run.x, y: PLAYER_Y, angle: 0 };
   // Show the HUD right away instead of fading it in.

@@ -36,7 +36,7 @@ function makeRadialStamp(color: string, light = false) {
 function cutLight(x: number, y: number, radius: number, strength: number) {
   if (!intersectsViewport(x, y, radius)) return;
   dctx.globalAlpha = strength;
-  dctx.drawImage(lightStamp, (x - radius) / 2, (y - radius) / 2, radius, radius);
+  dctx.drawImage(lightStamp, x - radius, y - radius, radius * 2, radius * 2);
 }
 
 function cutEntityLight(e: Entity) {
@@ -108,12 +108,18 @@ export function drawDarkness() {
             0.675 * Math.min(1, (depth - 200) / 800) ** 1.5,
         );
   if (a <= 0.02) return;
-  if (dark.width !== scene.width / 2) dark.width = scene.width / 2;
-  dctx.setTransform(1, 0, 0, 1, -scene.left / 2, 0);
+  // Overlapping swarm lights have soft edges, so a third of the usual mask
+  // resolution on each axis preserves their shape at a ninth of the pixel cost.
+  const divisor = run.maze ? 6 : 2;
+  const width = Math.ceil(scene.width / divisor);
+  if (dark.width !== width) dark.width = width;
+  if (dark.height !== H / divisor) dark.height = H / divisor;
+  const sx = dark.width / scene.width;
+  dctx.setTransform(sx, 0, 0, 1 / divisor, -scene.left * sx, 0);
   dctx.globalCompositeOperation = "copy";
   dctx.globalAlpha = 1;
   dctx.fillStyle = a === 0.995 ? "rgba(0,2,8,0.995)" : `rgba(0,2,8,${a})`;
-  dctx.fillRect(scene.left / 2, 0, dark.width, dark.height);
+  dctx.fillRect(scene.left, 0, scene.width, H);
   dctx.globalCompositeOperation = "destination-out";
 
   const light = effLight(run);
@@ -124,7 +130,13 @@ export function drawDarkness() {
   cutLight(run.x + run.facing * 150, 400, light * 0.9, run.dark ? 0.15 : 0.6);
   if (pet) {
     dctx.globalAlpha = 1;
-    dctx.drawImage(beamMask.stamp, lampX / 2 - beamMask.stamp.width / 2, lampY / 2 - beamMask.pad);
+    dctx.drawImage(
+      beamMask.stamp,
+      lampX - beamMask.stamp.width,
+      lampY - beamMask.pad * 2,
+      beamMask.stamp.width * 2,
+      beamMask.stamp.height * 2,
+    );
     cutLight(lampX, lampY, 205, 0.78);
   }
 

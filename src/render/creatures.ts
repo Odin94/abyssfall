@@ -10,8 +10,9 @@ import {
   IMG,
   anglerFrames,
 } from "../assets/sprites.ts";
-import { BODY, MAZE_DEPTH, MAZE_JELLY_MAX, MAZE_POSES, PLAYER_Y } from "../game/constants.ts";
+import { BODY, MAZE_JELLY_MAX, MAZE_POSES, PLAYER_Y } from "../game/constants.ts";
 import { ctx, get2d, viewport } from "../platform/canvas.ts";
+import { inSwarmRange } from "../platform/render-scale.ts";
 import { intersectsViewport } from "./visibility.ts";
 import {
   drawAnglerFrame,
@@ -47,31 +48,23 @@ function drawAnchor(x: number, y: number, s: number, t: number) {
   ctx.restore();
 }
 
-// Share one blend per staggered pose, and downsample each source frame only once.
+// Blend straight from the original sheet into one buffer per staggered pose.
+// Resize at most two per frame so a scale change can reuse the same contexts.
 const mazeBlends: CanvasRenderingContext2D[] = [];
-const mazeFrames: HTMLCanvasElement[] = [];
 const mazePoses = new Map<number, CanvasImageSource>();
 
-function prepareMazeFrames(frames: HTMLCanvasElement[]) {
-  const frame = frames[0];
-  const width = Math.min(frame.width, Math.max(1, Math.ceil(MAZE_JELLY_MAX * viewport.viewScale)));
-  if (mazeFrames[0]?.width !== width) mazeFrames.length = 0;
-  // Replace buffers in place so every pose can still share a blend during a resize.
+function prepareMazeBlends(frame: HTMLCanvasElement) {
+  const width = Math.max(1, Math.ceil(MAZE_JELLY_MAX * Math.min(1, viewport.viewScale)));
   for (let i = 0; i < 2; i++) {
     const slot =
       mazeBlends.length < MAZE_POSES
         ? mazeBlends.length
-        : mazeBlends.findIndex((buffer) => buffer.canvas.width !== width);
-    if (slot < 0 && (width === frame.width || mazeFrames.length === frames.length)) break;
-    const canvas = document.createElement("canvas");
+        : mazeBlends.findIndex((g) => g.canvas.width !== width);
+    if (slot < 0) break;
+    const canvas = mazeBlends[slot]?.canvas ?? document.createElement("canvas");
     canvas.width = width;
     canvas.height = Math.ceil((width * frame.height) / frame.width);
-    const context = get2d(canvas);
-    if (slot >= 0) mazeBlends[slot] = context;
-    else {
-      context.drawImage(frames[mazeFrames.length], 0, 0, width, canvas.height);
-      mazeFrames.push(canvas);
-    }
+    mazeBlends[slot] ??= get2d(canvas);
   }
 }
 
@@ -82,8 +75,8 @@ function mazePose(frames: HTMLCanvasElement[], pose: number) {
   const index = Math.floor(pose);
   const mix = pose - index;
   const nextIndex = (index + 1) % frames.length;
-  const current = mazeFrames[index] ?? frames[index];
-  const next = mazeFrames[nextIndex] ?? frames[nextIndex];
+  const current = frames[index];
+  const next = frames[nextIndex];
   if (mix < 0.02) return current;
   if (mix > 0.98) return next;
   const context = mazeBlends[mazePoses.size];
@@ -106,8 +99,8 @@ export function drawEntities() {
   const shakePadding = game.shake * 12;
   const frames = animalFrames.comb;
   const run = getRun();
-  if (frames?.length && !run.mazeDone && run.depth >= MAZE_DEPTH - 300) {
-    prepareMazeFrames(frames);
+  if (frames?.length && inSwarmRange(run)) {
+    prepareMazeBlends(frames[0]);
   }
   let base: DOMMatrix | undefined;
   mazePoses.clear();

@@ -207,7 +207,6 @@ export interface Run {
   lifeT: number;
   maze: Maze | null;
   mazeDone: boolean;
-  said5000: boolean;
   said8000: boolean;
   saidFirstDist: boolean;
   said50: boolean;

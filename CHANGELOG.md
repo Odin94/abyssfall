@@ -1,5 +1,7 @@
 # Changelog
 
+- A delayed “Come closer, child” line can no longer start after the swarm ends or carry over into a new dive.
+- The comb jelly swarm starts more smoothly on high-resolution screens and adapts to slow frames as more jellies appear.
 - Frost now fades at the screen edges during deep dives. The desktop dash cooldown bar is back.
 - The comb jelly swarm prepares its animation gradually for a smoother start.
 - On wide screens, animals now swim all the way to the window edges without leaving horizontal streaks. Water, lighting and trench walls extend across the full view.

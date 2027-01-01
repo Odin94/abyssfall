@@ -1,7 +1,8 @@
 import { render } from "./render/render.ts";
 import { updateOverlays } from "./platform/game-overlays.ts";
 import { update } from "./game/simulation.ts";
-import { game } from "./game/state.ts";
+import { game, getRun } from "./game/state.ts";
+import { inSwarmRange } from "./platform/render-scale.ts";
 import { updateRenderScale } from "./platform/canvas.ts";
 import "@fontsource/cinzel/latin-700.css";
 import "@fontsource/lora/latin-400.css";
@@ -16,7 +17,10 @@ function frame(now: number) {
   last = now;
   update(dt);
   if (game.mode === "title" || (game.mode === "play" && !game.paused)) {
-    updateRenderScale(dt, game.mode === "title");
+    updateRenderScale(
+      dt,
+      game.mode === "title" ? "title" : inSwarmRange(getRun()) ? "swarm" : "dive",
+    );
   }
   updateOverlays();
   render();

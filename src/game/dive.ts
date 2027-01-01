@@ -143,10 +143,6 @@ export function updatePlay(dt: number) {
       }
     }
   }
-  if (!r.said5000 && r.depth >= MAZE_DEPTH) {
-    r.said5000 = true;
-    playVoice("5000m_mark");
-  }
   if (!r.said8000 && r.depth >= 8000) {
     r.said8000 = true;
     playVoice("8000m_mark");
@@ -161,9 +157,11 @@ export function updatePlay(dt: number) {
   // comb jelly maze
   if (!narr && !r.maze && !r.mazeDone && !r.dark && r.depth >= MAZE_DEPTH) {
     startMaze(r);
+    playVoice("5000m_mark");
   }
   if (r.maze) {
     updateMaze(r, r.maze, dt, scroll);
+    if (!r.maze) stopVoice("5000m_mark");
   }
 
   // darkness minigame

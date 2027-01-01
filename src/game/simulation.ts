@@ -1,4 +1,11 @@
-import { allowAudio, playSfx, playVoice, setAudioPaused, setDrone } from "../assets/audio.ts";
+import {
+  allowAudio,
+  playSfx,
+  playVoice,
+  setAudioPaused,
+  setDrone,
+  stopVoice,
+} from "../assets/audio.ts";
 import { sightingReady } from "../assets/sprites.ts";
 import { settleExtraEvents, stopExtraEvents } from "../events/index.ts";
 import { t } from "../i18n/index.ts";
@@ -55,6 +62,8 @@ export function setPaused(on: boolean) {
 
 // Ends the dive where it is, exactly as if the diver had died at this depth.
 export function endDive() {
+  // Unpausing would otherwise resume the abandoned line.
+  stopVoice();
   setPaused(false);
   if (!game.run || game.mode === "intro") {
     toTitle();
@@ -211,7 +220,6 @@ export function update(dt: number) {
     if (!game.splashed && game.introT >= JUMP_END) {
       game.splashed = true;
       playSfx("dash");
-      setTimeout(() => playVoice("start_playthrough"), 1500);
       burst(introDiverX(), WATERLINE, "220,240,255", 30, 380);
       game.shake = 0.3;
     }
@@ -219,6 +227,7 @@ export function update(dt: number) {
       const x = introDiverX();
       newRun();
       getRun().x = x;
+      playVoice("start_playthrough");
     }
   } else if (game.mode === "play") {
     updatePlay(dt);

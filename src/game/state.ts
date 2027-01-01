@@ -91,7 +91,6 @@ export function createRun(levels: MetaProgress["lv"], prevBest = 0): Run {
     lifeT: 0,
     maze: null,
     mazeDone: false,
-    said5000: false,
     said8000: false,
     saidFirstDist: false,
     said50: false,

@@ -184,8 +184,8 @@ for (const name of VOICE_FILES) {
 }
 let currentVoice: { audio: HTMLAudioElement; finish: () => void } | null = null;
 
-export function stopVoice() {
-  if (!currentVoice) return;
+export function stopVoice(name?: Voice) {
+  if (!currentVoice || (name && currentVoice.audio !== voices[name])) return;
   const { audio, finish } = currentVoice;
   audio.pause();
   finish();

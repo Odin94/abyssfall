@@ -1,4 +1,4 @@
-import { playSting, setDrone, stopStings, type Sting } from "../assets/audio.ts";
+import { playSting, setDrone, stopStings, stopVoice, type Sting } from "../assets/audio.ts";
 import { stopExtraEvents } from "../events/index.ts";
 import { canvas } from "../platform/canvas.ts";
 import { hit, input } from "../platform/input.ts";
@@ -33,6 +33,7 @@ export function sequenceOver() {
 export function toTitle() {
   stopExtraEvents(game.run);
   stopStings();
+  stopVoice();
   game.mode = "title";
   game.ending = null;
   setDrone(false);
