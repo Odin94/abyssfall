@@ -37,8 +37,9 @@ export function render() {
 
 function shakeCamera() {
   if (game.shake <= 0 || game.paused) return;
-  const { scale, x, y } = shakeTransform(game.shake);
-  ctx.transform(scale, 0, 0, scale, x, y);
+  const shake = shakeTransform(game.shake);
+  ctx.transform(shake.scale, 0, 0, shake.scale, shake.x, shake.y);
+  return shake;
 }
 
 function renderStage() {
@@ -77,7 +78,7 @@ function renderStage() {
     return;
   }
   ctx.save();
-  shakeCamera();
+  const shake = shakeCamera();
   const run = getRun();
   const extra = activeExtra(run);
   drawWorld();
@@ -90,7 +91,7 @@ function renderStage() {
   extra?.drawWorld?.(run);
   drawDarkness();
   extra?.drawLit?.(run);
-  drawFrost();
+  drawFrost(shake);
   drawBeastWorld();
   drawParticles();
   if (game.flash > 0) {

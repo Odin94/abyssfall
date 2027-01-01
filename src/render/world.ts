@@ -2,7 +2,7 @@ import { beastGap } from "../game/beast.ts";
 import { H, PX, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { ctx } from "../platform/canvas.ts";
-import { scene } from "./visibility.ts";
+import { frostEdgeFade, scene, type shakeTransform } from "./visibility.ts";
 import { drawRippling } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -121,7 +121,7 @@ export function drawBeastWorld() {
 }
 
 // Abyssal cold: icy edges and colder snow tint below ~4,000 m.
-export function drawFrost() {
+export function drawFrost(shake?: ReturnType<typeof shakeTransform>) {
   const run = getRun();
   const k = Math.max(0, Math.min(1, (run.depth - 3900) / 300));
   if (k <= 0) return;
@@ -135,6 +135,7 @@ export function drawFrost() {
   for (let i = 0; i < (40 * scene.width) / W; i++) {
     const x = scene.left + ((i * 263 + Math.sin(game.time * 0.7 + i) * 30) % scene.width);
     const y = H - ((i * 419 + run.wallOff * 1.4) % (H + 20));
+    ctx.globalAlpha = frostEdgeFade(x, shake);
     ctx.fillRect(x, y, 2, 2);
   }
   ctx.restore();

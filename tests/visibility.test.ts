@@ -3,11 +3,25 @@ import test from "node:test";
 import { H, W } from "../src/game/constants.ts";
 import { wallInset } from "../src/game/rules.ts";
 import {
+  frostEdgeFade,
   intersectsViewport,
   scene,
   setSceneBounds,
   shakeTransform,
 } from "../src/render/visibility.ts";
+
+test("frost fades at the window edges and stays visible across the wide-screen margins", (t) => {
+  t.after(() => setSceneBounds(0, 1, false));
+  for (const offX of [0, 80, 240]) {
+    setSceneBounds(offX, 0.75, false);
+    for (const distance of [-1, 0, 6, 18, 30, 60]) {
+      const expected = distance <= 6 ? 0 : distance === 18 ? 0.5 : 1;
+      assert.equal(frostEdgeFade(scene.left + distance), expected);
+      assert.equal(frostEdgeFade(scene.right - distance - 2), expected);
+    }
+    if (offX > 0) assert.equal(frostEdgeFade(0), 1);
+  }
+});
 
 test("wide desktop scenes show wildlife and lights beyond both playfield edges", (t) => {
   t.after(() => setSceneBounds(0, 1, false));
@@ -22,6 +36,19 @@ test("wide desktop scenes show wildlife and lights beyond both playfield edges",
   assert.equal(intersectsViewport(-130, 500, 30), false);
   setSceneBounds(0, 1, false);
   assert.equal(scene.width, W);
+});
+
+test("frost fades at the fixed screen edges during a swarm impact", (t) => {
+  t.after(() => setSceneBounds(0, 1, false));
+  setSceneBounds(80, 0.75, false);
+  for (const extreme of [0, 1]) {
+    const shake = shakeTransform(1, () => extreme);
+    const left = (scene.left - shake.x) / shake.scale;
+    const right = (scene.right - shake.x) / shake.scale;
+    assert.equal(frostEdgeFade(left - 1, shake), 0);
+    assert.equal(frostEdgeFade(right - 1, shake), 0);
+    assert.equal(frostEdgeFade(W / 2, shake), 1);
+  }
 });
 
 test("trench walls enter from the window edges and meet the same gameplay bounds", () => {
