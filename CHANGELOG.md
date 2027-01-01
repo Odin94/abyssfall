@@ -1,5 +1,6 @@
 # Changelog
 
+- The comb jelly swarm prepares its animation gradually for a smoother start. The desktop dash timer keeps its countdown without the bright underline in dark water.
 - On wide screens, animals now swim all the way to the window edges without leaving horizontal streaks. Water, lighting and trench walls extend across the full view.
 - Fixed black flashes at the edges of the screen when the diver hits the water or the camera shakes during a dive.
 - The octopus now speaks its opening line before the final quiz, and the voice reacts when you grab the old anchor.

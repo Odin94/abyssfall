@@ -82,22 +82,16 @@ export function drawHud() {
     ctx.fillRect(gaugeX - 3, 140 + 800 * (d / BOTTOM), 12, 2);
   }
 
-  // Small text and hairline cooldown instead of a glowing dash badge.
-  const cd = Math.max(0, r.dashT / r.dashCd);
   ctx.textAlign = "left";
   ctx.fillStyle = "rgba(213,236,242,0.72)";
   ctx.font = `800 15px ${BODY}`;
   ctx.fillText(
-    cd > 0
+    r.dashT > 0
       ? t("DASH {seconds} s", { seconds: number(Math.ceil(r.dashT * 10) / 10) })
       : t("DASH READY · SPACE"),
     48,
     164,
   );
-  ctx.fillStyle = "rgba(2,8,16,0.4)";
-  ctx.fillRect(48, 173, 150, 3);
-  ctx.fillStyle = cd > 0 ? "rgba(115,160,172,0.68)" : "rgba(105,205,205,0.72)";
-  ctx.fillRect(48, 173, 150 * (1 - cd), 3);
 
   // Where we are: zone + next landmark, always on the left.
   const zone = zoneAt(r.depth);

@@ -32,7 +32,8 @@ export function updateRenderScale(dt: number, title: boolean) {
   }
   if (!canReduce) return;
   if (dt > 0.021) slowFrames++;
-  if (++frames < 45) return;
+  // Once the slow-frame threshold is met, the rest of the window cannot change the decision.
+  if (++frames < 45 && slowFrames < 9) return;
   if (slowFrames >= 9) {
     limited = true;
     resize();

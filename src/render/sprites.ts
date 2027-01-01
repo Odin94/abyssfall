@@ -83,10 +83,10 @@ export function mixInto(
   // Adding the weighted poses gives (1 - mix) * this + mix * next, so the shared
   // body stays opaque while the old fin fades out as the new one fades in.
   context.globalAlpha = 1 - mix;
-  context.drawImage(current, 0, 0);
+  context.drawImage(current, 0, 0, width, height);
   context.globalCompositeOperation = "lighter";
   context.globalAlpha = mix;
-  context.drawImage(next, 0, 0);
+  context.drawImage(next, 0, 0, width, height);
   return context.canvas;
 }
 

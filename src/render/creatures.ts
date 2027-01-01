@@ -10,7 +10,7 @@ import {
   IMG,
   anglerFrames,
 } from "../assets/sprites.ts";
-import { BODY, MAZE_JELLY_MAX, PLAYER_Y } from "../game/constants.ts";
+import { BODY, MAZE_DEPTH, MAZE_JELLY_MAX, MAZE_POSES, PLAYER_Y } from "../game/constants.ts";
 import { ctx, get2d, viewport } from "../platform/canvas.ts";
 import { intersectsViewport } from "./visibility.ts";
 import {
@@ -47,62 +47,49 @@ function drawAnchor(x: number, y: number, s: number, t: number) {
   ctx.restore();
 }
 
-// Prepare one copy of each comb pose at the current canvas scale, at the largest
-// maze jelly's size (smaller ones are drawn scaled down). Hundreds of maze
-// jellies can reuse those pixels instead of downsampling the original sheet per draw.
-interface MazeFrame {
-  image: HTMLCanvasElement;
-  width: number;
-  height: number;
-}
-const MAX_MAZE_BLENDS = 32;
-let mazeFrameWidth = 0;
-let mazeFrames: MazeFrame[] = [];
+// Share one blend per staggered pose, and downsample each source frame only once.
 const mazeBlends: CanvasRenderingContext2D[] = [];
+const mazeFrames: HTMLCanvasElement[] = [];
 const mazePoses = new Map<number, CanvasImageSource>();
-let mazeBlendsUsed = 0;
 
-function getMazeFrames() {
-  const source = animalFrames.comb;
-  if (!source?.length) return mazeFrames;
-  const width = Math.max(1, Math.ceil(MAZE_JELLY_MAX * viewport.viewScale));
-  if (width !== mazeFrameWidth) {
-    mazeFrameWidth = width;
-    mazeBlends.length = 0;
-    mazeFrames = source.map((frame) => {
-      const image = document.createElement("canvas");
-      image.width = width;
-      image.height = Math.max(1, Math.ceil((width * frame.height) / frame.width));
-      get2d(image).drawImage(frame, 0, 0, image.width, image.height);
-      return { image, width: frame.width, height: frame.height };
-    });
+function prepareMazeFrames(frames: HTMLCanvasElement[]) {
+  const frame = frames[0];
+  const width = Math.min(frame.width, Math.max(1, Math.ceil(MAZE_JELLY_MAX * viewport.viewScale)));
+  if (mazeFrames[0]?.width !== width) mazeFrames.length = 0;
+  // Replace buffers in place so every pose can still share a blend during a resize.
+  for (let i = 0; i < 2; i++) {
+    const slot =
+      mazeBlends.length < MAZE_POSES
+        ? mazeBlends.length
+        : mazeBlends.findIndex((buffer) => buffer.canvas.width !== width);
+    if (slot < 0 && (width === frame.width || mazeFrames.length === frames.length)) break;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = Math.ceil((width * frame.height) / frame.width);
+    const context = get2d(canvas);
+    if (slot >= 0) mazeBlends[slot] = context;
+    else {
+      context.drawImage(frames[mazeFrames.length], 0, 0, width, canvas.height);
+      mazeFrames.push(canvas);
+    }
   }
-  return mazeFrames;
 }
 
-function mazePose(frames: MazeFrame[], pose: number) {
+function mazePose(frames: HTMLCanvasElement[], pose: number) {
   const key = Math.round(pose * 8);
-  let image = mazePoses.get(key);
-  if (image) return image;
+  const cached = mazePoses.get(key);
+  if (cached) return cached;
   const index = Math.floor(pose);
   const mix = pose - index;
-  const current = frames[index].image;
-  const next = frames[(index + 1) % frames.length].image;
-  if (mix < 0.02) image = current;
-  else if (mix > 0.98) image = next;
-  else if (mazeBlendsUsed >= MAX_MAZE_BLENDS) return mixImages(current, next, mix);
-  else {
-    let context = mazeBlends[mazeBlendsUsed];
-    if (!context) {
-      const canvas = document.createElement("canvas");
-      canvas.width = current.width;
-      canvas.height = current.height;
-      context = get2d(canvas);
-      mazeBlends.push(context);
-    }
-    mazeBlendsUsed++;
-    image = mixInto(context, current, next, mix);
-  }
+  const nextIndex = (index + 1) % frames.length;
+  const current = mazeFrames[index] ?? frames[index];
+  const next = mazeFrames[nextIndex] ?? frames[nextIndex];
+  if (mix < 0.02) return current;
+  if (mix > 0.98) return next;
+  const context = mazeBlends[mazePoses.size];
+  // If the sheet loaded late, use the nearest pose until its blend buffer is ready.
+  if (!context) return mix < 0.5 ? current : next;
+  const image = mixInto(context, current, next, mix);
   mazePoses.set(key, image);
   return image;
 }
@@ -117,10 +104,13 @@ function mixColor(from: number[], to: number[], amount: number, alpha = 1) {
 
 export function drawEntities() {
   const shakePadding = game.shake * 12;
-  let currentMazeFrames: MazeFrame[] | undefined;
+  const frames = animalFrames.comb;
+  const run = getRun();
+  if (frames?.length && !run.mazeDone && run.depth >= MAZE_DEPTH - 300) {
+    prepareMazeFrames(frames);
+  }
   let base: DOMMatrix | undefined;
   mazePoses.clear();
-  mazeBlendsUsed = 0;
   for (const e of game.entities) {
     if (
       e.type !== "mazeJelly" &&
@@ -154,8 +144,7 @@ export function drawEntities() {
       drawShadow(e.x, e.y + e.size * 0.3, e.size);
     }
     if (e.type === "mazeJelly") {
-      const frames = (currentMazeFrames ??= getMazeFrames());
-      if (!frames.length) continue;
+      if (!frames?.length) continue;
       const pose = (e.t * ANIMAL_DEFS.comb.fps) % frames.length;
       const frame = frames[Math.floor(pose)];
       const w = e.size;
