@@ -5,13 +5,14 @@ import { inRect } from "../game/math.ts";
 import { game } from "../game/state.ts";
 import { number, t } from "../i18n/index.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { input } from "../platform/input.ts";
 import { INK, trackedText } from "./text.ts";
 
 export function drawPause() {
   ctx.save();
   ctx.fillStyle = "rgba(1,4,10,0.78)";
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
   ctx.textAlign = "center";
   ctx.fillStyle = INK.bone;
   ctx.font = `700 84px ${DISPLAY}`;

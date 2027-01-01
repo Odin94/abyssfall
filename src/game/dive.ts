@@ -259,9 +259,14 @@ function orbitPet(r: Run, dt: number) {
 }
 
 function keepOnScreen() {
+  // Wildlife can still be visible beyond the playfield on wide screens. Let it scroll out.
   retain(
     game.entities,
-    (e) => !e.dead && e.y > -300 && e.y < H + 500 && e.x > -400 && e.x < W + 400,
+    (e) =>
+      !e.dead &&
+      e.y > -300 &&
+      e.y < H + 500 &&
+      (e.type === "friendly" || (e.x > -400 && e.x < W + 400)),
   );
 }
 

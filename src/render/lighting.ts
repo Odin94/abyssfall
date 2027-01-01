@@ -4,7 +4,7 @@ import { effLight, entityLightFade } from "../game/rules.ts";
 import { game, getRun } from "../game/state.ts";
 import type { Entity } from "../game/types.ts";
 import { ctx, get2d } from "../platform/canvas.ts";
-import { intersectsViewport } from "./visibility.ts";
+import { intersectsViewport, scene } from "./visibility.ts";
 import { activeExtra } from "../events/index.ts";
 
 const dark = document.createElement("canvas");
@@ -108,10 +108,12 @@ export function drawDarkness() {
             0.675 * Math.min(1, (depth - 200) / 800) ** 1.5,
         );
   if (a <= 0.02) return;
+  if (dark.width !== scene.width / 2) dark.width = scene.width / 2;
+  dctx.setTransform(1, 0, 0, 1, -scene.left / 2, 0);
   dctx.globalCompositeOperation = "copy";
   dctx.globalAlpha = 1;
   dctx.fillStyle = a === 0.995 ? "rgba(0,2,8,0.995)" : `rgba(0,2,8,${a})`;
-  dctx.fillRect(0, 0, dark.width, dark.height);
+  dctx.fillRect(scene.left / 2, 0, dark.width, dark.height);
   dctx.globalCompositeOperation = "destination-out";
 
   const light = effLight(run);
@@ -138,7 +140,7 @@ export function drawDarkness() {
     const fade = clamp01(1 - (Math.hypot(p.x - run.x, p.y - PLAYER_Y) - light) / 400);
     if (fade > 0.02) cutLight(p.x, p.y, 40, 0.4 * fade);
   }
-  ctx.drawImage(dark, 0, 0, W, H);
+  ctx.drawImage(dark, scene.left, 0, scene.width, H);
 
   ctx.save();
   ctx.globalCompositeOperation = "lighter";

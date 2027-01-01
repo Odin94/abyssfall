@@ -7,6 +7,7 @@ import { game, getRun } from "../game/state.ts";
 import type { Quiz } from "../game/types.ts";
 import { t } from "../i18n/index.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { input } from "../platform/input.ts";
 import { quizDialogue } from "./copy.ts";
 import { redVignette } from "./ending.ts";
@@ -252,7 +253,7 @@ export function drawQuiz() {
   const q = run.quiz;
   if (!q) return;
   ctx.fillStyle = "rgba(0,4,12,0.72)";
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
   const bob = Math.sin(game.time * 1.4) * 10;
   // Angered, the octopus flushes red, the way real octopuses change colour.
   const flush = q.stage === "answer" ? clamp01(q.t / 0.5) : 0;

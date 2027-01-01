@@ -8,6 +8,7 @@ import { INK, fitFont, surfaceText, trackedText, CAPTION_W } from "./text.ts";
 import { t, number } from "../i18n/index.ts";
 import { milestoneDepth, sightingText } from "./copy.ts";
 import { ctx, viewport } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { drawRippling } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -324,8 +325,8 @@ function cinematicBars(remaining: number) {
 export function drawNarration(n: NonNullable<Run["narration"]>) {
   const { age, opacity, height: bh } = cinematicBars(n.t);
   ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, W, bh);
-  ctx.fillRect(0, H - bh, W, bh);
+  ctx.fillRect(scene.left, 0, scene.width, bh);
+  ctx.fillRect(scene.left, H - bh, scene.width, bh);
   ctx.globalAlpha = opacity;
   ctx.textAlign = "center";
   ctx.fillStyle = INK.bone;

@@ -2,6 +2,7 @@ import { beastGap } from "../game/beast.ts";
 import { H, PX, W } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { drawRippling } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -33,13 +34,13 @@ export function drawWorld() {
   g.addColorStop(0, `rgb(${top})`);
   g.addColorStop(1, `rgb(${bot})`);
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
 
   // marine snow
   ctx.fillStyle = "rgba(220,235,255,0.35)";
   const off = run ? (run.wallOff * 2) % 1e6 : game.time * 60;
-  for (let i = 0; i < 90; i++) {
-    const x = (i * 197 + Math.sin(game.time * 0.5 + i) * 20) % W;
+  for (let i = 0; i < (90 * scene.width) / W; i++) {
+    const x = scene.left + ((i * 197 + Math.sin(game.time * 0.5 + i) * 20) % scene.width);
     const y = H - ((i * 331 + off * (0.5 + (i % 3) * 0.25)) % (H + 20));
     ctx.fillRect(x, y, 3, 3);
   }
@@ -51,7 +52,7 @@ export function drawWalls() {
   const depth = run ? run.depth : 0;
   const reveal = wallReveal(depth);
   if (reveal === 0) return;
-  const inset = wallInset(depth);
+  const inset = wallInset(depth, -scene.left);
   if (IMG.wall.complete && IMG.wall.naturalWidth && !wallPattern) {
     wallPattern = ctx.createPattern(IMG.wall, "repeat");
   }
@@ -62,7 +63,7 @@ export function drawWalls() {
   for (const side of [0, 1]) {
     ctx.save();
     ctx.beginPath();
-    const baseX = side === 0 ? 0 : W;
+    const baseX = side === 0 ? scene.left : scene.right;
     ctx.moveTo(baseX, -step * 2);
     // Sample at world-anchored rows so the jagged edge scrolls rigidly instead of wobbling
     for (let y = -step * 2 - phase; y <= H + step * 2; y += step) {
@@ -74,16 +75,16 @@ export function drawWalls() {
     ctx.closePath();
     ctx.clip();
     ctx.fillStyle = "#0b1622";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(scene.left, 0, scene.width, H);
     if (wallPattern) {
       const wp = wo % tileH;
       ctx.translate(0, -wp);
       ctx.fillStyle = wallPattern;
-      ctx.fillRect(0, wp - 20, W, H + 40);
+      ctx.fillRect(scene.left, wp - 20, scene.width, H + 40);
       ctx.translate(0, wp);
     }
     ctx.fillStyle = "rgba(0,10,25,0.45)";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(scene.left, 0, scene.width, H);
     ctx.restore();
   }
 }
@@ -106,7 +107,7 @@ export function drawBeastWorld() {
     bx += (Math.random() - 0.5) * jitter;
     size = 760 + Math.min(1, e / 0.1) * 700;
     ctx.fillStyle = `rgba(120,0,0,${Math.min(0.6, e * 1.5)})`;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(scene.left, 0, scene.width, H);
   } else {
     by = 380 + beastGap(b, r.depth) * PX + 260;
     if (by > H + 500) {
@@ -129,10 +130,10 @@ export function drawFrost() {
   g.addColorStop(0, "rgba(160,220,255,0)");
   g.addColorStop(1, `rgba(170,225,255,${0.22 * k})`);
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
   ctx.fillStyle = `rgba(225,245,255,${0.5 * k})`;
-  for (let i = 0; i < 40; i++) {
-    const x = (i * 263 + Math.sin(game.time * 0.7 + i) * 30) % W;
+  for (let i = 0; i < (40 * scene.width) / W; i++) {
+    const x = scene.left + ((i * 263 + Math.sin(game.time * 0.7 + i) * 30) % scene.width);
     const y = H - ((i * 419 + run.wallOff * 1.4) % (H + 20));
     ctx.fillRect(x, y, 2, 2);
   }

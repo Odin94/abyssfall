@@ -13,6 +13,7 @@ import { META_DEFS, lvl, metaCost, progression } from "../game/progression.ts";
 import { TITANIC_POWERS } from "../game/content.ts";
 import { clamp01, easeOutBack, inRect, safeGradientOffset } from "../game/math.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { drawSprite } from "./sprites.ts";
 import { game, getRun } from "../game/state.ts";
 import { glow } from "./lighting.ts";
@@ -29,7 +30,7 @@ export function drawChoice() {
   const out = c.picked >= 0 ? clamp01((c.pt - 0.35) / 0.5) : 0;
   const inA = clamp01(c.t * 4) * (1 - out);
   ctx.fillStyle = `rgba(0,0,10,${0.7 * inA})`;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
 
   // rotating god-rays
   ctx.save();
@@ -293,7 +294,7 @@ export function drawTitleUI() {
 
   if (game.confirmReset) {
     ctx.fillStyle = "rgba(0,0,0,0.75)";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(scene.left, 0, scene.width, H);
     ctx.fillStyle = "#1a0a12";
     ctx.strokeStyle = "#ff8090";
     ctx.lineWidth = 3;

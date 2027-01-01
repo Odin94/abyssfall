@@ -25,8 +25,11 @@ export function wallReveal(depth: number) {
   const t = Math.min(1, Math.max(0, (depth - WALL_FROM) / (WALL_TO - WALL_FROM)));
   return t * t * (3 - 2 * t);
 }
-export function wallInset(depth: number) {
-  return -90 + (WALL + 90) * wallReveal(depth) + wallSqueeze.px;
+export function wallInset(depth: number, sideMargin = 0) {
+  const approach = 90;
+  const inset = -approach + (WALL + approach) * wallReveal(depth) + wallSqueeze.px;
+  // Only extend the approach. Once inside the playfield, walls must match collision bounds.
+  return inset < 0 ? inset * (1 + sideMargin / approach) : inset;
 }
 
 export function entityLightFade(e: Entity, run: Run) {

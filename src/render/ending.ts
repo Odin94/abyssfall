@@ -9,6 +9,7 @@ import { game, getRun } from "../game/state.ts";
 import type { Run } from "../game/types.ts";
 import { number, t } from "../i18n/index.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { input } from "../platform/input.ts";
 import {
   SEQUENCE_LINES,
@@ -28,7 +29,7 @@ const easeIn = (k: number) => k * k * k;
 
 function fill(color: string) {
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
 }
 
 // Full-screen gradients are slow to fill every frame in some browsers (Firefox draws
@@ -63,13 +64,8 @@ export function redVignette(alpha: number) {
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.drawImage(
-    RED_VIGNETTE,
-    W / 2 - VIGNETTE_R,
-    H / 2 - VIGNETTE_R,
-    VIGNETTE_R * 2,
-    VIGNETTE_R * 2,
-  );
+  const halfWidth = Math.max(VIGNETTE_R, scene.width / 2);
+  ctx.drawImage(RED_VIGNETTE, W / 2 - halfWidth, H / 2 - VIGNETTE_R, halfWidth * 2, VIGNETTE_R * 2);
   ctx.restore();
 }
 
@@ -98,10 +94,10 @@ function lampHole(x: number, y: number, r: number) {
   ctx.fillStyle = "#000";
   const top = Math.max(0, y - r + rim);
   const bottom = Math.min(H, y + r - rim);
-  ctx.fillRect(0, 0, W, top);
-  ctx.fillRect(0, bottom, W, H - bottom);
-  ctx.fillRect(0, 0, Math.max(0, x - r + rim), H);
-  ctx.fillRect(x + r - rim, 0, Math.max(0, W - x - r + rim), H);
+  ctx.fillRect(scene.left, 0, scene.width, top);
+  ctx.fillRect(scene.left, bottom, scene.width, H - bottom);
+  ctx.fillRect(scene.left, 0, Math.max(0, x - r + rim - scene.left), H);
+  ctx.fillRect(x + r - rim, 0, Math.max(0, scene.right - x - r + rim), H);
 }
 
 // When each closing scene has gone fully dark, so the dive behind it needn't be drawn.
@@ -243,8 +239,8 @@ function drawBeastEnding(k: number) {
     drawSprite(IMG.beast, W / 2 + Math.sin(k * 60) * 8, H / 2 + 0.19 * h, w);
     const close = easeIn(clamp01((k - 0.36) / 0.14));
     ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, (H / 2) * close);
-    ctx.fillRect(0, H - (H / 2) * close, W, (H / 2) * close);
+    ctx.fillRect(scene.left, 0, scene.width, (H / 2) * close);
+    ctx.fillRect(scene.left, H - (H / 2) * close, scene.width, (H / 2) * close);
     return;
   }
   fill("#000");

@@ -6,13 +6,13 @@ import {
   INTRO_END,
   JUMP_END,
   JUMP_START,
-  W,
   WATERLINE,
 } from "../game/constants.ts";
 import { IMG } from "../assets/sprites.ts";
 import { boatBob, deckPos, introDiverX } from "../game/layout.ts";
 import { input } from "../platform/input.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { drawSprite } from "./sprites.ts";
 import { drawTitleUI } from "./screens.ts";
 import { game } from "../game/state.ts";
@@ -34,14 +34,14 @@ function drawSurface(camY: number) {
   sky.addColorStop(0, "#060c18");
   sky.addColorStop(1, "#2c4560");
   ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, W, WATERLINE);
+  ctx.fillRect(scene.left, 0, scene.width, WATERLINE);
   // underwater
   const [top, bot] = waterColor(0);
   const g = ctx.createLinearGradient(0, WATERLINE, 0, CAM_END + H);
   g.addColorStop(0, `rgb(${top})`);
   g.addColorStop(1, `rgb(${bot})`);
   ctx.fillStyle = g;
-  ctx.fillRect(0, WATERLINE, W, CAM_END + H);
+  ctx.fillRect(scene.left, WATERLINE, scene.width, CAM_END + H);
   // boat
   const bh = (BOAT_W * 627) / 1251;
   const btop = WATERLINE - 0.82 * bh + boatBob();
@@ -77,14 +77,16 @@ function drawSurface(camY: number) {
   // waves over the hull
   ctx.fillStyle = "rgba(40,110,150,0.55)";
   ctx.beginPath();
-  ctx.moveTo(0, WATERLINE + 40);
-  for (let x = 0; x <= W; x += 20) {
+  const left = Math.floor(scene.left / 20) * 20;
+  const right = Math.ceil(scene.right / 20) * 20;
+  ctx.moveTo(left, WATERLINE + 40);
+  for (let x = left; x <= right; x += 20) {
     ctx.lineTo(
       x,
       WATERLINE + Math.sin(x * 0.012 + game.time * 1.5) * 6 + Math.sin(x * 0.03 - game.time) * 3,
     );
   }
-  ctx.lineTo(W, WATERLINE + 40);
+  ctx.lineTo(right, WATERLINE + 40);
   ctx.closePath();
   ctx.fill();
   ctx.restore();

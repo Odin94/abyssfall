@@ -1,4 +1,4 @@
-import { CAM_END, H, INTRO_END, JUMP_END, W } from "../game/constants.ts";
+import { CAM_END, H, INTRO_END, JUMP_END } from "../game/constants.ts";
 import { canvas, ctx, landscape, viewport } from "../platform/canvas.ts";
 import { drawBeastWorld, drawFrost, drawWalls, drawWorld } from "./world.ts";
 import { drawBoss, drawEntities, drawPlayer } from "./creatures.ts";
@@ -21,29 +21,7 @@ import { activeExtra } from "../events/index.ts";
 import { drawEnding, endingCoversStage, stageFilter } from "./ending.ts";
 import { drawPause } from "./pause.ts";
 import { drawEventMenu } from "./event-menu.ts";
-import { shakeTransform } from "./visibility.ts";
-
-const edge = document.createElement("canvas");
-const edgeCtx = edge.getContext("2d");
-
-// The stage keeps its 16:9 shape, so a wider window leaves bars beside it. On desktop its
-// outermost pixel columns are stretched across them, so the scene runs to the window's edge.
-// Touch screens keep the bars for their controls and the creature camera.
-function fillSideBars() {
-  const bar = Math.floor(viewport.offX);
-  if (bar <= 0 || !edgeCtx || input.touch) return;
-  const h = canvas.height;
-  const stageW = Math.round(W * viewport.viewScale);
-  if (edge.width !== 2 || edge.height !== h) {
-    edge.width = 2;
-    edge.height = h;
-  }
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  edgeCtx.drawImage(canvas, bar + 1, 0, 1, h, 0, 0, 1, h);
-  edgeCtx.drawImage(canvas, bar + stageW - 2, 0, 1, h, 1, 0, 1, h);
-  ctx.drawImage(edge, 0, 0, 1, h, 0, 0, bar + 1, h);
-  ctx.drawImage(edge, 1, 0, 1, h, bar + stageW - 1, 0, canvas.width - bar - stageW + 1, h);
-}
+import { scene, setSceneBounds, shakeTransform } from "./visibility.ts";
 
 let appliedFilter = "";
 
@@ -53,8 +31,8 @@ export function render() {
     appliedFilter = filter;
     canvas.style.filter = filter;
   }
+  setSceneBounds(viewport.offX, viewport.viewScale, input.touch);
   renderStage();
-  fillSideBars();
 }
 
 function shakeCamera() {
@@ -70,7 +48,7 @@ function renderStage() {
   ctx.setTransform(viewport.viewScale, 0, 0, viewport.viewScale, viewport.offX, viewport.offY);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, W, H);
+  ctx.rect(scene.left, 0, scene.width, H);
   ctx.clip();
   if (game.mode === "title") {
     drawTitle();
@@ -117,7 +95,7 @@ function renderStage() {
   drawParticles();
   if (game.flash > 0) {
     ctx.fillStyle = `rgba(255,40,40,${game.flash * 0.5})`;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(scene.left, 0, scene.width, H);
   }
   ctx.restore();
   if (input.touch) {

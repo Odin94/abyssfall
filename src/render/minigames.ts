@@ -1,6 +1,7 @@
 import { BODY, CHALLENGE_AIR_LOSS, DISPLAY, H, W } from "../game/constants.ts";
 import { MAZE_INSTRUCTIONS } from "../game/maze.ts";
 import { ctx } from "../platform/canvas.ts";
+import { scene } from "./visibility.ts";
 import { game, getRun } from "../game/state.ts";
 import { t } from "../i18n/index.ts";
 import { panel, wrapText } from "./ui.ts";
@@ -52,7 +53,7 @@ export function drawChallenge() {
   const ch = run.challenge;
   if (!ch) return;
   ctx.fillStyle = "rgba(0,0,10,0.65)";
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(scene.left, 0, scene.width, H);
   panel(W / 2 - 560, 240, 1120, 560, "255,208,112");
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffd070";
